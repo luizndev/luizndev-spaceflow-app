@@ -64,7 +64,7 @@ export async function handleReservationMulti(e, selectedDate, selectLab, selectT
     const data = Object.fromEntries(formData.entries());
 
     const file = e.target.roteiro?.files?.[0];
-    const pdf = await SendAnexo(file);
+    const pdf = await SendAnexo(file, setLoading);
 
     if(data.terms !== "on") {
         alert("Você deve aceitar os termos de uso do Laboratório de Informática para prosseguir")
@@ -74,7 +74,7 @@ export async function handleReservationMulti(e, selectedDate, selectLab, selectT
     data.data = selectedDate;
     data.laboratorio = selectLab;
     data.turno = selectTurn;
-    data.roteiro = pdf.id
+    data.roteiro = pdf.base64
     data.professor = formData.get("professor");
     data.email = formData.get("email");
     data.curso = formData.get("curso");
@@ -106,11 +106,12 @@ export async function handleReservationMulti(e, selectedDate, selectLab, selectT
 }
 
 
-const SendAnexo = async (file) => {
+const SendAnexo = async (file, setLoading) => {
   const formData = new FormData();
-  formData.append('file', file);
+  setLoading(true);
+  formData.append('files', file);
 
-  const response = await fetch('http://localhost:3001/upload-pdf', {
+  const response = await fetch('https://micro-pdf.vercel.app/upload', {
     method: 'POST',
     body: formData,
   });
@@ -118,8 +119,8 @@ const SendAnexo = async (file) => {
   if (!response.ok) throw new Error("Falha ao enviar PDF");
 
   const result = await response.json();
-  console.log(result)
-  return result;
+  console.log(result[0].base64)
+  return result[0];
 };
 
 
