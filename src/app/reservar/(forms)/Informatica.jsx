@@ -113,7 +113,7 @@ const Informatica = () => {
             </div>
 
 
-            {selectLab ? (
+            {selectedDate ? (
                 <div className="flex flex-col space-y-2 mt-4">
                     <label htmlFor="laboratorio" className={`text-sm font-medium ${errors.laboratorio ? "text-red-500 text-sm font-medium" : "text-sm font-medium"}`}>Laboratório</label>
                     {/* <Input id="laboratorio" type="select" name="laboratorio" placeholder="Selecione o laboratório" /> */}
