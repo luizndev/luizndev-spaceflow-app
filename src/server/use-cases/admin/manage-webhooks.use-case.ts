@@ -87,13 +87,13 @@ export function createWebhookUseCases({
     async testWebhook(id: string, admin: Person) {
       const { name } = await findWebhook(webhooks, id)
       const payload = {
-        evento: TEST_EVENT,
-        descricao: 'Teste enviado pelo SpaceFlow',
-        ocorridoEm: new Date().toISOString(),
-        autor: { id: admin.id, nome: admin.name, email: admin.email },
-        alvo: name,
-        detalhes: '',
-        dados: {},
+        event: TEST_EVENT,
+        description: 'Teste enviado pelo SpaceFlow',
+        occurredAt: new Date().toISOString(),
+        actor: { id: admin.id, name: admin.name, email: admin.email },
+        target: name,
+        details: '',
+        data: {},
       }
       const delivery = await webhooks.createDelivery({
         webhookId: id,

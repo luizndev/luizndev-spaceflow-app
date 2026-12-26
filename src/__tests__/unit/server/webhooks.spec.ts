@@ -219,8 +219,8 @@ describe('cliente', () => {
   afterEach(() => void server.close())
   const delivery = partial<WebhookMessage>({
     id: 'd1',
-    event: 'pedido.criado',
-    payload: { alvo: 'Sala São José' },
+    event: 'reservation.created',
+    payload: { target: 'Sala São José' },
   })
   const open = createWebhookClient({ allowPrivateNetwork: true })
   const closed = createWebhookClient({ allowPrivateNetwork: false })
@@ -231,13 +231,13 @@ describe('cliente', () => {
       error: '',
     })
     const [{ headers, body }] = requests
-    expect(JSON.parse(body)).toEqual({ id: 'd1', alvo: 'Sala São José' })
+    expect(JSON.parse(body)).toEqual({ id: 'd1', target: 'Sala São José' })
     const expected = createHmac('sha256', 's')
       .update(`${headers['x-spaceflow-timestamp']}.${body}`)
       .digest('hex')
     expect(headers).toMatchObject({
       'x-spaceflow-signature': `sha256=${expected}`,
-      'x-spaceflow-event': 'pedido.criado',
+      'x-spaceflow-event': 'reservation.created',
       'x-spaceflow-delivery': 'd1',
     })
   })

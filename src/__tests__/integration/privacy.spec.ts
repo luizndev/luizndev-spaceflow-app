@@ -56,15 +56,15 @@ it('excluir a conta apaga os dados e deixa o histórico sem nome', async () => {
   const deliver = (person: typeof ana) =>
     container.webhooks.createDelivery({
       webhookId,
-      event: 'pedido.criado',
+      event: 'reservation.created',
       payload: {
-        evento: 'pedido.criado',
-        descricao: '',
-        ocorridoEm: '',
-        autor: { id: person.id, nome: person.name, email: person.email },
-        alvo: '',
-        detalhes: '',
-        dados: {},
+        event: 'reservation.created',
+        description: '',
+        occurredAt: '',
+        actor: { id: person.id, name: person.name, email: person.email },
+        target: '',
+        details: '',
+        data: {},
       },
     })
   await deliver(ana)

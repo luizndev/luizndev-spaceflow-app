@@ -70,18 +70,18 @@ it('monta o que é enviado, sem nada além do combinado', () => {
         actor,
         action: 'PEDIDO_CRIADO',
         target: 'IT-1',
-        data: { codigo: 'IT-1' },
+        data: { code: 'IT-1' },
       },
       new Date(0),
     ),
   ).toEqual({
-    evento: 'pedido.criado',
-    descricao: 'Fez um pedido',
-    ocorridoEm: '1970-01-01T00:00:00.000Z',
-    autor: { id: 'ana', nome: 'Ana', email: 'ana@x.com' },
-    alvo: 'IT-1',
-    detalhes: '',
-    dados: { codigo: 'IT-1' },
+    event: 'reservation.created',
+    description: 'Fez um pedido',
+    occurredAt: '1970-01-01T00:00:00.000Z',
+    actor: { id: 'ana', name: 'Ana', email: 'ana@x.com' },
+    target: 'IT-1',
+    details: '',
+    data: { code: 'IT-1' },
   })
 })
 

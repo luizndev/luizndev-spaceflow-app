@@ -1,5 +1,11 @@
 # Mudanças
 
+## Não lançado
+
+### Mudanças
+
+- Webhooks com chaves e nomes de evento em inglês, como `reservation.created`. Quem já recebe os envios precisa ajustar a leitura
+
 ## 2.1.0 (2026-12-26)
 
 ### Novidades

@@ -9,13 +9,13 @@ export interface WebhookSubscription {
 }
 
 export interface WebhookPayload {
-  evento: string
-  descricao: string
-  ocorridoEm: string
-  autor: { id: string; nome: string; email: string }
-  alvo: string
-  detalhes: string
-  dados: Record<string, unknown>
+  event: string
+  description: string
+  occurredAt: string
+  actor: { id: string; name: string; email: string }
+  target: string
+  details: string
+  data: Record<string, unknown>
 }
 
 export interface AuditEvent {

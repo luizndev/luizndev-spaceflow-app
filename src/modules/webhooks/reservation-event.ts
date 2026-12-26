@@ -28,16 +28,16 @@ export const toReservationEvent = ({
   user,
   respostas,
 }: ReservationChange) => ({
-  codigo: token,
+  code: token,
   status: STATUS_LABELS[status],
-  ...(previousStatus && { statusAnterior: STATUS_LABELS[previousStatus] }),
-  formulario: { id: formId, nome: form.nome },
-  espaco: ambiente,
-  data,
-  solicitante: { id: user.id, nome: user.name, email: user.email },
-  respostas: respostas.map(({ id, rotulo, valor }) => ({
-    campo: id,
-    pergunta: rotulo,
-    resposta: valor,
+  ...(previousStatus && { previousStatus: STATUS_LABELS[previousStatus] }),
+  form: { id: formId, name: form.nome },
+  space: ambiente,
+  date: data,
+  requester: { id: user.id, name: user.name, email: user.email },
+  answers: respostas.map(({ id, rotulo, valor }) => ({
+    field: id,
+    question: rotulo,
+    answer: valor,
   })),
 })

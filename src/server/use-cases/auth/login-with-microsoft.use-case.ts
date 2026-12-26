@@ -80,7 +80,7 @@ export function createLoginWithMicrosoft({
       actor: user,
       action: 'LOGIN',
       target: user.name,
-      data: { cargo: user.jobTitle ?? null, primeiroAcesso: !account },
+      data: { jobTitle: user.jobTitle ?? null, firstAccess: !account },
     })
     return user
   }

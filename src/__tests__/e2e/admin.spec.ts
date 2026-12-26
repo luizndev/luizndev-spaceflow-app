@@ -573,9 +573,9 @@ interface Received {
   body: string
   json: {
     id: string
-    evento: string
-    autor: { email: string }
-    dados: Record<string, unknown>
+    event: string
+    actor: { email: string }
+    data: Record<string, unknown>
   }
 }
 
@@ -651,14 +651,14 @@ test('webhook do sistema recebe tudo, o pessoal só o que é da pessoa, e os env
   await expect.poll(() => receiver.at('/tudo').length).toBe(1)
   const [created] = receiver.at('/tudo')
   expect(created.json).toMatchObject({
-    evento: 'pedido.criado',
-    alvo: token,
-    autor: { email },
-    dados: {
-      codigo: token,
-      espaco: 'Sala 77',
+    event: 'reservation.created',
+    target: token,
+    actor: { email },
+    data: {
+      code: token,
+      space: 'Sala 77',
       status: 'Aguardando Confirmação',
-      solicitante: { email },
+      requester: { email },
     },
   })
 
@@ -676,16 +676,16 @@ test('webhook do sistema recebe tudo, o pessoal só o que é da pessoa, e os env
   await admin.getByRole('button', { name: `Ver o pedido ${token}` }).click()
   await admin.getByRole('button', { name: 'Confirmar' }).click()
   await expect
-    .poll(() => receiver.at('/meu').map(({ json }) => json.evento))
-    .toContain('pedido.status_alterado')
+    .poll(() => receiver.at('/meu').map(({ json }) => json.event))
+    .toContain('reservation.status_changed')
   await expect
-    .poll(() => receiver.at('/tudo').at(-1)?.json.dados)
+    .poll(() => receiver.at('/tudo').at(-1)?.json.data)
     .toMatchObject({
       status: 'Confirmado',
-      statusAnterior: 'Aguardando Confirmação',
+      previousStatus: 'Aguardando Confirmação',
     })
   expect(
-    receiver.at('/meu').filter(({ json }) => json.autor.email === email),
+    receiver.at('/meu').filter(({ json }) => json.actor.email === email),
   ).toEqual([])
 
   await expect
@@ -695,7 +695,7 @@ test('webhook do sistema recebe tudo, o pessoal só o que é da pessoa, e os env
   await expect(row('Quebrado')).toContainText('Falhou500')
   await admin.getByRole('button', { name: 'Ver os envios de Quebrado' }).click()
   const history = admin.getByRole('dialog')
-  await history.getByText('pedido.criado', { exact: true }).click()
+  await history.getByText('reservation.created', { exact: true }).click()
   await expect(history).toContainText('O endereço respondeu 500 · 3 tentativas')
   await expect(history.locator('pre')).toContainText(token)
   await history.getByRole('button', { name: 'Reenviar' }).click()
@@ -707,7 +707,7 @@ test('webhook do sistema recebe tudo, o pessoal só o que é da pessoa, e os env
 
   await row('Sistema').getByRole('button', { name: 'Testar Sistema' }).click()
   await expect(admin.getByText('Teste entregue')).toBeVisible()
-  expect(receiver.at('/tudo').at(-1)?.json.evento).toBe('webhook.teste')
+  expect(receiver.at('/tudo').at(-1)?.json.event).toBe('webhook.test')
 
   const before = receiver.at('/tudo').length
   await admin.getByRole('switch', { name: 'Sistema: ativo' }).click()

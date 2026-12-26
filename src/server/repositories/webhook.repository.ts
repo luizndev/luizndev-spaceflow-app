@@ -72,14 +72,14 @@ export function createWebhookRepository(
       prisma.webhookDelivery.deleteMany({
         where: {
           OR: [
-            { payload: { path: ['autor', 'id'], equals: id } },
+            { payload: { path: ['actor', 'id'], equals: id } },
             {
               payload: {
-                path: ['dados', 'solicitante', 'email'],
+                path: ['data', 'requester', 'email'],
                 equals: email,
               },
             },
-            { payload: { path: ['dados', 'usuario', 'id'], equals: id } },
+            { payload: { path: ['data', 'user', 'id'], equals: id } },
           ],
         },
       }),

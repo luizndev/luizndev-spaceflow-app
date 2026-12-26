@@ -347,9 +347,9 @@ describe('administrar pedidos', () => {
         details: 'De Aguardando Confirmação para Confirmado',
         ownerId: 'ana',
         data: expect.objectContaining({
-          codigo: 'IT-1',
+          code: 'IT-1',
           status: 'Confirmado',
-          statusAnterior: 'Aguardando Confirmação',
+          previousStatus: 'Aguardando Confirmação',
         }),
       }),
     ])

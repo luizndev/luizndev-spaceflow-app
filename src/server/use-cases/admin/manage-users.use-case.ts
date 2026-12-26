@@ -33,9 +33,9 @@ export function createUserUseCases({
           details: `Papel: ${ROLE_LABELS[role]}${role === 'EDITOR' ? ` (${formIds.join(', ') || 'nenhum formulário'})` : ''}`,
           ownerId: id,
           data: {
-            usuario: { id, nome: user.name, email: user.email },
-            papel: ROLE_LABELS[role],
-            formularios: formIds,
+            user: { id, name: user.name, email: user.email },
+            role: ROLE_LABELS[role],
+            forms: formIds,
           },
         })
         return { role, formIds }

@@ -201,40 +201,40 @@ de fora. O alcance é **o sistema todo** ou **só eu**: o que eu faço e o que a
 ```json
 {
   "id": "cm...",
-  "evento": "pedido.status_alterado",
-  "descricao": "Mudou o status de um pedido",
-  "ocorridoEm": "2026-12-26T13:00:00.000Z",
-  "autor": {
+  "event": "reservation.status_changed",
+  "description": "Mudou o status de um pedido",
+  "occurredAt": "2026-12-26T13:00:00.000Z",
+  "actor": {
     "id": "cm...",
-    "nome": "Eduardo Lima",
+    "name": "Eduardo Lima",
     "email": "eduardo@empresa.com"
   },
-  "alvo": "LAB-2",
-  "detalhes": "De Aguardando Confirmação para Confirmado",
-  "dados": {
-    "codigo": "LAB-2",
+  "target": "LAB-2",
+  "details": "De Aguardando Confirmação para Confirmado",
+  "data": {
+    "code": "LAB-2",
     "status": "Confirmado",
-    "statusAnterior": "Aguardando Confirmação",
-    "formulario": {
+    "previousStatus": "Aguardando Confirmação",
+    "form": {
       "id": "multidisciplinar",
-      "nome": "Espaços especializados"
+      "name": "Espaços especializados"
     },
-    "espaco": "Auditório",
-    "data": "2027-02-02",
-    "solicitante": {
+    "space": "Auditório",
+    "date": "2027-02-02",
+    "requester": {
       "id": "cm...",
-      "nome": "Ana Souza",
+      "name": "Ana Souza",
       "email": "ana@empresa.com"
     },
-    "respostas": [
-      { "campo": "alunos", "pergunta": "Participantes", "resposta": "24" }
+    "answers": [
+      { "field": "alunos", "question": "Participantes", "answer": "24" }
     ]
   }
 }
 ```
 
-- Os nomes dos eventos estão em `src/modules/webhooks/webhook-events.ts`. Pedidos, usuários e logins trazem `dados`;
-  os outros, só os campos comuns.
+- Os nomes dos eventos estão em `src/modules/webhooks/webhook-events.ts`. Pedidos, usuários e logins trazem `data`;
+  os outros, só os campos comuns. Chaves e eventos são em inglês; os textos, em português.
 - **Conferir a origem**: `X-SpaceFlow-Signature` é `sha256=` + HMAC-SHA256, com a chave do webhook, do texto
   `{X-SpaceFlow-Timestamp}.{corpo recebido}`.
 - **Falhas**: qualquer resposta 2xx vale como recebida. Senão, tenta mais duas vezes (2 e 10 segundos depois). O
