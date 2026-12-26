@@ -377,15 +377,18 @@ test('um formulário criado na tela já funciona para o professor', async ({
   await admin.getByLabel('Opção 1', { exact: true }).press('Enter')
   await admin.keyboard.type('Luz')
 
+  const room = admin.getByRole('button', { name: 'Editar pergunta Ambiente' })
+  await room.evaluate((button) => button.scrollIntoView({ block: 'center' }))
   const from = await admin
     .getByRole('button', { name: 'Mover pergunta Nome do evento' })
     .boundingBox()
-  const to = await admin
-    .getByRole('button', { name: 'Editar pergunta Ambiente' })
-    .boundingBox()
+  const to = await room.boundingBox()
   await admin.mouse.move(from!.x + 10, from!.y + 10)
   await admin.mouse.down()
   await admin.mouse.move(from!.x + 10, to!.y + 40, { steps: 8 })
+  await expect
+    .poll(async () => (await room.boundingBox())!.y)
+    .toBeGreaterThan(to!.y + 20)
   await admin.mouse.up()
   const order = () =>
     admin
