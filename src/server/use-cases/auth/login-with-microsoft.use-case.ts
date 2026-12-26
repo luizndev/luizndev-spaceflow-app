@@ -1,4 +1,5 @@
 import type { AuditRepository } from '@/server/ports/audit.repository.port'
+import type { NotifyByEmail } from '@/server/ports/email-notifier.port'
 import type {
   IdentityProvider,
   LoginCallback,
@@ -31,6 +32,7 @@ interface Dependencies {
     'findByEmail' | 'findByMicrosoftId' | 'create' | 'update'
   >
   audit: Pick<AuditRepository, 'record'>
+  notifyByEmail: NotifyByEmail
   adminEmails: string[]
 }
 
@@ -38,6 +40,7 @@ export function createLoginWithMicrosoft({
   microsoft,
   users,
   audit,
+  notifyByEmail,
   adminEmails,
 }: Dependencies) {
   async function findAccount(microsoftId: string, email: string) {
@@ -81,6 +84,10 @@ export function createLoginWithMicrosoft({
       action: 'LOGIN',
       target: user.name,
       data: { jobTitle: user.jobTitle ?? null, firstAccess: !account },
+    })
+    notifyByEmail({
+      trigger: account ? 'user.login' : 'user.first_login',
+      to: user,
     })
     return user
   }

@@ -1,6 +1,7 @@
 import type { AnnouncementRepository } from './announcement.repository.port'
 import type { AuditRepository } from './audit.repository.port'
 import type { CalendarEventRepository } from './calendar-event.repository.port'
+import type { EmailTemplateRepository } from './email-template.repository.port'
 import type { FormRepository } from './form.repository.port'
 import type { NoticeRepository } from './notice.repository.port'
 import type { PhotoRepository } from './photo.repository.port'
@@ -17,6 +18,7 @@ export interface Repositories {
   shifts: ShiftRepository
   calendarEvents: CalendarEventRepository
   announcements: AnnouncementRepository
+  emailTemplates: EmailTemplateRepository
   photos: PhotoRepository
   webhooks: WebhookRepository
   audit: AuditRepository

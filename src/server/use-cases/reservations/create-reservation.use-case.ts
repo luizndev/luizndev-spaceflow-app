@@ -1,6 +1,5 @@
 import type { Person } from '@/types/user.types'
-import { getErrorMessage } from '@/utils/errors'
-import type { EmailMessage, Mailer } from '@/server/ports/mailer.port'
+import type { NotifyByEmail } from '@/server/ports/email-notifier.port'
 import type { ReservationRepository } from '@/server/ports/reservation.repository.port'
 import type {
   Repositories,
@@ -16,7 +15,7 @@ import {
   isRoomBusy,
   ROOM_TAKEN,
 } from '@/modules/reservations/room-lock'
-import { reservationEmail } from '@/server/email/templates/reservation.template'
+import { toReservationEmail } from '@/server/email/reservation-values'
 import { AppError, ConflictError } from '@/server/errors/app-error'
 import { readAttachment } from '@/server/files/attachment'
 import { parseInput } from '@/server/validation/parse-input'
@@ -27,7 +26,7 @@ interface Dependencies {
   findOpenForm: FindOpenForm
   reservations: Pick<ReservationRepository, 'findTokenByKey'>
   transaction: Transaction
-  mailer: Mailer
+  notifyByEmail: NotifyByEmail
   copyEmails: string[]
   today: () => string
 }
@@ -36,21 +35,10 @@ export function createCreateReservation({
   findOpenForm,
   reservations: savedReservations,
   transaction,
-  mailer,
+  notifyByEmail,
   copyEmails,
   today,
 }: Dependencies) {
-  async function notify(message: EmailMessage) {
-    try {
-      await mailer.send(message)
-    } catch (error) {
-      console.error(
-        `Erro ao enviar o e-mail "${message.subject}":`,
-        getErrorMessage(error),
-      )
-    }
-  }
-
   return async function createReservation(
     formId: string,
     input: Record<string, unknown>,
@@ -137,14 +125,27 @@ export function createCreateReservation({
       throw error
     }
 
-    await notify(
-      reservationEmail({
-        reservation: { ...reservation, token },
+    const email = {
+      ...toReservationEmail({
+        ...reservation,
+        token,
         form,
         user,
-        copyEmails,
+        status: 'AGUARDANDO_CONFIRMACAO',
       }),
-    )
+      formId,
+    }
+    notifyByEmail({
+      ...email,
+      trigger: 'reservation.created',
+      to: user,
+      ...(definition.emailForum && { cc: copyEmails }),
+    })
+    notifyByEmail({
+      ...email,
+      trigger: 'reservation.review_requested',
+      to: { editorsOf: formId },
+    })
     return { token }
   }
 }

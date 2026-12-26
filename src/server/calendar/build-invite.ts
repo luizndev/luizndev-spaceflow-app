@@ -6,7 +6,7 @@ import type { ReservationForReview } from '@/server/ports/reservation.repository
 import { CAMPUS_OFFSET } from '@/constants/campus.constants'
 import { fillTemplate } from '@/modules/calendar/invite-template'
 import { getTimeRange, toTime } from '@/modules/reservations/day-schedule'
-import { escapeHtml } from '@/server/email/templates/escape-html'
+import { escapeHtml } from './escape-html'
 import { formatData } from '@/utils/format'
 
 const MAX_TITLE = 255

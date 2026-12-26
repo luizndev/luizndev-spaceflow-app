@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type {
   FormDefinition,
   ReservationForm,
@@ -12,16 +12,8 @@ import {
 } from '@/modules/forms/form-editing'
 import { saveForm } from '@/services/admin.service'
 import { useAdminAction } from './use-admin-action'
+import { useLeaveWarning } from './use-leave-warning'
 import { useNavigation } from './use-navigation'
-
-function useLeaveWarning(isDirty: boolean) {
-  useEffect(() => {
-    if (!isDirty) return
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [isDirty])
-}
 
 export function useFormEditor(reservationForm?: ReservationForm) {
   const isNew = !reservationForm

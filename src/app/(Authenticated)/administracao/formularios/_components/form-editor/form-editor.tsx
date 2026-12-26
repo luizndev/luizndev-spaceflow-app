@@ -6,7 +6,7 @@ import { ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SwitchField } from '@/components/forms/form-field'
 import { useFormEditor } from '@/hooks/use-form-editor'
-import { IconButton } from './icon-button'
+import { IconButton } from '@/components/ui/icon-button'
 import { QuestionsTab } from './questions-tab'
 import { SettingsTab } from './settings-tab'
 

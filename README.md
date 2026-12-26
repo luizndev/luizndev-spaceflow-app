@@ -68,6 +68,32 @@ Para entregar a qualquer pessoa, verifique um domínio em **Domains** e use-o em
 o remetente de teste (`onboarding@resend.dev`) só entrega para o dono da conta do Resend.
 Sem a chave, em desenvolvimento, os e-mails aparecem no terminal.
 
+Em **Comunicação > Templates de e-mail** (só administradores), cada template diz **quando** sai, para quais formulários, e
+como o e-mail fica: blocos que se arrastam (título, texto, botão, imagem, destaque, colunas, respostas do pedido…), fonte,
+tamanho, cores e alinhamento. **Visualizar** mostra o resultado com dados de exemplo e **Enviar teste** manda para você.
+
+| Gatilho                        | Quando                                         | Para quem               |
+| ------------------------------ | ---------------------------------------------- | ----------------------- |
+| `reservation.created`          | O pedido é enviado                             | Quem pediu              |
+| `reservation.confirmed`        | O pedido é aceito                              | Quem pediu              |
+| `reservation.denied`           | O pedido é recusado                            | Quem pediu              |
+| `reservation.reopened`         | Um pedido avaliado volta a aguardar            | Quem pediu              |
+| `reservation.review_requested` | Chega um pedido novo                           | Quem edita o formulário |
+| `user.first_login`             | Primeira entrada                               | A pessoa                |
+| `user.login`                   | Cada entrada depois da primeira                | A pessoa                |
+| `user.access_changed`          | A administração muda o papel ou os formulários | A pessoa                |
+| `user.deleted`                 | A pessoa exclui a conta                        | A pessoa                |
+
+- **Dados**: os da pessoa (`{{firstName}}`, `{{jobTitle}}`…) valem em todos; os da reserva (`{{code}}`, `{{room}}`…), só
+  nos gatilhos de reserva. Escolhendo formulários, as perguntas deles também entram, como `{{answers.software}}`. A lista
+  fica em `email-triggers.constants.ts`. Um dado que não existe no gatilho não deixa salvar.
+- **Mais de um template** ativo no mesmo gatilho vira mais de um e-mail. A exceção é o template de um formulário, que
+  substitui o geral naquele formulário.
+- **Fontes**: só as que já vêm instaladas nos computadores e celulares, porque a maioria dos leitores de e-mail ignora fontes da internet.
+- **Falhas**: tenta mais duas vezes (2 e 10 segundos depois) e mostra o motivo no card. O pedido não depende do e-mail.
+- O desenho fica no banco em JSON, e o HTML sai do [React Email](https://react.email) (`render-template.tsx`). Links e
+  estilos são conferidos ao salvar, e nenhum HTML solto é aceito.
+
 ## Login com a Microsoft
 
 1. Em [portal.azure.com](https://portal.azure.com), abra **Microsoft Entra ID > Registros de aplicativo > Novo registro**.
@@ -155,17 +181,17 @@ ocupam o dia todo.
 
 ## Regras de negócio
 
-| Regra                                                                   | Onde                              |
-| ----------------------------------------------------------------------- | --------------------------------- |
-| Login só com conta Microsoft `@kroton.com.br` ou `@cogna.com.br`        | `src/modules/auth`                |
-| Sem reservas em fins de semana e feriados nacionais fixos               | `reservation-dates.ts`            |
-| Prazo, dias de funcionamento e campos obrigatórios de cada formulário   | `Form`                            |
-| Todo formulário pergunta o turno, e os turnos ativos não se cruzam      | `manage-shifts.use-case.ts`       |
-| Um pedido por ambiente bloqueado, garantido pelo banco (`labSlot`)      | `room-lock.ts`                    |
-| O mesmo envio repetido vira um pedido só (`Idempotency-Key`)            | `create-reservation.use-case.ts`  |
-| Negar um pedido solta o ambiente                                        | `review-reservations.use-case.ts` |
-| Todo pedido gera um e-mail para o solicitante                           | `create-reservation.use-case.ts`  |
-| Toda mudança administrativa é gravada junto com o registro de auditoria | `container.ts` (`transaction`)    |
+| Regra                                                                   | Onde                                |
+| ----------------------------------------------------------------------- | ----------------------------------- |
+| Login só com conta Microsoft `@kroton.com.br` ou `@cogna.com.br`        | `src/modules/auth`                  |
+| Sem reservas em fins de semana e feriados nacionais fixos               | `reservation-dates.ts`              |
+| Prazo, dias de funcionamento e campos obrigatórios de cada formulário   | `Form`                              |
+| Todo formulário pergunta o turno, e os turnos ativos não se cruzam      | `manage-shifts.use-case.ts`         |
+| Um pedido por ambiente bloqueado, garantido pelo banco (`labSlot`)      | `room-lock.ts`                      |
+| O mesmo envio repetido vira um pedido só (`Idempotency-Key`)            | `create-reservation.use-case.ts`    |
+| Negar um pedido solta o ambiente                                        | `review-reservations.use-case.ts`   |
+| Os e-mails saem depois da ação gravada, pelos templates ativos          | `send-triggered-emails.use-case.ts` |
+| Toda mudança administrativa é gravada junto com o registro de auditoria | `container.ts` (`transaction`)      |
 
 Se duas pessoas pedem o mesmo espaço ao mesmo tempo, o índice único de `labSlot` aceita a primeira. A transação da
 segunda é desfeita inteira (pedido, código, auditoria e webhook) e ela recebe um 409 com o aviso de que o espaço não está

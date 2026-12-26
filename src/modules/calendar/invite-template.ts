@@ -4,17 +4,14 @@ import {
   type InviteValues,
 } from '@/constants/invite.constants'
 import { isKeyOf } from '@/utils/object'
+import * as placeholders from '@/utils/placeholders'
 
-const PLACEHOLDER = /\{\{\s*([^{}]*?)\s*\}\}/g
-
-export const toPlaceholder = (key: InviteKey) => `{{${key}}}`
+export const toPlaceholder = (key: InviteKey) => placeholders.toPlaceholder(key)
 
 export const findUnknownKey = (text: string) =>
-  [...text.matchAll(PLACEHOLDER)]
-    .map(([, key]) => key)
-    .find((key) => !isKeyOf(INVITE_KEYS, key))
+  placeholders.findPlaceholders(text).find((key) => !isKeyOf(INVITE_KEYS, key))
 
 export const fillTemplate = (text: string, values: InviteValues) =>
-  text.replace(PLACEHOLDER, (placeholder, key: string) =>
-    isKeyOf(values, key) ? values[key] : placeholder,
+  placeholders.fillPlaceholders(text, (key) =>
+    isKeyOf(values, key) ? values[key] : undefined,
   )

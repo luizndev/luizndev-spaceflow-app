@@ -392,3 +392,42 @@ html {
       var(--muted);
   }
 }
+
+.email-canvas[data-device='mobile'] .email-column {
+  display: block;
+  width: 100% !important;
+  padding: 0 0 12px !important;
+}
+
+.email-canvas .email-text p {
+  margin: 0 0 10px;
+}
+
+.email-canvas .email-text :is(ul, ol) {
+  margin: 0 0 10px;
+  padding-left: 24px;
+}
+
+.email-canvas .email-text ul {
+  list-style: disc;
+}
+
+.email-canvas .email-text ol {
+  list-style: decimal;
+}
+
+.email-canvas .email-text > :last-child,
+.email-canvas .email-text li > :last-child {
+  margin-bottom: 0;
+}
+
+.email-canvas .email-variable {
+  border-radius: 4px;
+  padding: 0 4px;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 28%, transparent);
+}
+
+.email-canvas .email-variable.ProseMirror-selectednode {
+  outline: 2px solid var(--ring);
+}

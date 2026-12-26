@@ -10,7 +10,7 @@ import { newColumn, removeAt, replaceAt } from '@/modules/forms/form-editing'
 import type { FormField, ItemColumn } from '@/schemas/form-definition.schema'
 import { entriesOf } from '@/utils/object'
 import { toSelectGroups } from './form-groups'
-import { IconButton } from './icon-button'
+import { IconButton } from '@/components/ui/icon-button'
 
 const TYPES = toSelectGroups('Tipo', entriesOf(COLUMN_TYPES))
 

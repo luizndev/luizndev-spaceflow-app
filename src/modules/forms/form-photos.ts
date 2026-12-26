@@ -29,8 +29,11 @@ export const toUploadedPhoto = (id: string) => `enviada:${id}`
 export const isPhoto = (photo: string) =>
   PHOTOS.includes(photo) || UPLOADED.test(photo)
 
+export const getUploadedPhotoId = (photo?: string | null) =>
+  UPLOADED.exec(photo ?? '')?.[1]
+
 export function getPhotoUrl(photo?: string | null) {
-  const [, uploadedId] = UPLOADED.exec(photo ?? '') ?? []
+  const uploadedId = getUploadedPhotoId(photo)
   return uploadedId
     ? `/api/fotos/${uploadedId}`
     : `/ambientes/${photo || DEFAULT_PHOTO}.jpg`

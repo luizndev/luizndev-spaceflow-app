@@ -172,6 +172,24 @@ model Announcement {
   views       AnnouncementView[]
 }
 
+model EmailTemplate {
+  id         String    @id @default(cuid())
+  name       String
+  trigger    String
+  formIds    String[]
+  subject    String
+  preheader  String    @default("")
+  design     Json
+  isActive   Boolean   @default(true)
+  sentCount  Int       @default(0)
+  lastSentAt DateTime?
+  lastError  String    @default("")
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([trigger, isActive])
+}
+
 model Photo {
   id          String   @id @default(cuid())
   content     Bytes

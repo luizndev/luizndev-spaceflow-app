@@ -175,3 +175,13 @@ export const SunIcon = createIcon(
     </g>
   </>,
 )
+
+export const MailIcon = createIcon(
+  'MailIcon',
+  <>
+    <g opacity={SOFT}>
+      <rect x="2.5" y="5" width="19" height="15" rx="3.5" />
+    </g>
+    <path d="M6 5h12a3.5 3.5 0 0 1 3.5 3.3l-7.7 5a3.3 3.3 0 0 1-3.6 0l-7.7-5A3.5 3.5 0 0 1 6 5z" />
+  </>,
+)

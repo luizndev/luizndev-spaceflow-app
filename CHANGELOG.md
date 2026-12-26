@@ -4,6 +4,8 @@
 
 ### Novidades
 
+- Templates de e-mail com editor visual: blocos que se arrastam, fontes, tamanhos, cores, dados de cada gatilho, prévia e envio de teste
+- E-mails de primeiro acesso, login, reserva confirmada, negada ou de volta para análise, pedido para avaliar, permissões alteradas e conta excluída
 - Perguntas do tipo Multi-select e Lista de itens no editor de formulários
 - O laboratório de informática aceita vários softwares; em "Outros", dá para pedir mais de um, cada um com licença e link
 

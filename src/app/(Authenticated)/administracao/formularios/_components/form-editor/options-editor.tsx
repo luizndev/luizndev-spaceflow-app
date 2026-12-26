@@ -15,11 +15,11 @@ import {
 } from '@/modules/forms/form-editing'
 import { cn } from '@/utils/cn'
 import { SHOWN_ON_HOVER } from './form-groups'
-import { IconButton } from './icon-button'
+import { IconButton } from '@/components/ui/icon-button'
 import { LineInput } from './line-input'
 import { OptionMarker } from './option-marker'
 import { OptionRules } from './option-rules'
-import { PhotoPicker } from './photo-picker'
+import { PhotoPicker } from '@/components/forms/photo-picker'
 
 const LINK =
   'cursor-pointer rounded-sm text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50'

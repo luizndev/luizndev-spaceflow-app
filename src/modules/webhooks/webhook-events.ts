@@ -29,6 +29,9 @@ export const WEBHOOK_EVENTS: Record<AuditAction, string> = {
   TURNO_ALTERADO: 'shift.updated',
   TURNO_EXCLUIDO: 'shift.deleted',
   CONVITE_ALTERADO: 'invite.updated',
+  EMAIL_CRIADO: 'email_template.created',
+  EMAIL_ALTERADO: 'email_template.updated',
+  EMAIL_EXCLUIDO: 'email_template.deleted',
   WEBHOOK_CRIADO: 'webhook.created',
   WEBHOOK_ALTERADO: 'webhook.updated',
   WEBHOOK_EXCLUIDO: 'webhook.deleted',
@@ -45,6 +48,7 @@ const GROUP_LABELS: Record<string, string> = {
   announcement: 'Comunicados',
   shift: 'Configurações',
   invite: 'Configurações',
+  email_template: 'Templates de e-mail',
   webhook: 'Webhooks',
 }
 

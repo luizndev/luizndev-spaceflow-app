@@ -1,7 +1,7 @@
 import type { FormEditorState } from '@/hooks/use-form-editor'
 import { CirclePlus, Rows2, Type } from 'lucide-react'
 import { addField, addStep } from '@/modules/forms/form-editing'
-import { IconButton } from './icon-button'
+import { IconButton } from '@/components/ui/icon-button'
 
 interface QuestionToolbarProps {
   editor: FormEditorState

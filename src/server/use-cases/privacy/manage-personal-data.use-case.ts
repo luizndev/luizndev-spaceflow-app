@@ -2,6 +2,7 @@ import { isAdmin } from '@/modules/auth/permissions'
 import type { SessionUser } from '@/types/user.types'
 import { ConflictError } from '@/server/errors/app-error'
 import type { AuditRepository } from '@/server/ports/audit.repository.port'
+import type { NotifyByEmail } from '@/server/ports/email-notifier.port'
 import type { Transaction } from '@/server/ports/repositories.port'
 import type { ReservationRepository } from '@/server/ports/reservation.repository.port'
 import type { UserRepository } from '@/server/ports/user.repository.port'
@@ -16,6 +17,7 @@ interface Dependencies {
   transaction: Transaction
   auditRetentionInDays: number
   cancelInvitesLater: (externalIds: string[]) => void
+  notifyByEmail: NotifyByEmail
   today: () => string
 }
 
@@ -26,6 +28,7 @@ export function createPersonalDataUseCases({
   transaction,
   auditRetentionInDays,
   cancelInvitesLater,
+  notifyByEmail,
   today,
 }: Dependencies) {
   return {
@@ -95,6 +98,7 @@ export function createPersonalDataUseCases({
         },
       )
       cancelInvitesLater(invites)
+      notifyByEmail({ trigger: 'user.deleted', to: user })
     },
 
     deleteExpiredRecords: (now = Date.now()) =>

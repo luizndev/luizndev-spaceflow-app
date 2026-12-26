@@ -17,7 +17,7 @@ import {
 import { cn } from '@/utils/cn'
 import { toNumber, toSelectGroups } from './form-groups'
 import { FormJsonEditor } from './form-json-editor'
-import { PhotoPicker } from './photo-picker'
+import { PhotoPicker } from '@/components/forms/photo-picker'
 import { EDITOR_CARD } from './question-card'
 
 const LOCK_GROUPS = toSelectGroups('Bloqueio', entriesOf(LOCKS))

@@ -90,7 +90,7 @@ export default function PrivacyPage() {
       'Microsoft',
       'confirma sua identidade no login e guarda o convite das reservas confirmadas na agenda de quem pediu e de quem cuida do formulário.',
     ],
-    ['Resend', 'entrega os e-mails sobre os seus pedidos.'],
+    ['Resend', 'entrega os e-mails sobre os seus pedidos e a sua conta.'],
     [
       'Sistemas ligados por webhook',
       'se a administração configurar, recebem avisos com nome, e-mail e dados do pedido.',

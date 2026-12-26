@@ -3,6 +3,8 @@ import type {
   ReservationForReview,
   ReservationRepository,
 } from '@/server/ports/reservation.repository.port'
+import type { EmailTrigger } from '@/constants/email-triggers.constants'
+import type { NotifyByEmail } from '@/server/ports/email-notifier.port'
 import type { Calendar } from '@/server/ports/calendar.port'
 import type {
   Repositories,
@@ -21,17 +23,24 @@ import {
   ROOM_TAKEN_ON_REVIEW,
 } from '@/modules/reservations/room-lock'
 import { toReservationEvent } from '@/modules/webhooks/reservation-event'
+import { toReservationEmail } from '@/server/email/reservation-values'
 import { AppError, ConflictError } from '@/server/errors/app-error'
 import { parseInput } from '@/server/validation/parse-input'
 import { toBusyRooms } from './list-busy-rooms.use-case'
 
 const NOT_FOUND = 'Pedido não encontrado'
+const STATUS_TRIGGERS: Record<ReservationStatus, EmailTrigger> = {
+  AGUARDANDO_CONFIRMACAO: 'reservation.reopened',
+  CONFIRMADO: 'reservation.confirmed',
+  NEGADO: 'reservation.denied',
+}
 
 interface Dependencies {
   reservations: Pick<ReservationRepository, 'listByForms'>
   transaction: Transaction
   calendar: Pick<Calendar, 'isConfigured'>
   syncLater: (token: string) => void
+  notifyByEmail: NotifyByEmail
   today: () => string
 }
 
@@ -40,6 +49,7 @@ export function createReviewUseCases({
   transaction,
   calendar,
   syncLater,
+  notifyByEmail,
   today,
 }: Dependencies) {
   async function queueInvite(
@@ -92,12 +102,12 @@ export function createReviewUseCases({
     ) {
       const { status } = parseInput(reservationStatusSchema, input)
 
-      const hasInvite = await transaction(async (repositories) => {
+      const changed = await transaction(async (repositories) => {
         const reservation = await repositories.reservations.findForReview(token)
         if (!reservation || !canManageForm(user, reservation.formId))
           throw new AppError(404, NOT_FOUND)
 
-        if (reservation.status === status) return false
+        if (reservation.status === status) return null
 
         const labSlot = await getSlot(repositories, reservation, status)
         const hasChanged = await repositories.reservations.changeStatus(token, {
@@ -121,9 +131,24 @@ export function createReviewUseCases({
             previousStatus: reservation.status,
           }),
         })
-        return queueInvite(repositories, reservation, status)
+        const hasInvite = await queueInvite(repositories, reservation, status)
+        return { reservation, hasInvite }
       })
-      if (hasInvite) syncLater(token)
+      if (changed) {
+        const { reservation, hasInvite } = changed
+        if (hasInvite) syncLater(token)
+        notifyByEmail({
+          ...toReservationEmail({
+            ...reservation,
+            status,
+            previousStatus: reservation.status,
+            reviewer: user,
+          }),
+          trigger: STATUS_TRIGGERS[status],
+          to: reservation.user,
+          formId: reservation.formId,
+        })
+      }
       return { status: STATUS_LABELS[status] }
     },
   }
