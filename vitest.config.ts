@@ -1,7 +1,7 @@
 import path from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
-import { INTEGRATION_SERVICES } from './tests/support/test-services'
+import { INTEGRATION_SERVICES } from './src/__tests__/support/test-services'
 
 const MINIMUM_COVERAGE = 80
 
@@ -16,9 +16,9 @@ export default defineConfig({
         test: {
           name: 'unit:browser',
           environment: 'jsdom',
-          include: ['tests/unit/**/*.spec.{ts,tsx}'],
-          exclude: ['tests/unit/server/**'],
-          setupFiles: ['./tests/support/setup.ts'],
+          include: ['src/__tests__/unit/**/*.spec.{ts,tsx}'],
+          exclude: ['src/__tests__/unit/server/**'],
+          setupFiles: ['./src/__tests__/support/setup.ts'],
         },
       },
       {
@@ -26,7 +26,7 @@ export default defineConfig({
         test: {
           name: 'unit:server',
           environment: 'node',
-          include: ['tests/unit/server/**/*.spec.ts'],
+          include: ['src/__tests__/unit/server/**/*.spec.ts'],
         },
       },
       {
@@ -37,9 +37,9 @@ export default defineConfig({
           maxWorkers: 1,
           sequence: { groupOrder: 1 },
           environment: 'node',
-          include: ['tests/integration/**/*.spec.ts'],
-          setupFiles: ['./tests/integration/support/setup.ts'],
-          globalSetup: ['./tests/integration/support/global-setup.ts'],
+          include: ['src/__tests__/integration/**/*.spec.ts'],
+          setupFiles: ['./src/__tests__/integration/support/setup.ts'],
+          globalSetup: ['./src/__tests__/integration/support/global-setup.ts'],
           env: {
             APP_URL: 'http://localhost:3000',
             DATABASE_URL: INTEGRATION_SERVICES.databaseUrl,
@@ -51,7 +51,9 @@ export default defineConfig({
       },
     ],
     coverage: {
-      include: ['src/{domain,server,hooks,lib,services}/**/*.{ts,tsx}'],
+      include: [
+        'src/{actions,modules,schemas,server,hooks,utils,services}/**/*.{ts,tsx}',
+      ],
       exclude: ['**/*.types.ts', '**/*.port.ts'],
       reporter: ['text-summary', 'text', 'html', 'lcov'],
       thresholds: {

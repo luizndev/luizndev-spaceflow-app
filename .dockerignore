@@ -9,7 +9,7 @@ coverage
 node_modules
 playwright-report
 test-results
-tests
+src/__tests__
 *.md
 *.tsbuildinfo
 docker-compose*.yml

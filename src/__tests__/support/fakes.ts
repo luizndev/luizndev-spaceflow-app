@@ -1,0 +1,233 @@
+import type { ReservationForm } from '@/schemas/form-definition.schema'
+import type { ReservationStatus } from '@/constants/reservation-status.constants'
+import type { Reservation } from '@/types/reservation.types'
+import type { Webhook, WebhookDelivery } from '@/types/webhook.types'
+import { ConflictError } from '@/server/errors/app-error'
+import type {
+  AuditRecord,
+  AuditRepository,
+} from '@/server/ports/audit.repository.port'
+import type {
+  FormListItem,
+  FormRepository,
+} from '@/server/ports/form.repository.port'
+import type { EmailMessage, Mailer } from '@/server/ports/mailer.port'
+import type {
+  Repositories,
+  Transaction,
+} from '@/server/ports/repositories.port'
+import type {
+  NewReservation,
+  ReservationRepository,
+} from '@/server/ports/reservation.repository.port'
+import type {
+  UserAccount,
+  UserDetails,
+  UserRepository,
+} from '@/server/ports/user.repository.port'
+import type { WebhookRepository } from '@/server/ports/webhook.repository.port'
+import { seedForms } from './forms'
+import { partial } from './partial'
+
+const createFake =
+  <Port>() =>
+  <State extends object>(state: State, methods: Partial<Port>) =>
+    ({ ...state, ...methods }) as State & Port
+
+function assignById<T extends { id: string }>(
+  items: T[],
+  id: string,
+  data: object,
+) {
+  const item = items.find((candidate) => candidate.id === id)
+  if (!item) throw new Error(`Não existe ${id}`)
+  return Object.assign(item, data)
+}
+
+type FakeUser = UserAccount & { formIds?: string[]; photo?: unknown }
+
+export function createFakeUsers(initial: Partial<FakeUser>[] = []) {
+  const users = initial as FakeUser[]
+  const find = (matches: (user: FakeUser) => boolean) =>
+    users.find(matches) ?? null
+
+  return createFake<UserRepository>()(
+    { users },
+    {
+      findByEmail: async (email) => find((user) => user.email === email),
+      findById: async (id) =>
+        find((user) => user.id === id) as UserDetails | null,
+      findByMicrosoftId: async (id) => find((user) => user.microsoftId === id),
+      create: async (data) => {
+        const user: FakeUser = {
+          id: `user-${users.length + 1}`,
+          role: 'PROFESSOR',
+          ...data,
+        }
+        users.push(user)
+        return user
+      },
+      update: async (id, data) => assignById(users, id, data),
+      setAccess: async (id, access) => assignById(users, id, access),
+    },
+  )
+}
+
+export function createFakeForms(items: ReservationForm[] = seedForms()) {
+  return createFake<FormRepository>()(
+    { items },
+    {
+      listAll: async () => items as FormListItem[],
+      listDefinitions: async () => items,
+      findById: async (id) => items.find((form) => form.id === id) ?? null,
+      countByIds: async (ids) =>
+        items.filter(({ id }) => ids.includes(id)).length,
+      create: async (form) => {
+        if (items.some(({ id }) => id === form.id))
+          throw new ConflictError('Já existe um formulário com esse endereço')
+        items.push(form)
+      },
+      update: async (id, form) => assignById(items, id, form),
+    },
+  )
+}
+
+export function createFakeReservations(
+  forms: FormRepository = createFakeForms(),
+) {
+  const items: (NewReservation & { status: ReservationStatus })[] = []
+  const counters: Record<string, number> = {}
+  const rejectTakenSlot = (labSlot: string | null) => {
+    if (labSlot && items.some((item) => item.labSlot === labSlot))
+      throw new ConflictError('Espaço já possui uma solicitação')
+  }
+
+  return createFake<ReservationRepository>()(
+    { items },
+    {
+      takeNumber: async (prefix) =>
+        (counters[prefix] = (counters[prefix] ?? 0) + 1),
+      create: async (data) => {
+        rejectTakenSlot(data.labSlot)
+        if (
+          data.idempotencyKey &&
+          items.some(
+            (item) =>
+              item.userId === data.userId &&
+              item.idempotencyKey === data.idempotencyKey,
+          )
+        ) {
+          throw new ConflictError('Envio repetido')
+        }
+        items.push({ status: 'AGUARDANDO_CONFIRMACAO', ...data })
+      },
+      listBusyRooms: async (formId, data) =>
+        items.filter(
+          (item) =>
+            item.formId === formId &&
+            item.data === data &&
+            item.status !== 'NEGADO',
+        ),
+      findTokenByKey: async (userId, key) =>
+        items.find(
+          (item) => item.userId === userId && item.idempotencyKey === key,
+        )?.token,
+      listByForms: async (formIds) =>
+        items
+          .filter(({ formId }) => !formIds || formIds.includes(formId))
+          .map(({ token, data }) => partial<Reservation>({ token, data })),
+      findForReview: async (token) => {
+        const item = items.find((reservation) => reservation.token === token)
+        const form = item && (await forms.findById(item.formId))
+        if (!item || !form) return null
+        return {
+          ...item,
+          form,
+          user: {
+            id: item.userId,
+            name: 'Ana Souza',
+            email: 'ana@kroton.com.br',
+          },
+        }
+      },
+      changeStatus: async (token, { from, to, labSlot }) => {
+        const item = items.find(
+          (reservation) =>
+            reservation.token === token && reservation.status === from,
+        )
+        if (item && item.labSlot !== labSlot) rejectTakenSlot(labSlot)
+        if (item) Object.assign(item, { status: to, labSlot })
+        return Boolean(item)
+      },
+    },
+  )
+}
+
+export function createFakeAudit() {
+  const records: AuditRecord[] = []
+  return createFake<AuditRepository>()(
+    { records },
+    { record: async (entry) => void records.push(entry) },
+  )
+}
+
+export function createFakeWebhooks(initial: Partial<Webhook>[] = []) {
+  const items = initial as Webhook[]
+  const deliveries: (WebhookDelivery & { webhookId: string })[] = []
+
+  return createFake<WebhookRepository>()(
+    { items, deliveries },
+    {
+      listActive: async () => items.filter(({ isActive }) => isActive),
+      findById: async (id) => items.find((item) => item.id === id) ?? null,
+      create: async (data) =>
+        void items.push({
+          id: `webhook-${items.length + 1}`,
+          createdAt: new Date(),
+          ...data,
+        }),
+      update: async (id, data) => assignById(items, id, data),
+      delete: async (id) =>
+        void items.splice(
+          items.findIndex((item) => item.id === id),
+          1,
+        ),
+      createDelivery: async (data) => {
+        const delivery = {
+          id: `envio-${deliveries.length + 1}`,
+          status: 'PENDENTE' as const,
+          attempts: 0,
+          statusCode: null,
+          error: '',
+          createdAt: new Date(),
+          sentAt: null,
+          ...data,
+        }
+        deliveries.push(delivery)
+        return delivery
+      },
+      findDelivery: async (id) => {
+        const delivery = deliveries.find((item) => item.id === id)
+        const webhook = items.find((item) => item.id === delivery?.webhookId)
+        return delivery && webhook ? { ...delivery, webhook } : null
+      },
+      updateDelivery: async (id, data) => assignById(deliveries, id, data),
+      listDeliveries: async (webhookId) =>
+        deliveries.filter((item) => item.webhookId === webhookId),
+      deleteDeliveriesBefore: async () => {},
+    },
+  )
+}
+
+export function createFakeMailer() {
+  const sent: EmailMessage[] = []
+  return createFake<Mailer>()(
+    { sent },
+    { send: async (message) => void sent.push(message) },
+  )
+}
+
+export const createFakeTransaction =
+  (repositories: Partial<Repositories>): Transaction =>
+  (work) =>
+    work(repositories as Repositories)

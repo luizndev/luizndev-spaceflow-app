@@ -2,9 +2,9 @@ import { defineConfig, devices } from '@playwright/test'
 import {
   CONSENT_COOKIE,
   serializeConsent,
-} from './src/domain/privacy/cookie-consent'
-import { ADMIN_EMAIL } from './tests/e2e/support/actions'
-import { E2E_SERVICES } from './tests/support/test-services'
+} from './src/modules/privacy/cookie-consent'
+import { ADMIN_EMAIL } from './src/__tests__/e2e/support/actions'
+import { E2E_SERVICES } from './src/__tests__/support/test-services'
 
 const PORT = 3200
 const FAKE_MICROSOFT_URL = 'http://localhost:3201'
@@ -26,8 +26,8 @@ const ANSWERED_CONSENT = {
 }
 
 export default defineConfig({
-  testDir: './tests/e2e',
-  globalSetup: './tests/e2e/support/global-setup.ts',
+  testDir: './src/__tests__/e2e',
+  globalSetup: './src/__tests__/e2e/support/global-setup.ts',
   fullyParallel: true,
   workers: 3,
   reporter: 'list',
@@ -52,7 +52,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'node tests/e2e/support/fake-microsoft.ts',
+      command: 'node src/__tests__/e2e/support/fake-microsoft.ts',
       url: FAKE_MICROSOFT_URL,
     },
     {
