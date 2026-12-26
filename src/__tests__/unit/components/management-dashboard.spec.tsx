@@ -45,6 +45,7 @@ const overview: ManagementOverview = {
 const onUrlUpdate = vi.fn()
 
 beforeEach(() => {
+  vi.setSystemTime(new Date(`${TODAY}T09:00:00-03:00`))
   render(<ManagementDashboard overview={overview} minutes={9 * 60} />, {
     wrapper: ({ children }) => (
       <NuqsTestingAdapter onUrlUpdate={onUrlUpdate}>
@@ -53,6 +54,7 @@ beforeEach(() => {
     ),
   })
 })
+afterEach(() => void vi.useRealTimers())
 const selected = () =>
   within(screen.getByRole('region', { name: 'Pedido selecionado' }))
 

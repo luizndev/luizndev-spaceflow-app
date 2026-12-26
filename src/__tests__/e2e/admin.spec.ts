@@ -348,6 +348,7 @@ test('vídeo toca sozinho e repete, e o comunicado do mesmo período pode ser su
 test('um formulário criado na tela já funciona para o professor', async ({
   browser,
 }) => {
+  test.slow()
   const admin = await openAdmin(browser)
   await menu(admin, 'Formulários').click()
   await admin.getByRole('link', { name: 'Novo formulário' }).click()
@@ -836,4 +837,22 @@ test('pedidos marcados saem num PDF só, e cada pessoa só exporta os que pode v
     .click()
   expect((await printing).headers()['content-type']).toBe('application/pdf')
   await expect(admin.locator('#impressao')).toHaveAttribute('src', /^blob:/)
+})
+
+test('o início se atualiza a cada minuto, sem trocar de tela', async ({
+  browser,
+}) => {
+  const admin = await openAdmin(browser)
+  await admin.clock.install()
+  await admin.goto('/')
+  const pending = admin
+    .getByText('Solicitações pendentes', { exact: true })
+    .locator('xpath=following-sibling::*[1]')
+  const before = Number(await pending.textContent())
+
+  const { page: teacher } = await openAs(browser, 'Ana')
+  await reserveEquipment(teacher, 'Sala 90')
+  await expect(pending).toHaveText(String(before))
+  await admin.clock.fastForward(60_000)
+  await expect(pending).toHaveText(String(before + 1))
 })

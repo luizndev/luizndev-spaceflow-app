@@ -1,18 +1,16 @@
 import type { CampusClock } from '@/types/reservation.types'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { useEveryMinute } from '@/hooks/use-every-minute'
 import { getMinutesNow } from '@/modules/reservations/day-schedule'
 import { getToday } from '@/modules/reservations/reservation-dates'
 
-const ONE_MINUTE = 60_000
-
 export function useCampusClock(initial: CampusClock) {
   const [clock, setClock] = useState(initial)
-  useEffect(() => {
-    const timer = setInterval(
-      () => setClock({ today: getToday(), minutes: getMinutesNow() }),
-      ONE_MINUTE,
-    )
-    return () => clearInterval(timer)
-  }, [])
+  const update = useCallback(
+    () => setClock({ today: getToday(), minutes: getMinutesNow() }),
+    [],
+  )
+  useEffect(update, [update])
+  useEveryMinute(update)
   return clock
 }

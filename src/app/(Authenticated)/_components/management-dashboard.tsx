@@ -6,6 +6,8 @@ import { KpiStrip } from './kpi-strip'
 import { getUsage } from '@/modules/reservations/day-schedule'
 import { STATUS_LABELS } from '@/constants/reservation-status.constants'
 import { useCampusClock } from '@/hooks/use-campus-clock'
+import { useEveryMinute } from '@/hooks/use-every-minute'
+import { useNavigation } from '@/hooks/use-navigation'
 import { DayRuler } from './day-ruler'
 import { UpcomingDays } from './upcoming-days'
 
@@ -22,7 +24,9 @@ export function ManagementDashboard({
 }: ManagementDashboardProps) {
   const { today, day, forms, todayItems, dayItems, upcomingDays, pending } =
     overview
+  const { refresh } = useNavigation()
   const clock = useCampusClock({ today, minutes })
+  useEveryMinute(refresh)
   const { running, busySpaces } = getUsage(todayItems, forms, clock)
   const spaceCount = forms.reduce(
     (sum, { espacos, ativo }) => sum + (ativo ? espacos : 0),

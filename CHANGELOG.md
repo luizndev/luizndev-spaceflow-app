@@ -4,6 +4,7 @@
 
 ### Mudanças
 
+- A régua do dia e os números do início se atualizam sozinhos a cada minuto, com as reservas novas
 - Webhooks com chaves e nomes de evento em inglês, como `reservation.created`. Quem já recebe os envios precisa ajustar a leitura
 
 ## 2.1.0 (2026-12-26)
