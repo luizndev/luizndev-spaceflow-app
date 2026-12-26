@@ -6,6 +6,8 @@ import { createListBusyRooms } from '@/server/use-cases/reservations/list-busy-r
 import { createReviewUseCases } from '@/server/use-cases/reservations/review-reservations.use-case'
 import {
   createFakeAudit,
+  createFakeCalendar,
+  createFakeCalendarEvents,
   createFakeForms,
   createFakeMailer,
   createFakeReservations,
@@ -48,6 +50,10 @@ let audit: ReturnType<typeof createFakeAudit>
 let mailer: ReturnType<typeof createFakeMailer>
 let createReservation: ReturnType<typeof createCreateReservation>
 let review: ReturnType<typeof createReviewUseCases>
+let calendar: ReturnType<typeof createFakeCalendar>
+let calendarEvents: ReturnType<typeof createFakeCalendarEvents>
+let syncLater: ReturnType<typeof vi.fn<(token: string) => void>>
+let today: string
 let listBusyRooms: ReturnType<typeof createListBusyRooms>
 
 beforeEach(() => {
@@ -56,7 +62,15 @@ beforeEach(() => {
   reservations = createFakeReservations(forms)
   audit = createFakeAudit()
   mailer = createFakeMailer()
-  const transaction = createFakeTransaction({ reservations, audit })
+  calendar = createFakeCalendar()
+  calendarEvents = createFakeCalendarEvents()
+  syncLater = vi.fn()
+  today = TODAY
+  const transaction = createFakeTransaction({
+    reservations,
+    audit,
+    calendarEvents,
+  })
   createReservation = createCreateReservation({
     findOpenForm: createFindOpenForm({ forms, shifts }),
     reservations,
@@ -65,7 +79,13 @@ beforeEach(() => {
     copyEmails: ['ti@kroton.com.br'],
     today: () => TODAY,
   })
-  review = createReviewUseCases({ reservations, transaction })
+  review = createReviewUseCases({
+    reservations,
+    transaction,
+    calendar,
+    syncLater,
+    today: () => today,
+  })
   listBusyRooms = createListBusyRooms({ reservations })
 })
 
@@ -355,5 +375,41 @@ describe('administrar pedidos', () => {
     ).rejects.toMatchObject({
       status: 409,
     })
+  })
+})
+
+describe('convite da agenda', () => {
+  const decide = (status: string) =>
+    review.changeReservationStatus('IT-1', { status }, admin)
+
+  beforeEach(async () => {
+    await createReservation('laboratorio', informaticaInput(), user)
+  })
+
+  it('confirmar põe o convite na fila uma vez, e negar pede para cancelar', async () => {
+    await decide('CONFIRMADO')
+    await decide('CONFIRMADO')
+    expect(calendarEvents.events).toHaveLength(1)
+    expect(syncLater).toHaveBeenCalledTimes(1)
+    await decide('NEGADO')
+    expect(syncLater).toHaveBeenCalledTimes(2)
+    expect(syncLater).toHaveBeenLastCalledWith('IT-1')
+  })
+
+  it.each<[string, () => void]>([
+    ['sem a agenda configurada', () => (calendar.isConfigured = false)],
+    [
+      'com o convite desligado',
+      () => (calendarEvents.template.isActive = false),
+    ],
+    ['para uma data que já passou', () => (today = '2026-03-11')],
+  ])('%s, confirma sem convidar', async (_, prepare) => {
+    prepare()
+    await expect(decide('CONFIRMADO')).resolves.toEqual({
+      status: 'Confirmado',
+    })
+    await decide('NEGADO')
+    expect(syncLater).not.toHaveBeenCalled()
+    expect(calendarEvents.events).toHaveLength(0)
   })
 })

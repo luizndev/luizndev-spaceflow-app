@@ -21,11 +21,21 @@ const codes = new Map<
   { account: string; query: URLSearchParams }
 >()
 
-const readBody = async (request: IncomingMessage) => {
+interface CalendarEvent {
+  id: string
+  organizer: string
+  isCancelled: boolean
+}
+const APP_TOKEN = 'token-do-aplicativo'
+const events: CalendarEvent[] = []
+
+const readText = async (request: IncomingMessage) => {
   const chunks: Buffer[] = []
   for await (const chunk of request) chunks.push(chunk)
-  return new URLSearchParams(Buffer.concat(chunks).toString())
+  return Buffer.concat(chunks).toString()
 }
+const readBody = async (request: IncomingMessage) =>
+  new URLSearchParams(await readText(request))
 const json = (response: ServerResponse, body: object, status = 200) =>
   response
     .writeHead(status, { 'Content-Type': 'application/json' })
@@ -54,6 +64,8 @@ async function submitLogin(
 
 async function issueToken(request: IncomingMessage, response: ServerResponse) {
   const body = await readBody(request)
+  if (body.get('grant_type') === 'client_credentials')
+    return json(response, { access_token: APP_TOKEN, expires_in: 3600 })
   const login = codes.get(body.get('code'))
   codes.delete(body.get('code'))
   const challenge = createHash('sha256')
@@ -91,6 +103,28 @@ function sendProfile(request: IncomingMessage, response: ServerResponse) {
   })
 }
 
+async function changeCalendar(
+  request: IncomingMessage,
+  response: ServerResponse,
+  [organizer, id]: (string | undefined)[],
+) {
+  if (request.headers.authorization !== `Bearer ${APP_TOKEN}`)
+    return response.writeHead(401).end()
+  if (id) {
+    const event = events.find((item) => item.id === id)
+    if (event) event.isCancelled = true
+    return response.writeHead(event ? 202 : 404).end()
+  }
+  const event = {
+    ...JSON.parse(await readText(request)),
+    id: randomUUID(),
+    organizer: decodeURIComponent(organizer ?? ''),
+    isCancelled: false,
+  }
+  events.push(event)
+  return json(response, event, 201)
+}
+
 createServer(async (request, response) => {
   const { pathname, searchParams } = new URL(
     request.url ?? '/',
@@ -107,5 +141,9 @@ createServer(async (request, response) => {
   if (pathname === '/v1.0/me/photo/$value') {
     return response.writeHead(200, { 'Content-Type': 'image/png' }).end(PIXEL)
   }
+  if (pathname === '/eventos') return json(response, events)
+  const calendar =
+    /^\/v1\.0\/users\/([^/]+)\/events(?:\/([^/]+)\/cancel)?$/.exec(pathname)
+  if (calendar) return changeCalendar(request, response, calendar.slice(1))
   return response.writeHead(pathname === '/' ? 200 : 404).end()
 }).listen(FAKE_MICROSOFT_PORT)

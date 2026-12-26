@@ -26,7 +26,10 @@ import type {
   UserRepository,
 } from '@/server/ports/user.repository.port'
 import type { ShiftRepository } from '@/server/ports/shift.repository.port'
+import type { Calendar, CalendarInvite } from '@/server/ports/calendar.port'
+import type { CalendarEventRepository } from '@/server/ports/calendar-event.repository.port'
 import type { WebhookRepository } from '@/server/ports/webhook.repository.port'
+import { DEFAULT_INVITE } from '@/constants/invite.constants'
 import { seedForms } from './forms'
 import { partial } from './partial'
 import { defaultShifts } from './shifts'
@@ -70,6 +73,10 @@ export function createFakeUsers(initial: Partial<FakeUser>[] = []) {
         return user
       },
       update: async (id, data) => assignById(users, id, data),
+      listEditors: async (formId) =>
+        users.filter(
+          ({ role, formIds }) => role === 'EDITOR' && formIds?.includes(formId),
+        ),
       setAccess: async (id, access) => assignById(users, id, access),
     },
   )
@@ -251,3 +258,71 @@ export const createFakeTransaction =
   (repositories: Partial<Repositories>): Transaction =>
   (work) =>
     work(repositories as Repositories)
+
+interface FakeCalendarEvent {
+  id: string
+  token: string
+  status: string
+  externalId: string | null
+  error: string
+}
+
+export function createFakeCalendarEvents() {
+  const events: FakeCalendarEvent[] = []
+  const template = { isActive: true, ...DEFAULT_INVITE }
+  const find = (token: string) => events.find((event) => event.token === token)
+  let created = 0
+
+  return createFake<CalendarEventRepository>()(
+    { events, template },
+    {
+      getTemplate: async () => ({ ...template }),
+      saveTemplate: async (next) => Object.assign(template, next),
+      queue: async (token) => {
+        const event = find(token)
+        if (event) return Object.assign(event, { status: 'PENDENTE' })
+        created += 1
+        return events.push({
+          id: `convite-${created}`,
+          token,
+          status: 'PENDENTE',
+          externalId: null,
+          error: '',
+        })
+      },
+      requeue: async (token) => {
+        const event = find(token)
+        if (event) event.status = 'PENDENTE'
+        return Boolean(event)
+      },
+      findByToken: async (token) => structuredClone(find(token) ?? null),
+      markCreated: async (id, externalId) => {
+        const event = events.find((item) => item.id === id)
+        if (event) Object.assign(event, { status: 'CRIADO', externalId })
+        return Boolean(event)
+      },
+      markFailed: async (id, error) =>
+        assignById(events, id, { status: 'FALHOU', error }),
+      remove: async (id) =>
+        void events.splice(
+          events.findIndex((event) => event.id === id),
+          1,
+        ),
+    },
+  )
+}
+
+export function createFakeCalendar() {
+  const invites: (CalendarInvite & { key: string })[] = []
+  const cancelled: string[] = []
+  return createFake<Calendar>()(
+    { invites, cancelled, isConfigured: true },
+    {
+      create: async (invite, key) => {
+        invites.push({ ...invite, key })
+        return `evento-${invites.length}`
+      },
+      cancel: async (id) => void cancelled.push(id),
+    },
+  )
+}

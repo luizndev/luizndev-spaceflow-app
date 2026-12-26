@@ -64,6 +64,7 @@ test('professor não vê nem alcança a administração', async ({ page }) => {
     'formularios/laboratorio',
     'mural',
     'turnos',
+    'convite',
     'comunicados',
     'usuarios',
     'webhooks',
@@ -488,6 +489,79 @@ test('um turno criado, renomeado e excluído muda os formulários na hora', asyn
   await dialog.getByRole('button', { name: 'Excluir' }).click()
   await expect(admin.getByText('Turno excluído')).toBeVisible()
   await expect(await listShifts()).toHaveCount(3)
+})
+
+interface AgendaEvent {
+  subject: string
+  body: { content: string }
+  start: { dateTime: string }
+  end: { dateTime: string }
+  attendees: { type: string; emailAddress: { address: string } }[]
+  organizer: string
+  isCancelled: boolean
+}
+
+test('confirmar a reserva cria o evento na agenda com o texto personalizado, e negar cancela', async ({
+  browser,
+}) => {
+  test.slow()
+  const admin = await openAdmin(browser)
+  const { page: teacher, email } = await openAs(browser, 'Ana')
+  const { email: editorEmail } = await openAs(browser, 'Edu')
+  await setEditor(admin, editorEmail, ['Itens'])
+
+  await menu(admin, 'Convite da agenda').click()
+  const title = admin.getByLabel('Título')
+  const preview = admin.getByRole('region', { name: 'Como fica na agenda' })
+  await expect(title).toHaveValue('[SpaceFlow] {{espaco}}')
+  await title.fill('[SpaceFlow] ')
+  await admin
+    .getByRole('button', { name: 'Código do pedido' })
+    .dragTo(title, { targetPosition: { x: 300, y: 18 } })
+  await expect(title).toHaveValue('[SpaceFlow] {{codigo}}')
+  await title.press('End')
+  await title.pressSequentially(' em ')
+  await admin.getByRole('button', { name: 'Espaço', exact: true }).click()
+  await expect(
+    preview.getByText('[SpaceFlow] IT-42 em Laboratório de Informática 1'),
+  ).toBeVisible()
+  await admin.getByRole('button', { name: 'Salvar' }).click()
+  await expect(admin.getByText('Convite salvo')).toBeVisible()
+
+  const room = `Sala da agenda ${Date.now()}`
+  const token = await reserveEquipment(teacher, room)
+  const findEvent = async () => {
+    const response = await admin.request.get('http://localhost:3201/eventos')
+    return ((await response.json()) as AgendaEvent[]).find(
+      ({ subject }) => subject === `[SpaceFlow] ${token} em ${room}`,
+    )
+  }
+  const decide = async (name: string) => {
+    await admin.goto(`/administracao/reservas?busca=${token}`)
+    await admin.getByRole('button', { name: `Ver o pedido ${token}` }).click()
+    await admin.getByRole('button', { name }).click()
+  }
+  await decide('Confirmar')
+  await expect.poll(findEvent).toMatchObject({
+    organizer: 'agenda@kroton.com.br',
+    isCancelled: false,
+    start: { dateTime: expect.stringMatching(/T10:00:00$/) },
+    end: { dateTime: expect.stringMatching(/T15:00:00$/) },
+    body: { content: expect.stringContaining('Item: Notebook') },
+  })
+  const attendees = (await findEvent())!.attendees.map(
+    ({ type, emailAddress }) => [type, emailAddress.address],
+  )
+  expect(attendees).toContainEqual(['required', email])
+  expect(attendees).toContainEqual(['optional', editorEmail])
+
+  await decide('Negar')
+  await expect.poll(async () => (await findEvent())?.isCancelled).toBe(true)
+  await menu(admin, 'Convite da agenda').click()
+  await expect(admin.getByText('Convites que não saíram')).toHaveCount(0)
+  await admin.getByRole('button', { name: 'Usar o texto padrão' }).click()
+  await admin.getByRole('button', { name: 'Salvar' }).click()
+  await expect(admin.getByText('Convite salvo')).toBeVisible()
 })
 
 interface Received {
