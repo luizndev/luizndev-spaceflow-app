@@ -81,19 +81,20 @@ model FormEditor {
 }
 
 model Reservation {
-  id        String            @id @default(cuid())
-  token     String            @unique
-  status    ReservationStatus @default(AGUARDANDO_CONFIRMACAO)
-  data      DateTime          @db.Date
-  ambiente  String
-  respostas Json              @default("[]")
-  labSlot   String?           @unique
-  createdAt DateTime          @default(now())
-  userId    String
-  formId    String
-  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  form      FormReserva       @relation(fields: [formId], references: [id])
-  roteiro   Roteiro?
+  id             String            @id @default(cuid())
+  token          String            @unique
+  status         ReservationStatus @default(AGUARDANDO_CONFIRMACAO)
+  data           DateTime          @db.Date
+  ambiente       String
+  respostas      Json              @default("[]")
+  labSlot        String?           @unique
+  createdAt      DateTime          @default(now())
+  userId         String
+  formId         String
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  form           FormReserva       @relation(fields: [formId], references: [id])
+  roteiro        Roteiro?
+  calendarEvent  CalendarEvent?
   idempotencyKey String?
 
   @@unique([userId, idempotencyKey])
@@ -137,8 +138,27 @@ model Shift {
 }
 
 model PortalSettings {
-  id            Int     @id @default(1)
-  isBoardActive Boolean @default(true)
+  id                Int     @id @default(1)
+  isBoardActive     Boolean @default(true)
+  isInviteActive    Boolean @default(true)
+  inviteTitle       String?
+  inviteDescription String?
+}
+
+enum CalendarEventStatus {
+  PENDENTE
+  CRIADO
+  FALHOU
+}
+
+model CalendarEvent {
+  id            String              @id @default(cuid())
+  reservationId String              @unique
+  externalId    String?
+  status        CalendarEventStatus @default(PENDENTE)
+  error         String              @default("")
+  updatedAt     DateTime            @updatedAt
+  reservation   Reservation         @relation(fields: [reservationId], references: [id], onDelete: Cascade)
 }
 
 model Announcement {
