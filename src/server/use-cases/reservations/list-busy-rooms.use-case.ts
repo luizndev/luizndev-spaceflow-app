@@ -1,13 +1,13 @@
 import type { BusyRoom, RoomBooking } from '@/types/reservation.types'
 import type { ReservationRepository } from '@/server/ports/reservation.repository.port'
 import { busyRoomsQuerySchema } from '@/schemas/reservation.schema'
-import { getAnswerByRole } from '@/modules/reservations/reservation-answers'
+import { getShift } from '@/modules/reservations/reservation-answers'
 import { parseInput } from '@/server/validation/parse-input'
 
 export const toBusyRooms = (reservations: RoomBooking[]): BusyRoom[] =>
   reservations.map((reservation) => ({
     ambiente: reservation.ambiente,
-    periodo: getAnswerByRole(reservation, 'periodo') ?? null,
+    turno: getShift(reservation),
   }))
 
 interface Dependencies {

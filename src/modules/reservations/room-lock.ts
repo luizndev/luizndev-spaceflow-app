@@ -1,6 +1,7 @@
 import type { Answer, BusyRoom, RoomRequest } from '@/types/reservation.types'
 import type { FormLock } from '@/constants/form-options.constants'
-import { getAnswerByRole } from './reservation-answers'
+import { overlaps } from '@/modules/shifts/shifts'
+import { getShift } from './reservation-answers'
 
 export const ROOM_TAKEN =
   'Esse espaço não está mais disponível nessa data: outra pessoa reservou primeiro. Escolha outro.'
@@ -23,18 +24,20 @@ export function getRoomSlot({
   respostas,
 }: RoomSlot) {
   if (bloqueio === 'nenhum') return null
-  const slot: (string | undefined)[] = [formId, data, ambiente]
-  if (bloqueio === 'turno') slot.push(getAnswerByRole({ respostas }, 'periodo'))
-  return slot.join('|')
+  const shift = bloqueio === 'turno' ? getShift({ respostas }) : null
+  return [formId, data, ambiente, ...(shift ? [shift.id] : [])].join('|')
 }
 
 export function isRoomBusy(
-  { ambiente, periodo, bloqueio }: RoomRequest,
+  { ambiente, turno, bloqueio }: RoomRequest,
   busyRooms: BusyRoom[],
 ) {
   return busyRooms.some(
     (busy) =>
       busy.ambiente === ambiente &&
-      (bloqueio !== 'turno' || busy.periodo === periodo),
+      (bloqueio !== 'turno' ||
+        !turno ||
+        !busy.turno ||
+        overlaps(busy.turno, turno)),
   )
 }

@@ -6,21 +6,16 @@ import type {
   ScheduledReservation,
   TimeRange,
 } from '@/types/reservation.types'
-import { getAnswerByRole } from './reservation-answers'
+import { getAnswerByRole, getShift } from './reservation-answers'
 import { STATUS_LABELS } from '@/constants/reservation-status.constants'
 
 const CAMPUS_TIME_ZONE = 'America/Bahia'
-export const DAY_START = 7 * 60
-export const DAY_END = 22 * 60 + 30
+const DAY_START = 7 * 60
+const DAY_END = 22 * 60 + 30
 const WHOLE_DAY: TimeRange = {
   start: DAY_START,
   end: DAY_END,
   label: 'Dia todo',
-}
-const SHIFTS: Partial<Record<string, Omit<TimeRange, 'label'>>> = {
-  Matutino: { start: 7 * 60, end: 12 * 60 },
-  Vespertino: { start: 13 * 60, end: 18 * 60 },
-  Noturno: { start: 18 * 60 + 30, end: DAY_END },
 }
 
 function toMinutes(time: string) {
@@ -51,9 +46,17 @@ export function getTimeRange(
       end: toMinutes(end),
       label: `${start}–${end}`,
     }
-  const shift = getAnswerByRole(reservation, 'periodo')
-  if (!shift) return WHOLE_DAY
-  return { ...(SHIFTS[shift] ?? WHOLE_DAY), label: shift }
+  const shift = getShift(reservation)
+  if (!shift)
+    return {
+      ...WHOLE_DAY,
+      label: getAnswerByRole(reservation, 'periodo') || WHOLE_DAY.label,
+    }
+  return {
+    start: toMinutes(shift.startsAt),
+    end: toMinutes(shift.endsAt),
+    label: shift.name,
+  }
 }
 
 export type Moment = 'ENCERRADA' | 'AGORA' | 'DEPOIS'
@@ -106,6 +109,17 @@ export function buildDayRows(
       return { form, ...assignLanes(items.sort(byTime)) }
     })
     .filter(({ items, form }) => items.length > 0 || form.ativo)
+}
+
+export function getDayBounds(rows: DayRow[]) {
+  const ranges = rows.flatMap(({ items }) => items.map(({ range }) => range))
+  return {
+    start:
+      Math.floor(
+        Math.min(DAY_START, ...ranges.map(({ start }) => start)) / 60,
+      ) * 60,
+    end: Math.max(DAY_END, ...ranges.map(({ end }) => end)),
+  }
 }
 
 export const sortByTime = (

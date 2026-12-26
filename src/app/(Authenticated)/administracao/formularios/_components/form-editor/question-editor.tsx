@@ -67,7 +67,7 @@ export function QuestionEditor({
           onChange={(rotulo) => change({ rotulo })}
           className="min-h-11 rounded-t-md border-input bg-muted/60 px-3 py-2.5 font-medium"
         />
-        {field.id !== 'data' && (
+        {!['data', 'turno'].includes(field.id) && (
           <TypeMenu
             value={field.tipo}
             allowed={field.id === 'ambiente' ? ROOM_TYPES : undefined}

@@ -13,6 +13,7 @@ import {
 } from '@/constants/form-options.constants'
 import { getFields, getOptions } from '@/modules/forms/form-fields'
 import { isPhoto } from '@/modules/forms/form-photos'
+import { shiftSlotSchema } from './shift.schema'
 
 const MAX_TEXT = 500
 
@@ -39,6 +40,7 @@ const option = z.object({
   imagem: z.string().refine(isPhoto, 'Escolha uma foto da lista').optional(),
   diasIndisponiveis: z.array(z.number().int().min(0).max(6)).optional(),
   antecedenciaDias: days.optional(),
+  turno: shiftSlotSchema.optional(),
 })
 
 const field = z.object({
@@ -89,6 +91,7 @@ function findProblem(definition: Definition): string | null {
   const fields = getFields(definition)
   const place = fields.find(({ id }) => id === 'ambiente')
   const dates = fields.filter(({ tipo }) => tipo === 'data')
+  const shifts = fields.filter(({ tipo }) => tipo === 'turno')
 
   if (hasRepeated(fields.map(({ id }) => id)))
     return 'Há dois campos com o mesmo código'
@@ -97,6 +100,17 @@ function findProblem(definition: Definition): string | null {
   if (dates.length !== 1 || dates[0].id !== 'data' || dates[0].mostrarQuando) {
     return 'O formulário precisa de um campo de data, com o código "data" e sempre visível'
   }
+  if (
+    shifts.length !== 1 ||
+    shifts[0].id !== 'turno' ||
+    shifts[0].papel !== 'periodo' ||
+    !shifts[0].obrigatorio ||
+    shifts[0].mostrarQuando
+  ) {
+    return 'O formulário precisa de um campo obrigatório de turno, com o código "turno" e sempre visível'
+  }
+  if (fields.filter(({ papel }) => papel === 'periodo').length > 1)
+    return 'Só a pergunta de turno pode ser o Turno'
   if (
     !place ||
     !ROOM_TYPES.includes(place.tipo) ||
@@ -109,15 +123,6 @@ function findProblem(definition: Definition): string | null {
     return 'Use no máximo um campo de arquivo'
   if (definition.bloqueio !== 'nenhum' && place.tipo === 'texto') {
     return 'Para bloquear o ambiente, ele precisa ser uma lista ou espaço com foto'
-  }
-  if (
-    definition.bloqueio === 'turno' &&
-    !fields.some(
-      (item) =>
-        item.papel === 'periodo' && item.obrigatorio && !item.mostrarQuando,
-    )
-  ) {
-    return 'Para bloquear por turno, marque um campo obrigatório como Turno'
   }
 
   const times = fields.filter(
@@ -133,8 +138,6 @@ function findProblem(definition: Definition): string | null {
   }
 
   for (const [index, item] of fields.entries()) {
-    if (item.tipo === 'caixas' && item.papel === 'periodo')
-      return `"${item.rotulo}" aceita várias respostas e não pode ser o Turno`
     if (
       HAS_SCALE.includes(item.tipo) &&
       item.maximo &&

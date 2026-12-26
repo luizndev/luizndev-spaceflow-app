@@ -1,4 +1,4 @@
-export type CacheTopic = 'forms' | 'notices'
+export type CacheTopic = 'forms' | 'notices' | 'shifts'
 
 export interface Cache {
   remember<T>(

@@ -11,8 +11,7 @@ import { Button } from '@/components/ui/button'
 import { FORM_COLOR_CLASSES } from '@/constants/form-colors.constants'
 import {
   buildDayRows,
-  DAY_END,
-  DAY_START,
+  getDayBounds,
   getMoment,
   type Moment,
   toTime,
@@ -24,20 +23,25 @@ import { formatWeekdayAndDate } from '@/utils/format'
 import { cn } from '@/utils/cn'
 import { SelectedReservation } from './selected-reservation'
 
-const HOURS = Array.from(
-  { length: Math.floor((DAY_END - DAY_START) / 60) + 1 },
-  (_, index) => DAY_START + index * 60,
-)
 const LANE_HEIGHT = 48
 const LANE_GAP = 6
-const toPercent = (minutes: number) =>
-  ((Math.min(Math.max(minutes, DAY_START), DAY_END) - DAY_START) /
-    (DAY_END - DAY_START)) *
-  100
+
+type ToPercent = (minutes: number) => number
+
+function createScale({ start, end }: ReturnType<typeof getDayBounds>) {
+  const hours = Array.from(
+    { length: Math.floor((end - start) / 60) + 1 },
+    (_, index) => start + index * 60,
+  )
+  const toPercent: ToPercent = (minutes) =>
+    ((minutes - start) / (end - start)) * 100
+  return { hours, toPercent }
+}
 
 interface BlockProps extends PlacedReservation {
   moment: Moment
   isSelected: boolean
+  toPercent: ToPercent
   onSelect: () => void
 }
 
@@ -47,6 +51,7 @@ function Block({
   lane,
   moment,
   isSelected,
+  toPercent,
   onSelect,
 }: BlockProps) {
   const { title } = getAgendaItem(reservation)
@@ -142,6 +147,8 @@ export function DayRuler({ day, items, forms, clock }: DayRulerProps) {
       moment: getMoment(item.reservation, item.range, clock),
     })),
   }))
+  const bounds = getDayBounds(rows)
+  const { hours, toPercent } = createScale(bounds)
   const all = rows.flatMap((row) => row.items)
   const selected =
     all.find(({ reservation }) => reservation.token === selectedToken) ??
@@ -150,7 +157,7 @@ export function DayRuler({ day, items, forms, clock }: DayRulerProps) {
     all[0]
   const isToday = day === clock.today
   const showsNow =
-    isToday && clock.minutes >= DAY_START && clock.minutes <= DAY_END
+    isToday && clock.minutes >= bounds.start && clock.minutes <= bounds.end
   const goTo = (date: string) => setDay(date === clock.today ? null : date)
 
   return (
@@ -216,7 +223,7 @@ export function DayRuler({ day, items, forms, clock }: DayRulerProps) {
               Tipo
             </span>
             <div aria-hidden="true" className="relative mr-4 flex-1">
-              {HOURS.map((minutes) => (
+              {hours.map((minutes) => (
                 <span
                   key={minutes}
                   className="absolute top-2 pl-1 tabular-nums"
@@ -252,7 +259,7 @@ export function DayRuler({ day, items, forms, clock }: DayRulerProps) {
                     LANE_GAP,
                 }}
               >
-                {HOURS.map((minutes) => (
+                {hours.map((minutes) => (
                   <span
                     key={minutes}
                     aria-hidden="true"
@@ -270,6 +277,7 @@ export function DayRuler({ day, items, forms, clock }: DayRulerProps) {
                     key={block.reservation.token}
                     {...block}
                     isSelected={block === selected}
+                    toPercent={toPercent}
                     onSelect={() => setSelectedToken(block.reservation.token)}
                   />
                 ))}

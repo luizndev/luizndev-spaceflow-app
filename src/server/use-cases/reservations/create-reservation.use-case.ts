@@ -1,6 +1,5 @@
 import type { Person } from '@/types/user.types'
 import { getErrorMessage } from '@/utils/errors'
-import type { FormRepository } from '@/server/ports/form.repository.port'
 import type { EmailMessage, Mailer } from '@/server/ports/mailer.port'
 import type { ReservationRepository } from '@/server/ports/reservation.repository.port'
 import type {
@@ -11,7 +10,7 @@ import { createAnswersSchema } from '@/schemas/form-answers.schema'
 import { buildAnswers } from '@/modules/forms/form-answers'
 import { findFileField } from '@/modules/forms/form-fields'
 import { toReservationEvent } from '@/modules/webhooks/reservation-event'
-import { getAnswerByRole } from '@/modules/reservations/reservation-answers'
+import { getShift } from '@/modules/reservations/reservation-answers'
 import {
   getRoomSlot,
   isRoomBusy,
@@ -21,10 +20,11 @@ import { reservationEmail } from '@/server/email/templates/reservation.template'
 import { AppError, ConflictError } from '@/server/errors/app-error'
 import { readAttachment } from '@/server/files/attachment'
 import { parseInput } from '@/server/validation/parse-input'
+import type { FindOpenForm } from './find-open-form.use-case'
 import { toBusyRooms } from './list-busy-rooms.use-case'
 
 interface Dependencies {
-  forms: Pick<FormRepository, 'findById'>
+  findOpenForm: FindOpenForm
   reservations: Pick<ReservationRepository, 'findTokenByKey'>
   transaction: Transaction
   mailer: Mailer
@@ -33,7 +33,7 @@ interface Dependencies {
 }
 
 export function createCreateReservation({
-  forms,
+  findOpenForm,
   reservations: savedReservations,
   transaction,
   mailer,
@@ -64,9 +64,8 @@ export function createCreateReservation({
     const savedToken = await findSaved()
     if (savedToken) return { token: savedToken }
 
-    const form = await forms.findById(formId)
-    if (!form?.ativo)
-      throw new AppError(404, 'Esse formulário não está disponível')
+    const form = await findOpenForm(formId)
+    if (!form) throw new AppError(404, 'Esse formulário não está disponível')
 
     const { definicao } = form
     const values = parseInput(createAnswersSchema(definicao, today()), input)
@@ -89,10 +88,13 @@ export function createCreateReservation({
         const busyRooms = toBusyRooms(
           await reservations.listBusyRooms(formId, reservation.data),
         )
-        const periodo = getAnswerByRole(reservation, 'periodo')
         if (
           isRoomBusy(
-            { ambiente: reservation.ambiente, periodo, bloqueio },
+            {
+              ambiente: reservation.ambiente,
+              turno: getShift(reservation),
+              bloqueio,
+            },
             busyRooms,
           )
         ) {

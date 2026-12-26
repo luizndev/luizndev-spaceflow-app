@@ -118,12 +118,16 @@ export function buildAnswers(
       const value = values[field.id]
       if (!hasAnswer(value)) return []
       const { id, rotulo, papel } = field
+      const turno = getOptions(field).find(
+        ({ valor }) => valor === value,
+      )?.turno
       return [
         {
           id,
           rotulo,
           valor: getAnswerText(field, value),
           ...(papel && { papel }),
+          ...(turno && { turno }),
         },
       ]
     })

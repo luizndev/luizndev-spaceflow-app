@@ -8,7 +8,11 @@ import {
   getMinimumDays,
 } from '@/modules/forms/form-answers'
 import { type ReservationForm } from '@/schemas/form-definition.schema'
-import { getFields } from '@/modules/forms/form-fields'
+import {
+  findFieldByRole,
+  getFields,
+  getOptions,
+} from '@/modules/forms/form-fields'
 import {
   getToday,
   isBookableDate,
@@ -47,6 +51,9 @@ export function useDynamicForm({
     )
   }
 
+  const losesRoom = (name: string) =>
+    name === 'turno' && definicao.bloqueio === 'turno'
+
   function setValue(name: string, value: FieldValue) {
     const next: FormValues = { ...values, [name]: value }
     const rules = {
@@ -62,7 +69,9 @@ export function useDynamicForm({
     setValues({
       [name]: value,
       data: date,
-      ...(date !== selectedDate && !keepsRoom(date) && { ambiente: '' }),
+      ...((losesRoom(name) || (date !== selectedDate && !keepsRoom(date))) && {
+        ambiente: '',
+      }),
     })
   }
 
@@ -75,7 +84,11 @@ export function useDynamicForm({
     )
   }
 
-  const periodField = fields.find(({ papel }) => papel === 'periodo')
+  const shiftField = findFieldByRole(definicao, 'periodo')
+  const shift =
+    shiftField &&
+    getOptions(shiftField).find(({ valor }) => valor === values[shiftField.id])
+      ?.turno
   return {
     ...form,
     setValue,
@@ -84,7 +97,7 @@ export function useDynamicForm({
       if (!visited.includes(name)) setVisited([...visited, name])
     },
     busyRooms,
-    period: periodField && getText(values[periodField.id]),
+    shift,
     minimumDays: getMinimumDays(definicao, values),
   }
 }

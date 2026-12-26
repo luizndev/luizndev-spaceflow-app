@@ -6,6 +6,7 @@ import {
   CloudUpload,
   type LucideIcon,
   Star,
+  SunMoon,
 } from 'lucide-react'
 import Image from 'next/image'
 import {
@@ -133,6 +134,13 @@ const PREVIEWS: Partial<Record<FieldType, ComponentType<FieldProps>>> = {
   horario: () => <Line text="Horário" Icon={Clock} className="sm:w-1/3" />,
   data: () => (
     <Line text="Dia, mês, ano" Icon={Calendar} className="sm:w-1/3" />
+  ),
+  turno: () => (
+    <Line
+      text="Turnos ativos em Configurações"
+      Icon={SunMoon}
+      className="sm:w-1/2"
+    />
   ),
 }
 

@@ -4,6 +4,7 @@ import type { FormRepository } from './form.repository.port'
 import type { NoticeRepository } from './notice.repository.port'
 import type { PhotoRepository } from './photo.repository.port'
 import type { ReservationRepository } from './reservation.repository.port'
+import type { ShiftRepository } from './shift.repository.port'
 import type { UserRepository } from './user.repository.port'
 import type { WebhookRepository } from './webhook.repository.port'
 
@@ -12,6 +13,7 @@ export interface Repositories {
   reservations: ReservationRepository
   forms: FormRepository
   notices: NoticeRepository
+  shifts: ShiftRepository
   announcements: AnnouncementRepository
   photos: PhotoRepository
   webhooks: WebhookRepository

@@ -3,6 +3,7 @@ import type {
   FormColor,
   FormLock,
 } from '@/constants/form-options.constants'
+import type { ShiftSlot } from '@/schemas/shift.schema'
 import type { StatusLabel } from '@/constants/reservation-status.constants'
 
 export interface Answer {
@@ -10,6 +11,7 @@ export interface Answer {
   rotulo: string
   valor: string
   papel?: FieldRole
+  turno?: ShiftSlot
 }
 
 export interface FormReference {
@@ -50,12 +52,12 @@ export interface RoomBooking {
 
 export interface BusyRoom {
   ambiente: string
-  periodo: string | null
+  turno: ShiftSlot | null
 }
 
 export interface RoomRequest {
   ambiente: string
-  periodo?: string | null
+  turno?: ShiftSlot | null
   bloqueio: FormLock
 }
 

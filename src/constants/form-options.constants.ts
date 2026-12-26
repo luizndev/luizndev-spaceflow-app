@@ -13,6 +13,7 @@ export const FIELD_TYPES = {
   horario: 'Horário',
   aviso: 'Texto informativo',
   data: 'Data da reserva',
+  turno: 'Turno',
 }
 export type FieldType = keyof typeof FIELD_TYPES
 

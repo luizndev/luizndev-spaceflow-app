@@ -14,10 +14,12 @@ type CacheableRepositories = Pick<Repositories, CacheTopic>
 const CACHED_READS: TopicMethods = {
   forms: ['listActive', 'listDefinitions', 'findById'],
   notices: ['listActive', 'isBoardActive'],
+  shifts: ['listActive'],
 }
 const WRITES: TopicMethods = {
   forms: ['create', 'update'],
   notices: ['create', 'update', 'delete', 'setBoardActive'],
+  shifts: ['create', 'update', 'delete'],
 }
 
 function wrapMethods<T extends object>(
@@ -43,6 +45,9 @@ const wrapTopics = <T extends CacheableRepositories>(
   ),
   notices: wrapMethods(repositories.notices, methods.notices, (name, method) =>
     wrap('notices', name, method),
+  ),
+  shifts: wrapMethods(repositories.shifts, methods.shifts, (name, method) =>
+    wrap('shifts', name, method),
   ),
 })
 

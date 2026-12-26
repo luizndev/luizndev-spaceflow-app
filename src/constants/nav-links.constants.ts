@@ -9,6 +9,7 @@ import {
   MessageSquareText,
   ScrollText,
   ShieldCheck,
+  SunMoon,
   Webhook,
 } from 'lucide-react'
 import { canReview, isAdmin } from '@/modules/auth/permissions'
@@ -93,6 +94,17 @@ export const NAV_GROUPS: NavGroup[] = [
         href: '/administracao/webhooks',
         label: 'Webhooks',
         Icon: Webhook,
+        canSee: isAdmin,
+      },
+    ],
+  },
+  {
+    label: 'Configurações',
+    links: [
+      {
+        href: '/administracao/turnos',
+        label: 'Turnos',
+        Icon: SunMoon,
         canSee: isAdmin,
       },
     ],

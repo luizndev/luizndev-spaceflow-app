@@ -70,6 +70,7 @@ const CHECKS: Partial<Record<FieldType, Check>> = {
     return Number(value) > maximo ? `O máximo é ${maximo}` : null
   },
   selecao: checkOption,
+  turno: checkOption,
   escolha: checkOption,
   escala: checkScale,
   classificacao: checkScale,

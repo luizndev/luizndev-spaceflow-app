@@ -21,6 +21,13 @@ const DATE_FIELD: FormField = {
   rotulo: 'Data da reserva',
   obrigatorio: true,
 }
+const SHIFT_FIELD: FormField = {
+  id: 'turno',
+  tipo: 'turno',
+  rotulo: 'Turno',
+  papel: 'periodo',
+  obrigatorio: true,
+}
 const ROOM_FIELD: FormField = {
   id: 'ambiente',
   tipo: 'texto',
@@ -46,7 +53,7 @@ export const NEW_FORM: ReservationForm = {
       {
         titulo: 'Sobre a reserva',
         descricao: '',
-        campos: [DATE_FIELD, ROOM_FIELD],
+        campos: [DATE_FIELD, SHIFT_FIELD, ROOM_FIELD],
       },
     ],
   },
@@ -200,7 +207,7 @@ export function pasteOptions(
   ])
 }
 
-export const FIXED_FIELDS = ['data', 'ambiente']
+export const FIXED_FIELDS = ['data', 'turno', 'ambiente']
 const isFixed = ({ id }: FormField) => FIXED_FIELDS.includes(id)
 
 const mapSteps = (
@@ -338,9 +345,7 @@ export function changeFieldType(field: FormField, tipo: FieldType): FormField {
     }),
     obrigatorio: isNotice ? undefined : (field.obrigatorio ?? false),
     papel:
-      isNotice ||
-      (tipo === 'caixas' && field.papel === 'periodo') ||
-      (field.papel && TIME_ROLES.includes(field.papel))
+      isNotice || (field.papel && TIME_ROLES.includes(field.papel))
         ? undefined
         : field.papel,
   }

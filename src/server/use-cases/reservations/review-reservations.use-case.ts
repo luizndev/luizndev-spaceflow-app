@@ -9,7 +9,7 @@ import type {
 } from '@/server/ports/repositories.port'
 import { reservationStatusSchema } from '@/schemas/reservation.schema'
 import { canManageForm, isAdmin } from '@/modules/auth/permissions'
-import { getAnswerByRole } from '@/modules/reservations/reservation-answers'
+import { getShift } from '@/modules/reservations/reservation-answers'
 import {
   type ReservationStatus,
   STATUS_LABELS,
@@ -46,10 +46,13 @@ export function createReviewUseCases({
       const busyRooms = toBusyRooms(
         await repository.listBusyRooms(reservation.formId, reservation.data),
       )
-      const periodo = getAnswerByRole(reservation, 'periodo')
       if (
         isRoomBusy(
-          { ambiente: reservation.ambiente, periodo, bloqueio },
+          {
+            ambiente: reservation.ambiente,
+            turno: getShift(reservation),
+            bloqueio,
+          },
           busyRooms,
         )
       ) {

@@ -8,6 +8,9 @@ interface Answered {
 export const getAnswerByRole = ({ respostas }: Answered, role: FieldRole) =>
   respostas.find(({ papel }) => papel === role)?.valor
 
+export const getShift = ({ respostas }: Answered) =>
+  respostas.find(({ turno }) => turno)?.turno ?? null
+
 export function getDetails({ respostas }: Answered) {
   return respostas
     .filter(({ papel }) => papel === 'detalhe')

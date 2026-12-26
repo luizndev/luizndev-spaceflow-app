@@ -20,8 +20,8 @@ export default async function ReservationFormPage({
   params,
 }: ReservationFormPageProps) {
   const user = await requirePageUser()
-  const form = await container.forms.findById((await params).tipo)
-  if (!form?.ativo) notFound()
+  const form = await container.findOpenForm((await params).tipo)
+  if (!form) notFound()
 
   return (
     <PageLayout

@@ -1,5 +1,5 @@
 import type { DayGroup, Reservation } from '@/types/reservation.types'
-import { getAnswerByRole, getDetails } from './reservation-answers'
+import { getAnswerByRole, getDetails, getShift } from './reservation-answers'
 
 const WHOLE_DAY = 'Dia todo'
 
@@ -18,7 +18,9 @@ export function getAgendaItem(reservation: Reservation) {
   const { form, token, ambiente } = reservation
   const subject = getAnswerByRole(reservation, 'titulo')
   return {
-    period: getAnswerByRole(reservation, 'periodo') || WHOLE_DAY,
+    period:
+      getShift(reservation)?.name ??
+      (getAnswerByRole(reservation, 'periodo') || WHOLE_DAY),
     title: subject || ambiente,
     details: [
       form.nome,

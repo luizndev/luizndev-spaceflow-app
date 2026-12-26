@@ -96,13 +96,16 @@ function ParagraphInput({ field, common }: FieldInputProps) {
   )
 }
 
+const canCheckRooms = (form: DynamicFormState, { bloqueio }: FormDefinition) =>
+  bloqueio === 'dia' || (bloqueio === 'turno' && Boolean(form.shift))
+
 function OptionsInput({ field, form, definicao, common }: FieldInputProps) {
-  const isLocked = field.id === 'ambiente' && definicao.bloqueio !== 'nenhum'
+  const isLocked = field.id === 'ambiente' && canCheckRooms(form, definicao)
   const getExtra = ({ valor }: FieldOption) => ({
     isDisabled:
       isLocked &&
       isRoomBusy(
-        { ambiente: valor, periodo: form.period, bloqueio: definicao.bloqueio },
+        { ambiente: valor, turno: form.shift, bloqueio: definicao.bloqueio },
         form.busyRooms,
       ),
   })
@@ -123,7 +126,9 @@ function LabInput({ field, form, definicao, common }: FieldInputProps) {
     isLocked ||
     getOptions(field).some(({ diasIndisponiveis }) => diasIndisponiveis?.length)
 
-  if (dependsOnDate && !data) {
+  const dependsOnShift = definicao.bloqueio === 'turno' && !form.shift
+
+  if (dependsOnShift || (dependsOnDate && !data)) {
     return (
       <p
         className={cn(
@@ -131,7 +136,9 @@ function LabInput({ field, form, definicao, common }: FieldInputProps) {
           common.error && 'border-red-500 text-red-500',
         )}
       >
-        Escolha a data da reserva para ver os espaços livres.
+        {dependsOnShift
+          ? 'Escolha a data e o turno para ver os espaços livres.'
+          : 'Escolha a data da reserva para ver os espaços livres.'}
       </p>
     )
   }
@@ -140,7 +147,7 @@ function LabInput({ field, form, definicao, common }: FieldInputProps) {
     .map(({ valor }) => valor)
     .filter((ambiente) =>
       isRoomBusy(
-        { ambiente, periodo: form.period, bloqueio: definicao.bloqueio },
+        { ambiente, turno: form.shift, bloqueio: definicao.bloqueio },
         form.busyRooms,
       ),
     )
@@ -178,6 +185,7 @@ const INPUTS: Record<FieldType, ComponentType<FieldInputProps>> = {
   escolha: RadioInput,
   caixas: CheckboxInput,
   selecao: OptionsInput,
+  turno: OptionsInput,
   laboratorio: LabInput,
   arquivo: FileInput,
   escala: ScaleInput,

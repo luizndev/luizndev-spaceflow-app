@@ -22,18 +22,21 @@ import { createFormRepository } from '@/server/repositories/form.repository'
 import { createNoticeRepository } from '@/server/repositories/notice.repository'
 import { createPhotoRepository } from '@/server/repositories/photo.repository'
 import { createReservationRepository } from '@/server/repositories/reservation.repository'
+import { createShiftRepository } from '@/server/repositories/shift.repository'
 import { createUserRepository } from '@/server/repositories/user.repository'
 import { createWebhookRepository } from '@/server/repositories/webhook.repository'
 import { createAnnouncementUseCases } from '@/server/use-cases/admin/manage-announcements.use-case'
 import { createFormUseCases } from '@/server/use-cases/admin/manage-forms.use-case'
 import { createNoticeUseCases } from '@/server/use-cases/admin/manage-notices.use-case'
 import { createPhotoUseCases } from '@/server/use-cases/admin/manage-photos.use-case'
+import { createShiftUseCases } from '@/server/use-cases/admin/manage-shifts.use-case'
 import { createUserUseCases } from '@/server/use-cases/admin/manage-users.use-case'
 import { createWebhookUseCases } from '@/server/use-cases/admin/manage-webhooks.use-case'
 import { createReadAnnouncements } from '@/server/use-cases/announcements/read-announcements.use-case'
 import { createLoginWithMicrosoft } from '@/server/use-cases/auth/login-with-microsoft.use-case'
 import { createCreateReservation } from '@/server/use-cases/reservations/create-reservation.use-case'
 import { createExportReservations } from '@/server/use-cases/reservations/export-reservations.use-case'
+import { createFindOpenForm } from '@/server/use-cases/reservations/find-open-form.use-case'
 import { createGetManagementOverview } from '@/server/use-cases/reservations/get-management-overview.use-case'
 import { createGetUserStatistics } from '@/server/use-cases/reservations/get-user-statistics.use-case'
 import { createListBusyRooms } from '@/server/use-cases/reservations/list-busy-rooms.use-case'
@@ -52,6 +55,7 @@ function createRepositories(
     reservations: createReservationRepository(prisma),
     forms: createFormRepository(prisma),
     notices: createNoticeRepository(prisma),
+    shifts: createShiftRepository(prisma),
     announcements: createAnnouncementRepository(prisma),
     photos: createPhotoRepository(prisma),
     webhooks,
@@ -100,6 +104,7 @@ function createContainer() {
   })
   const dependencies = {
     ...repositories,
+    findOpenForm: createFindOpenForm(repositories),
     transaction,
     dispatcher,
     mailer,
@@ -120,6 +125,7 @@ function createContainer() {
       ...dependencies,
       createPdf: createReservationsPdf,
     }),
+    findOpenForm: dependencies.findOpenForm,
     listBusyRooms: createListBusyRooms(dependencies),
     createReservation: createCreateReservation({
       ...dependencies,
@@ -135,6 +141,7 @@ function createContainer() {
     ...createFormUseCases(dependencies),
     ...createNoticeUseCases(dependencies),
     ...createPhotoUseCases(dependencies),
+    ...createShiftUseCases(dependencies),
     ...createUserUseCases(dependencies),
     ...createWebhookUseCases(dependencies),
   }

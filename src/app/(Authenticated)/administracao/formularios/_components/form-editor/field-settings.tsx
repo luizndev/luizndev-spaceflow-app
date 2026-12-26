@@ -29,10 +29,9 @@ const SCALES = toSelectGroups(
 const NO_ROLE = [NONE, 'Só nos detalhes do pedido'] as const
 
 const getRoles = (tipo: FieldType) =>
-  entriesOf(FIELD_ROLES).filter(([role]) =>
-    role === 'periodo'
-      ? tipo !== 'caixas'
-      : !TIME_ROLES.includes(role) || tipo === 'horario',
+  entriesOf(FIELD_ROLES).filter(
+    ([role]) =>
+      role !== 'periodo' && (!TIME_ROLES.includes(role) || tipo === 'horario'),
   )
 
 function getConditionGroups(previousFields: FormField[]) {

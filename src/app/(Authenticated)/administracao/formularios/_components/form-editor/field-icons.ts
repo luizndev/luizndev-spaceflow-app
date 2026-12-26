@@ -14,6 +14,7 @@ import {
   MoveHorizontal,
   SquareCheck,
   Star,
+  SunMoon,
   TextCursorInput,
 } from 'lucide-react'
 
@@ -32,4 +33,5 @@ export const FIELD_ICONS: Record<FieldType, LucideIcon> = {
   horario: Clock,
   aviso: Info,
   data: CalendarCheck,
+  turno: SunMoon,
 }
