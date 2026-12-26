@@ -1,0 +1,263 @@
+# SpaceFlow
+
+Gerenciamento de espaços.
+Next.js 15, Prisma 7, PostgreSQL, Tailwind e shadcn/ui.
+
+## Rodando
+
+Precisa de Node 24+ e Docker.
+
+```bash
+npm ci
+cp .env.example .env    # preencha SESSION_SECRET e MICROSOFT_*
+npm run db:up           # sobe o PostgreSQL na porta 55432
+npm run db:deploy       # cria as tabelas
+npm run dev             # http://localhost:3000
+```
+
+## Variáveis de ambiente
+
+| Variável                        | Para que serve                                                                                       |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `APP_URL`                       | Endereço público. Em produção, com `https://`                                                        |
+| `DATABASE_URL`                  | PostgreSQL                                                                                           |
+| `REDIS_URL`                     | Cache e limite de requisições. Vazio: usa só o banco e a memória                                     |
+| `SESSION_SECRET`                | Assina a sessão. Gere com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
+| `MICROSOFT_CLIENT_ID` e outras  | Login com a Microsoft (abaixo). `MICROSOFT_TENANT_ID` vazio aceita qualquer organização              |
+| `ADMIN_EMAILS`                  | Primeiros administradores, separados por vírgula. Vale no próximo login                              |
+| `RESEND_API_KEY`, `EMAIL_FROM`  | Envio de e-mails                                                                                     |
+| `RESERVATION_COPY_EMAILS`       | Quem recebe cópia dos formulários com fórum por e-mail                                               |
+| `WEBHOOK_ALLOW_PRIVATE_NETWORK` | `true` libera webhooks para a rede interna em produção                                               |
+| `GOOGLE_ANALYTICS_ID`           | `G-XXXXXXXXXX`. Vazio: sem medição e sem aviso de cookies                                            |
+| `PRIVACY_CONTROLLER_NAME`       | Nome da organização responsável pelos dados, mostrado na política                                    |
+| `PRIVACY_OFFICER_NAME`          | Encarregado pelos dados (DPO)                                                                        |
+| `PRIVACY_CONTACT_EMAIL`         | E-mail para pedidos sobre dados pessoais                                                             |
+| `AUDIT_RETENTION_DAYS`          | Dias de auditoria guardados. Padrão 365, mínimo 180                                                  |
+
+## Produção com Docker
+
+A imagem fica em `ghcr.io/luizndev/portal-reservas`. Na VPS ou na sua máquina, só são precisos o
+`docker-compose.production.yml` e um `.env` ao lado dele:
+
+```bash
+POSTGRES_PASSWORD=      # só letras e números
+SESSION_SECRET=
+APP_URL=https://espacos.exemplo.com
+DOMAIN=espacos.exemplo.com
+MICROSOFT_CLIENT_ID=
+MICROSOFT_CLIENT_SECRET=
+ADMIN_EMAILS=
+```
+
+```bash
+docker compose -f docker-compose.production.yml up -d --wait                   # http://localhost:3000
+docker compose -f docker-compose.production.yml --profile https up -d --wait   # com HTTPS no DOMAIN
+docker compose -f docker-compose.production.yml pull                           # baixa a versão nova
+```
+
+As tabelas são criadas e atualizadas quando o contêiner inicia. As outras variáveis da tabela acima também valem, e podem
+ser escritas direto no arquivo. `SPACEFLOW_VERSION` fixa uma versão, como `2.0.0`. Fora do `localhost`, o login exige
+HTTPS. O portal só abre para a própria máquina: use o perfil `https` ou outro proxy na frente dele, porque o limite de
+requisições confia no endereço que o proxy informa. Faça backup do volume `db-data`.
+
+## E-mails
+
+O envio usa o [Resend](https://resend.com). Crie a chave em **API Keys** e preencha `RESEND_API_KEY`.
+Para entregar a qualquer pessoa, verifique um domínio em **Domains** e use-o em `EMAIL_FROM`:
+o remetente de teste (`onboarding@resend.dev`) só entrega para o dono da conta do Resend.
+Sem a chave, em desenvolvimento, os e-mails aparecem no terminal.
+
+## Login com a Microsoft
+
+1. Em [portal.azure.com](https://portal.azure.com), abra **Microsoft Entra ID > Registros de aplicativo > Novo registro**.
+2. Em URI de redirecionamento, escolha **Web** e informe `http://localhost:3000/api/auth/microsoft/callback`.
+   Em produção, adicione a mesma rota com o seu domínio.
+3. Copie o **ID do aplicativo** para `MICROSOFT_CLIENT_ID` e o **ID do diretório** para `MICROSOFT_TENANT_ID`.
+4. Em **Certificados e segredos**, crie um segredo e copie o **Valor** para `MICROSOFT_CLIENT_SECRET`.
+5. Em **Permissões de API**, mantenha `User.Read` (Microsoft Graph, delegada).
+
+A cada login, o perfil e a foto são atualizados no banco.
+
+## Papéis
+
+| Papel         | O que faz                                                                         |
+| ------------- | --------------------------------------------------------------------------------- |
+| Professor     | Reserva e vê só os próprios pedidos. É o papel de quem entra pela primeira vez.   |
+| Editor        | Também vê, confirma e nega os pedidos dos formulários escolhidos para ele.        |
+| Administrador | Vê e faz tudo: permissões, formulários, mural, comunicados, webhooks e auditoria. |
+
+O primeiro administrador vem do `.env`: ponha a conta Microsoft em `ADMIN_EMAILS`, reinicie o portal e
+entre de novo. Os outros papéis são dados em **Administração > Permissões**, uma
+tabela com uma coluna por formulário: o que está ligado para um editor é o que ele vê no início e na lista de reservas. Quem continuar em
+`ADMIN_EMAILS` volta a ser administrador a cada login.
+
+O menu só esconde os links. O acesso é conferido no servidor, em cada página (`requirePageAdmin`,
+`requirePageReviewer`), rota da API (`requireApiAdmin`) e pedido (`canManageForm`).
+
+## Formulários dinâmicos
+
+Cada tipo de reserva é uma linha de `forms_reserva`: `id` (o endereço), `nome`, `descricao` e `definicao`,
+um JSON com etapas, campos, opções e regras. A tela, a validação no navegador e no servidor e o e-mail
+saem desse JSON. Edite em **Administração > Formulários**, clicando em cada pergunta ou direto no JSON.
+
+| Chave da definição  | O que faz                                                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `prefixo`           | Começo do código do pedido (`IT-1`, `IT-2`...; cada prefixo tem a sua sequência)                                         |
+| `antecedenciaDias`  | Prazo mínimo; uma opção pode pedir mais (`antecedenciaDias` nela)                                                        |
+| `bloqueio`          | `nenhum`, `dia` ou `turno`: quando o ambiente fica reservado para um pedido só                                           |
+| `forumPorEmail`     | Manda cópia do pedido para `RESERVATION_COPY_EMAILS`                                                                     |
+| `etapas[].campos[]` | `tipo`, `rotulo`, `obrigatorio`, `opcoes`, `mostrarQuando`, `papel`, `largura`, `maximo`, `rotuloMinimo`, `rotuloMaximo` |
+
+Tipos: `texto`, `paragrafo`, `numero`, `escolha`, `caixas`, `selecao`, `laboratorio` (espaço com foto), `arquivo`,
+`escala`, `classificacao`, `dia`, `horario`, `aviso` e `data` (a data da reserva). `arquivo` aceita PDF, imagem,
+Word, Excel e PowerPoint de até 4 MB; o conteúdo é conferido no servidor.
+
+Todo formulário tem os campos `data` e `ambiente`. O formato completo está em
+`src/domain/forms/form-definition.ts`. Cada pedido guarda as respostas com o rótulo da época, então
+editar um formulário não muda pedidos antigos.
+
+## Regras de negócio
+
+| Regra                                                                   | Onde                              |
+| ----------------------------------------------------------------------- | --------------------------------- |
+| Login só com conta Microsoft `@kroton.com.br` ou `@cogna.com.br`        | `src/domain/auth`                 |
+| Sem reservas em fins de semana e feriados nacionais fixos               | `reservation-dates.ts`            |
+| Prazo, dias de funcionamento e campos obrigatórios de cada formulário   | `forms_reserva`                   |
+| Um pedido por ambiente bloqueado, garantido pelo banco (`labSlot`)      | `room-lock.ts`                    |
+| O mesmo envio repetido vira um pedido só (`Idempotency-Key`)            | `create-reservation.use-case.ts`  |
+| Negar um pedido solta o ambiente                                        | `review-reservations.use-case.ts` |
+| Todo pedido gera um e-mail para o solicitante                           | `create-reservation.use-case.ts`  |
+| Toda mudança administrativa é gravada junto com o registro de auditoria | `container.ts` (`transaction`)    |
+
+Se duas pessoas pedem o mesmo espaço ao mesmo tempo, o índice único de `labSlot` aceita a primeira. A transação da
+segunda é desfeita inteira (pedido, código, auditoria e webhook) e ela recebe um 409 com o aviso de que o espaço não está
+mais disponível. Vale para formulários com `bloqueio` `dia` ou `turno`.
+
+## Início de quem administra
+
+Editores e administradores têm duas visões: **Gestão** (números do dia, régua e próximas reservas dos formulários que
+cuidam) e **Minhas reservas**. Na régua, o horário vem das perguntas marcadas no editor como **Hora de início** e **Hora de
+fim** (tipo `horario`); sem elas, do turno; sem turno, a reserva ocupa o dia todo (`day-schedule.ts`).
+
+## Imprimir e baixar
+
+Um pedido (no **Ver**) ou vários (marcando na lista) saem num PDF A4 só, com um pedido por página, até 200 por vez. Quem
+reserva exporta os próprios; quem administra, os dos formulários que cuida (`export-reservations.use-case.ts`).
+
+## Cache
+
+Com `REDIS_URL`, formulários e mural são lidos do Redis e limpos assim que alguém os muda; no pior caso, valem por 60
+segundos. Pedidos, permissões e espaços ocupados vêm sempre do banco. Sem `REDIS_URL`, ou com o Redis fora do ar, o portal
+funciona igual, lendo só do banco.
+
+## Avisos, comunicados e fotos
+
+- **Mural**: avisos da tela inicial. Cada um pode ser ativado, agendado e ter fim; o mural todo também desliga.
+- **Comunicados**: janelas com imagem, GIF (até 5 MB) ou vídeo (até 20 MB) que abrem uma vez para todos, só
+  professores ou só editores. Cada um tem início e fim opcionais. Se outro já ocupa o período para o mesmo
+  público, quem publica escolhe entre manter os dois e substituir (`announcement-period.ts`).
+- **Fotos dos espaços**: escolhidas ou enviadas (até 5 MB) no próprio editor de formulários. As que vêm com o portal
+  ficam em `public/ambientes` (`form-photos.ts`); as enviadas ficam no banco e, como as outras, abrem sem login.
+
+## Webhooks
+
+Em **Administração > Webhooks** (só administradores), cada ação do sistema vira um `POST` em JSON para um endereço
+de fora. O alcance é **o sistema todo** ou **só eu**: o que eu faço e o que acontece com os meus pedidos.
+
+```json
+{
+  "id": "cm...",
+  "evento": "pedido.status_alterado",
+  "descricao": "Mudou o status de um pedido",
+  "ocorridoEm": "2026-12-26T13:00:00.000Z",
+  "autor": {
+    "id": "cm...",
+    "nome": "Eduardo Lima",
+    "email": "eduardo@empresa.com"
+  },
+  "alvo": "LAB-2",
+  "detalhes": "De Aguardando Confirmação para Confirmado",
+  "dados": {
+    "codigo": "LAB-2",
+    "status": "Confirmado",
+    "statusAnterior": "Aguardando Confirmação",
+    "formulario": {
+      "id": "multidisciplinar",
+      "nome": "Espaços especializados"
+    },
+    "espaco": "Auditório",
+    "data": "2027-02-02",
+    "solicitante": {
+      "id": "cm...",
+      "nome": "Ana Souza",
+      "email": "ana@empresa.com"
+    },
+    "respostas": [
+      { "campo": "alunos", "pergunta": "Participantes", "resposta": "24" }
+    ]
+  }
+}
+```
+
+- Os nomes dos eventos estão em `src/domain/webhooks/webhook-events.ts`. Pedidos, usuários e logins trazem `dados`;
+  os outros, só os campos comuns.
+- **Conferir a origem**: `X-SpaceFlow-Signature` é `sha256=` + HMAC-SHA256, com a chave do webhook, do texto
+  `{X-SpaceFlow-Timestamp}.{corpo recebido}`.
+- **Falhas**: qualquer resposta 2xx vale como recebida. Senão, tenta mais duas vezes (2 e 10 segundos depois). O
+  histórico guarda 30 dias e permite reenviar. Um reenvio repete o `id`: use-o para ignorar repetidos.
+- A fila é gravada junto com a ação. Se o servidor reiniciar no meio de um envio, ele fica como "Enviando" e pode ser
+  reenviado pelo histórico.
+- Em produção, endereços da rede interna são bloqueados, a não ser com `WEBHOOK_ALLOW_PRIVATE_NETWORK=true`.
+
+## Organização
+
+```
+src/domain       regras puras, usadas no navegador e no servidor
+src/server       casos de uso, repositórios Prisma, sessão e e-mail (ligados em container.ts)
+src/app          páginas e rotas da API
+src/components   interface
+src/hooks        estado dos formulários
+src/services     chamadas do navegador para a API
+```
+
+## Privacidade (LGPD)
+
+- **Política** em `/privacidade`, aberta sem login. Preencha as variáveis `PRIVACY_*`.
+- **Cookies**: com `GOOGLE_ANALYTICS_ID`, o aviso aparece e nada é enviado ao Google antes do aceite. Recusar é tão fácil
+  quanto aceitar, e a escolha pode mudar no rodapé.
+- **Medição**: envia só o caminho da tela, sem busca, código ou nome. No Google Analytics, desligue a opção
+  **Alterações de página com base em eventos do histórico do navegador**, em Medição otimizada, para não contar em dobro.
+- **Direitos**: em **Privacidade e meus dados**, cada pessoa baixa tudo o que é dela e exclui a conta. A auditoria fica, sem
+  nome e e-mail.
+- **Mínimo de dados**: da Microsoft ficam nome, e-mail, cargo, foto e o identificador da conta.
+- **Prazo**: a auditoria antiga é apagada conforme `AUDIT_RETENTION_DAYS`. Pedidos ficam enquanto a conta existir.
+
+## Segurança
+
+| Risco                    | Proteção                                                                                           |
+| ------------------------ | -------------------------------------------------------------------------------------------------- |
+| Injeção de SQL           | Só consultas parametrizadas do Prisma, com testes que tentam o ataque                              |
+| Scripts injetados        | Content Security Policy com nonce, sem scripts de fora além dos liberados                          |
+| Outro site usar a sessão | Conferência de origem, cookie `HttpOnly` e `SameSite`; nenhuma origem é liberada por CORS          |
+| Excesso de requisições   | Por minuto: 600 leituras, 120 mudanças e 20 exportações por pessoa; 100 tentativas de login por IP |
+| Arquivo disfarçado       | Tipo conferido pelo conteúdo e tamanho limitado                                                    |
+
+## Testes
+
+```bash
+npm test                    # unidade e componentes: Vitest e React Testing Library
+npm run test:integration    # casos de uso e API com PostgreSQL e Redis de verdade
+npm run test:coverage       # os dois, com mínimo de 80%
+npm run test:e2e            # navegador: Playwright, com banco e build separados
+```
+
+Integração e navegador usam os serviços de `npm run db:up`, em bancos próprios.
+
+## CI/CD
+
+- `.github/workflows/ci.yml`: a cada branch e pull request, instala com `npm ci`, roda os testes com cobertura, lint, tipos,
+  Prettier, build e Playwright.
+- `.github/workflows/docker.yml`: na `main` e em tags `v*`, repete tudo isso e publica a imagem.
+
+Os commits seguem [Conventional Commits](https://www.conventionalcommits.org/pt-br), conferidos pelo commitlint.
+Para lançar uma versão, atualize o `package.json` e o `CHANGELOG.md` e crie a tag `vX.Y.Z`.
