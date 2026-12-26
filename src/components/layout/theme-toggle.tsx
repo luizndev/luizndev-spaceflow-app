@@ -1,0 +1,48 @@
+'use client'
+
+import type { MouseEvent } from 'react'
+import { Moon, Sun } from 'lucide-react'
+import { useTheme } from 'next-themes'
+import { Button } from '@/components/ui/button'
+import { animateThemeChange, type AnimationType } from '@/lib/theme-transition'
+import { cn } from '@/lib/utils'
+
+interface ThemeToggleProps {
+  animationType?: AnimationType
+  duration?: number
+  variant?: 'outline' | 'ghost'
+  className?: string
+}
+
+export function ThemeToggle({
+  animationType = 'circle-spread',
+  duration = 650,
+  variant = 'outline',
+  className,
+}: ThemeToggleProps) {
+  const { resolvedTheme, setTheme } = useTheme()
+
+  function handleClick({ currentTarget }: MouseEvent<HTMLButtonElement>) {
+    const applyChange = () =>
+      setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')
+    animateThemeChange(currentTarget, applyChange, { animationType, duration })
+  }
+
+  return (
+    <Button
+      type="button"
+      variant={variant}
+      size="icon"
+      aria-label="Trocar tema"
+      onClick={handleClick}
+      className={cn(
+        'cursor-pointer rounded-full',
+        variant === 'outline' && 'shadow-md',
+        className,
+      )}
+    >
+      <Moon className="dark:hidden" />
+      <Sun className="hidden dark:block" />
+    </Button>
+  )
+}
