@@ -57,7 +57,7 @@ docker compose -f docker-compose.production.yml pull                           #
 ```
 
 As tabelas são criadas e atualizadas quando o contêiner inicia. As outras variáveis da tabela acima também valem, e podem
-ser escritas direto no arquivo. `SPACEFLOW_VERSION` fixa uma versão, como `2.0.0`. Fora do `localhost`, o login exige
+ser escritas direto no arquivo. `SPACEFLOW_VERSION` fixa uma versão, como `2.1.0`. Fora do `localhost`, o login exige
 HTTPS. O portal só abre para a própria máquina: use o perfil `https` ou outro proxy na frente dele, porque o limite de
 requisições confia no endereço que o proxy informa. Faça backup do volume `db-data`.
 

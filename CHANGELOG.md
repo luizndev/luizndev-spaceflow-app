@@ -1,5 +1,24 @@
 # Mudanças
 
+## 2.1.0 (2026-12-26)
+
+### Novidades
+
+- Turnos em todos os formulários: Matutino, Vespertino e Noturno, configuráveis na administração
+- Convite na agenda do Teams e do Outlook ao confirmar a reserva, com título e descrição personalizáveis
+- Página 404 própria
+- Menu lateral separado por assunto
+
+### Mudanças
+
+- "Salas com computadores" aceita uma reserva por turno em cada sala, no lugar de uma por dia
+- O início passa de `/dashboard` para `/`; o endereço antigo redireciona
+
+### Projeto
+
+- Pastas de `modules`, `schemas` e `actions`, com as páginas em `(Auth)`, `(Authenticated)` e `(Public)`
+- Testes de navegador com Cypress, além do Playwright
+
 ## 2.0.0 (2026-12-26)
 
 Versão incompatível com a 1.0.0: banco, login e API mudaram.
