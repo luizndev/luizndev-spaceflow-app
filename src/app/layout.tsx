@@ -59,7 +59,7 @@ export default async function RootLayout({
             {analyticsId && <GoogleAnalytics measurementId={analyticsId} />}
           </CookieConsentProvider>
           <ScrollbarReveal />
-          <Toaster richColors position="top-right" />
+          <Toaster position="top-right" />
         </ThemeProvider>
       </body>
     </html>
