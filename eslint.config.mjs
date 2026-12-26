@@ -32,6 +32,12 @@ const eslintConfig = [
     files: ['src/services/analytics.service.ts'],
     rules: { 'prefer-rest-params': 'off' },
   },
+  {
+    files: ['cypress/support/commands.ts'],
+    rules: {
+      '@typescript-eslint/no-namespace': ['error', { allowDeclarations: true }],
+    },
+  },
 ]
 
 export default eslintConfig

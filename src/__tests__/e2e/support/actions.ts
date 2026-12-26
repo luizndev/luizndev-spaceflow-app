@@ -1,13 +1,13 @@
 import { expect, type Page } from '@playwright/test'
 
+export { ADMIN_EMAIL } from '../../support/e2e-server'
+
 export async function enterMicrosoftAccount(page: Page, account: string) {
   await page.goto('/login')
   await page.getByRole('link', { name: 'Entrar com a Microsoft' }).click()
   await page.getByLabel('Conta').fill(account)
   await page.getByRole('button', { name: 'Avançar' }).click()
 }
-
-export const ADMIN_EMAIL = 'chefe@kroton.com.br'
 
 export async function login(
   page: Page,

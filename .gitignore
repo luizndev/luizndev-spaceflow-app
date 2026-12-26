@@ -47,3 +47,6 @@ next-env.d.ts
 /.next-test/
 /test-results/
 /playwright-report/
+/cypress/screenshots/
+/cypress/videos/
+/cypress/downloads/
