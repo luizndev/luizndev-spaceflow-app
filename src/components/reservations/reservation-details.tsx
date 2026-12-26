@@ -1,6 +1,6 @@
 'use client'
 
-import type { Reservation } from '@/domain/reservations/reservation.types'
+import type { Reservation } from '@/types/reservation.types'
 import { Check, Eye, type LucideIcon, Paperclip, Undo2, X } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -12,11 +12,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
-import { getReservationRows } from '@/domain/reservations/reservation-rows'
+import { getReservationRows } from '@/modules/reservations/reservation-rows'
 import {
   type ReservationStatus,
   STATUS_LABELS,
-} from '@/domain/reservations/reservation-status.constants'
+} from '@/constants/reservation-status.constants'
 import { useAdminAction } from '@/hooks/use-admin-action'
 import { changeReservationStatus } from '@/services/reservation.service'
 import { PdfButtons } from './pdf-buttons'

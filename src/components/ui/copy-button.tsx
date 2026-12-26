@@ -3,7 +3,7 @@
 import { Check, Copy } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { toast } from 'sonner'
-import { cn } from '@/lib/utils'
+import { cn } from '@/utils/cn'
 
 const FEEDBACK_IN_MS = 2000
 

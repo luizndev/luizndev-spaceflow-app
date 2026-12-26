@@ -1,7 +1,7 @@
 'use client'
 
-import { getErrorMessage } from '@/lib/errors'
-import type { SessionUser } from '@/domain/auth/user.types'
+import { getErrorMessage } from '@/utils/errors'
+import type { SessionUser } from '@/types/user.types'
 import {
   CalendarDays,
   CalendarPlus,
@@ -27,7 +27,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar'
-import { getInitials } from '@/lib/names'
+import { getInitials } from '@/utils/names'
 import { logout } from '@/services/auth.service'
 
 function UserSummary({ user }: { user: SessionUser }) {

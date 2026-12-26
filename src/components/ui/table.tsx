@@ -1,7 +1,7 @@
 import type { SortDirection } from '@/hooks/use-table'
 import type { ComponentProps } from 'react'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { cn } from '@/utils/cn'
 
 const ALIGN = { left: 'text-left', center: 'text-center', right: 'text-right' }
 type Align = keyof typeof ALIGN

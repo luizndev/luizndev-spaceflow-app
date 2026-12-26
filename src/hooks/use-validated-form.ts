@@ -1,10 +1,7 @@
-import { getErrorFields } from '@/lib/errors'
+import { getErrorFields } from '@/utils/errors'
 import { type FormEvent, useState } from 'react'
 import type { ZodType } from 'zod'
-import {
-  type FieldErrors,
-  getFieldErrors,
-} from '@/domain/validation/field-errors'
+import { type FieldErrors, getFieldErrors } from '@/utils/field-errors'
 
 interface ValidatedFormOptions<Values> {
   initialValues: Values

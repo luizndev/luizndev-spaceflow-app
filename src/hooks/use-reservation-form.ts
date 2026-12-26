@@ -1,10 +1,10 @@
-import type { FormValues } from '@/domain/forms/form-answers'
-import { getErrorMessage } from '@/lib/errors'
+import type { FormValues } from '@/modules/forms/form-answers'
+import { getErrorMessage } from '@/utils/errors'
 import { useNavigation } from './use-navigation'
 import type { ZodType } from 'zod'
 import { type FormEvent, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { getToday } from '@/domain/reservations/reservation-dates'
+import { getToday } from '@/modules/reservations/reservation-dates'
 import { useValidatedForm } from './use-validated-form'
 
 const INVALID_FORM_MESSAGE =

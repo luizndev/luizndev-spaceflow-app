@@ -1,7 +1,7 @@
 import type { ChangeEvent, ComponentProps } from 'react'
 import { CloudUpload } from 'lucide-react'
 import { useFileDrop } from '@/hooks/use-file-drop'
-import { cn } from '@/lib/utils'
+import { cn } from '@/utils/cn'
 
 interface FileInputProps extends ComponentProps<'input'> {
   onFile: (file: File) => void

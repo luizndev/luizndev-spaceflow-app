@@ -1,16 +1,11 @@
-import { getErrorMessage } from '@/lib/errors'
+import { getErrorMessage } from '@/utils/errors'
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import {
-  type DeliveryHistoryItem,
-  fetchDeliveries,
-  resendDelivery,
-} from '@/services/admin.service'
+import { fetchDeliveries, resendDelivery } from '@/services/admin.service'
+import type { WebhookDelivery } from '@/types/webhook.types'
 
 export function useDeliveries(webhookId: string) {
-  const [deliveries, setDeliveries] = useState<DeliveryHistoryItem[] | null>(
-    null,
-  )
+  const [deliveries, setDeliveries] = useState<WebhookDelivery[] | null>(null)
   const [resendingId, setResendingId] = useState<string | null>(null)
 
   const load = useCallback(async () => {

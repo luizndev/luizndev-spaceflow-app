@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react'
 import { ptBR } from 'date-fns/locale'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { DayPicker } from 'react-day-picker'
-import { cn } from '@/lib/utils'
+import { cn } from '@/utils/cn'
 
 const CELL = 'h-8 w-9 shrink-0 p-0 text-center'
 const ARROW =

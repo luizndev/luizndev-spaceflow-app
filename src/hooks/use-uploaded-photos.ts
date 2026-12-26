@@ -1,7 +1,7 @@
-import { getErrorFields, getErrorMessage } from '@/lib/errors'
+import { getErrorFields, getErrorMessage } from '@/utils/errors'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { getPhotoError } from '@/domain/forms/form-photos'
+import { getPhotoError } from '@/modules/forms/form-photos'
 import { fetchUploadedPhotos, uploadPhoto } from '@/services/admin.service'
 
 export function useUploadedPhotos() {

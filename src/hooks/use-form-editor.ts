@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react'
 import type {
   FormDefinition,
   ReservationForm,
-} from '@/domain/forms/form-definition'
+} from '@/schemas/form-definition.schema'
 import {
   getFormProblems,
   type InsertedField,
   nameNewFields,
   NEW_FORM,
   toSlug,
-} from '@/domain/forms/form-editing'
+} from '@/modules/forms/form-editing'
 import { saveForm } from '@/services/admin.service'
 import { useAdminAction } from './use-admin-action'
 import { useNavigation } from './use-navigation'

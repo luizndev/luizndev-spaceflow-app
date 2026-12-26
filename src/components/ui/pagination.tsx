@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { getPageNumbers } from '@/domain/tables/paging'
+import { getPageNumbers } from '@/utils/paging'
 import { Button } from './button'
 
 export interface PaginationProps {

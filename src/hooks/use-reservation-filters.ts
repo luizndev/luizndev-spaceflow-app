@@ -2,7 +2,7 @@ import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs'
 import {
   FILTER_NAMES,
   type FilterName,
-} from '@/domain/reservations/reservation-search'
+} from '@/modules/reservations/reservation-search'
 
 const TEXT = parseAsString.withDefault('')
 

@@ -2,7 +2,7 @@
 
 import type { ComponentProps, KeyboardEvent, MouseEvent } from 'react'
 import { useNavigation } from '@/hooks/use-navigation'
-import { cn } from '@/lib/utils'
+import { cn } from '@/utils/cn'
 
 const MIDDLE_BUTTON = 1
 

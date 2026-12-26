@@ -1,5 +1,5 @@
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs'
-import { paginate, type SortGetters, sortItems } from '@/domain/tables/paging'
+import { paginate, type SortGetters, sortItems } from '@/utils/paging'
 
 const PARSERS = {
   pagina: parseAsInteger.withDefault(1),

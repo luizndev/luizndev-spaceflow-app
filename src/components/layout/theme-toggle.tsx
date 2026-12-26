@@ -4,8 +4,11 @@ import type { MouseEvent } from 'react'
 import { Moon, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { Button } from '@/components/ui/button'
-import { animateThemeChange, type AnimationType } from '@/lib/theme-transition'
-import { cn } from '@/lib/utils'
+import {
+  animateThemeChange,
+  type AnimationType,
+} from '@/utils/theme-transition'
+import { cn } from '@/utils/cn'
 
 interface ThemeToggleProps {
   animationType?: AnimationType

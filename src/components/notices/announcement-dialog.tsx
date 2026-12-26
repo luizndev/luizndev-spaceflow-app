@@ -1,6 +1,6 @@
 'use client'
 
-import type { Announcement } from '@/domain/notices/notice.types'
+import type { Announcement } from '@/types/notice.types'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'

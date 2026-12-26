@@ -1,4 +1,4 @@
-import type { Announcement } from '@/domain/notices/notice.types'
+import type { Announcement } from '@/types/notice.types'
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { AnnouncementMedia } from './announcement-media'
 

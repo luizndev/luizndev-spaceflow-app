@@ -1,5 +1,5 @@
-import type { KeyOf, KeysOfType } from '@/lib/object'
-import { getErrorMessage } from '@/lib/errors'
+import type { KeyOf, KeysOfType } from '@/utils/object'
+import { getErrorMessage } from '@/utils/errors'
 import type { ChangeEvent } from 'react'
 import type { ZodType } from 'zod'
 import { useNavigation } from './use-navigation'

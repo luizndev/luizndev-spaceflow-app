@@ -1,17 +1,18 @@
 import { useState } from 'react'
+import { createAnswersSchema } from '@/schemas/form-answers.schema'
 import {
-  createAnswersSchema,
   type FieldValue,
   type FormValues,
   getAvailableGroups,
   getInitialValues,
   getMinimumDays,
-} from '@/domain/forms/form-answers'
-import { getFields, type ReservationForm } from '@/domain/forms/form-definition'
+} from '@/modules/forms/form-answers'
+import { type ReservationForm } from '@/schemas/form-definition.schema'
+import { getFields } from '@/modules/forms/form-fields'
 import {
   getToday,
   isBookableDate,
-} from '@/domain/reservations/reservation-dates'
+} from '@/modules/reservations/reservation-dates'
 import { createReservation } from '@/services/reservation.service'
 import { useBusyRooms } from './use-busy-rooms'
 import { useReservationForm } from './use-reservation-form'

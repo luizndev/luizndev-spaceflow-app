@@ -2,14 +2,14 @@
 
 import { usePathname } from 'next/navigation'
 import { AppLink } from '@/components/ui/app-link'
-import { getNavIcon } from './nav-links.constants'
+import { getNavIcon } from '@/constants/nav-links.constants'
 
 export interface BreadcrumbLink {
   label: string
   href: string
 }
 
-const HOME: BreadcrumbLink = { label: 'Início', href: '/dashboard' }
+const HOME: BreadcrumbLink = { label: 'Início', href: '/' }
 
 function Crumb({ href, label }: BreadcrumbLink) {
   const Icon = getNavIcon(href)

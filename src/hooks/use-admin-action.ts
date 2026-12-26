@@ -1,4 +1,4 @@
-import { getErrorMessage } from '@/lib/errors'
+import { getErrorMessage } from '@/utils/errors'
 import { useNavigation } from './use-navigation'
 import { useState } from 'react'
 import { toast } from 'sonner'

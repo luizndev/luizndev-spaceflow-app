@@ -1,10 +1,10 @@
 'use client'
 
-import type { AnnouncementMedia as Media } from '@/domain/notices/notice.types'
+import type { AnnouncementMedia as Media } from '@/types/notice.types'
 import { type LucideIcon, Pause, Play, Volume2, VolumeX } from 'lucide-react'
 import Image from 'next/image'
 import { useRef, useState } from 'react'
-import { cn } from '@/lib/utils'
+import { cn } from '@/utils/cn'
 
 const SIZE = 'mx-auto max-h-[52svh] w-full object-contain'
 

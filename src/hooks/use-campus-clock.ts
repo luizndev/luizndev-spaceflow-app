@@ -1,7 +1,7 @@
-import type { CampusClock } from '@/domain/reservations/reservation.types'
+import type { CampusClock } from '@/types/reservation.types'
 import { useEffect, useState } from 'react'
-import { getMinutesNow } from '@/domain/reservations/day-schedule'
-import { getToday } from '@/domain/reservations/reservation-dates'
+import { getMinutesNow } from '@/modules/reservations/day-schedule'
+import { getToday } from '@/modules/reservations/reservation-dates'
 
 const ONE_MINUTE = 60_000
 

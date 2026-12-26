@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation'
 import Script from 'next/script'
 import { useEffect, useRef } from 'react'
-import { toTrackedPath } from '@/domain/privacy/cookie-consent'
+import { toTrackedPath } from '@/modules/privacy/cookie-consent'
 import { useCookieConsent } from '@/hooks/use-cookie-consent'
 import { startAnalytics, trackPage } from '@/services/analytics.service'
 

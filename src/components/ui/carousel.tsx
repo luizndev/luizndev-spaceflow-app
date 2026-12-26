@@ -1,13 +1,13 @@
 'use client'
 
 import * as React from 'react'
-import { cn } from '@/lib/utils'
+import { cn } from '@/utils/cn'
 import useEmblaCarousel, {
   type UseEmblaCarouselType,
 } from 'embla-carousel-react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 
-import { Button } from '@/components/ui/button'
+import { Button } from './button'
 
 type CarouselApi = UseEmblaCarouselType[1]
 type EmblaParameters = Parameters<typeof useEmblaCarousel>

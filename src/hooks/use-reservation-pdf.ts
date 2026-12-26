@@ -1,11 +1,11 @@
-import { getErrorMessage } from '@/lib/errors'
+import { getErrorMessage } from '@/utils/errors'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import {
   getPdfName,
   MAX_EXPORTED,
-} from '@/domain/reservations/reservation-export'
-import { getToday } from '@/domain/reservations/reservation-dates'
+} from '@/modules/reservations/reservation-export'
+import { getToday } from '@/modules/reservations/reservation-dates'
 import { fetchReservationsPdf } from '@/services/reservation.service'
 
 const KEEP_FILE_FOR = 60_000

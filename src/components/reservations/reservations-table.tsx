@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import type { Reservation } from '@/domain/reservations/reservation.types'
-import type { SortGetters } from '@/domain/tables/paging'
+import type { Reservation } from '@/types/reservation.types'
+import type { SortGetters } from '@/utils/paging'
 import type { Selection } from '@/hooks/use-selection'
 import type { SortDirection } from '@/hooks/use-table'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -15,10 +15,10 @@ import {
 import {
   getAnswerByRole,
   getDetails,
-} from '@/domain/reservations/reservation-answers'
-import { formatData } from '@/lib/format'
-import { cn } from '@/lib/utils'
-import { FORM_COLOR_CLASSES } from './form-colors'
+} from '@/modules/reservations/reservation-answers'
+import { formatData } from '@/utils/format'
+import { cn } from '@/utils/cn'
+import { FORM_COLOR_CLASSES } from '@/constants/form-colors.constants'
 import { StatusBadge } from './status-badge'
 
 const COLUMNS = {

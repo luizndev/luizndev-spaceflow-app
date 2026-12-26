@@ -2,19 +2,19 @@ import type {
   Announcement,
   AnnouncementMedia,
   AnnouncementSchedule,
-} from '@/domain/notices/notice.types'
+} from '@/types/notice.types'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import {
   getMediaError,
   getMediaKind,
-} from '@/domain/notices/announcement-media'
-import { findConflicts } from '@/domain/notices/announcement-period'
+} from '@/modules/notices/announcement-media'
+import { findConflicts } from '@/modules/notices/announcement-period'
 import {
   type AnnouncementInput,
   announcementSchema,
-} from '@/domain/notices/notice.schema'
-import { getToday } from '@/domain/reservations/reservation-dates'
+} from '@/schemas/notice.schema'
+import { getToday } from '@/modules/reservations/reservation-dates'
 import { saveAnnouncement } from '@/services/admin.service'
 import { useAdminForm } from './use-admin-form'
 import { useFileUrl } from './use-file-url'

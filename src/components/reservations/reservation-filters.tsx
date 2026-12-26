@@ -1,6 +1,6 @@
 'use client'
 
-import type { Reservation } from '@/domain/reservations/reservation.types'
+import type { Reservation } from '@/types/reservation.types'
 import type { ReservationFiltersState } from '@/hooks/use-reservation-filters'
 import { Search, SlidersHorizontal, X } from 'lucide-react'
 import {
@@ -14,9 +14,13 @@ import { Input } from '@/components/ui/input'
 import {
   type FilterName,
   getFilterOptions,
-} from '@/domain/reservations/reservation-search'
-import { DateField } from './date-field'
-import { Field, SelectField, type SelectOption } from './form-field'
+} from '@/modules/reservations/reservation-search'
+import { DateField } from '@/components/forms/date-field'
+import {
+  Field,
+  SelectField,
+  type SelectOption,
+} from '@/components/forms/form-field'
 
 const ALL = 'todos'
 

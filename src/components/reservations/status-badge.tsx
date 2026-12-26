@@ -1,8 +1,8 @@
 import {
   STATUS_LABELS,
   type StatusLabel,
-} from '@/domain/reservations/reservation-status.constants'
-import { cn } from '@/lib/utils'
+} from '@/constants/reservation-status.constants'
+import { cn } from '@/utils/cn'
 
 const STYLES: Record<StatusLabel, string> = {
   [STATUS_LABELS.CONFIRMADO]:

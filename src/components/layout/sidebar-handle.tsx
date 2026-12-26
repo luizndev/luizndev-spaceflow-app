@@ -2,7 +2,7 @@
 
 import { ChevronLeft } from 'lucide-react'
 import { useSidebar } from '@/components/ui/sidebar'
-import { cn } from '@/lib/utils'
+import { cn } from '@/utils/cn'
 
 export function SidebarHandle() {
   const { open, toggleSidebar } = useSidebar()

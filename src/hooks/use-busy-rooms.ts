@@ -1,4 +1,4 @@
-import type { BusyRoom } from '@/domain/reservations/reservation.types'
+import type { BusyRoom } from '@/types/reservation.types'
 import { useEffect, useState } from 'react'
 import { fetchBusyRooms } from '@/services/reservation.service'
 

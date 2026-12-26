@@ -7,7 +7,7 @@ import {
   type ConsentChoice,
   isAnalyticsCookie,
   serializeConsent,
-} from '@/domain/privacy/cookie-consent'
+} from '@/modules/privacy/cookie-consent'
 
 interface CookieConsent {
   choice: ConsentChoice | null
