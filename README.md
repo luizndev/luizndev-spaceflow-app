@@ -25,6 +25,7 @@ npm run dev             # http://localhost:3000
 | `SESSION_SECRET`                | Assina a sessão. Gere com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
 | `MICROSOFT_CLIENT_ID` e outras  | Login com a Microsoft (abaixo). `MICROSOFT_TENANT_ID` vazio aceita qualquer organização              |
 | `ADMIN_EMAILS`                  | Primeiros administradores, separados por vírgula. Vale no próximo login                              |
+| `CALENDAR_ORGANIZER_EMAIL`      | Caixa de correio que manda os convites da agenda (abaixo). Vazio: sem convites                       |
 | `RESEND_API_KEY`, `EMAIL_FROM`  | Envio de e-mails                                                                                     |
 | `RESERVATION_COPY_EMAILS`       | Quem recebe cópia dos formulários com fórum por e-mail                                               |
 | `WEBHOOK_ALLOW_PRIVATE_NETWORK` | `true` libera webhooks para a rede interna em produção                                               |
@@ -78,13 +79,33 @@ Sem a chave, em desenvolvimento, os e-mails aparecem no terminal.
 
 A cada login, o perfil e a foto são atualizados no banco.
 
+## Convite da agenda
+
+Ao confirmar uma reserva, o portal cria um evento no Outlook, que é a mesma agenda do Teams. Quem pediu entra como
+participante obrigatório, e os editores daquele formulário, como opcionais. Se a reserva for negada depois, o evento é
+cancelado. O título e a descrição são escritos em **Configurações > Convite da agenda**.
+
+O envio usa o mesmo aplicativo do login, com uma permissão a mais. Quem administra o Microsoft 365 precisa:
+
+1. Em **Permissões de API**, adicionar `Calendars.ReadWrite` do Microsoft Graph, do tipo **Aplicativo**, e clicar em
+   **Conceder consentimento do administrador**.
+2. Escolher a caixa que vai organizar os convites, como `espacos@exemplo.com`, e informá-la em
+   `CALENDAR_ORGANIZER_EMAIL`. Ela precisa ter licença do Exchange Online.
+3. Preencher `MICROSOFT_TENANT_ID` com o ID do diretório. Sem ele, o aplicativo não consegue entrar sozinho.
+4. Limitar o aplicativo a essa caixa com o
+   [RBAC para aplicativos do Exchange Online](https://learn.microsoft.com/exchange/permissions-exo/application-rbac).
+   Sem o limite, a permissão alcança a agenda de todas as pessoas da organização.
+
+O convite sai depois da resposta e nunca impede a confirmação. São três tentativas; se todas falharem, o motivo aparece na
+mesma página, com **Enviar de novo** (`sync-calendar.use-case.ts`). Datas que já passaram não geram convite.
+
 ## Papéis
 
-| Papel         | O que faz                                                                         |
-| ------------- | --------------------------------------------------------------------------------- |
-| Professor     | Reserva e vê só os próprios pedidos. É o papel de quem entra pela primeira vez.   |
-| Editor        | Também vê, confirma e nega os pedidos dos formulários escolhidos para ele.        |
-| Administrador | Vê e faz tudo: permissões, formulários, mural, comunicados, webhooks e auditoria. |
+| Papel         | O que faz                                                                       |
+| ------------- | ------------------------------------------------------------------------------- |
+| Professor     | Reserva e vê só os próprios pedidos. É o papel de quem entra pela primeira vez. |
+| Editor        | Também vê, confirma e nega os pedidos dos formulários escolhidos para ele.      |
+| Administrador | Vê e faz tudo: formulários, comunicação, permissões, auditoria e configurações. |
 
 O primeiro administrador vem do `.env`: ponha a conta Microsoft em `ADMIN_EMAILS`, reinicie o portal e
 entre de novo. Os outros papéis são dados em **Administração > Permissões**, uma
@@ -108,13 +129,25 @@ saem desse JSON. Edite em **Reservas > Formulários**, clicando em cada pergunta
 | `forumPorEmail`     | Manda cópia do pedido para `RESERVATION_COPY_EMAILS`                                                                     |
 | `etapas[].campos[]` | `tipo`, `rotulo`, `obrigatorio`, `opcoes`, `mostrarQuando`, `papel`, `largura`, `maximo`, `rotuloMinimo`, `rotuloMaximo` |
 
+O campo `turno` recebe as opções de **Configurações > Turnos**, então não tem `opcoes` no JSON.
+
 Tipos: `texto`, `paragrafo`, `numero`, `escolha`, `caixas`, `selecao`, `laboratorio` (espaço com foto), `arquivo`,
-`escala`, `classificacao`, `dia`, `horario`, `aviso` e `data` (a data da reserva). `arquivo` aceita PDF, imagem,
+`escala`, `classificacao`, `dia`, `horario`, `aviso`, `data` (a data da reserva) e `turno`. `arquivo` aceita PDF, imagem,
 Word, Excel e PowerPoint de até 4 MB; o conteúdo é conferido no servidor.
 
-Todo formulário tem os campos `data` e `ambiente`. O formato completo está em
+Todo formulário tem os campos `data`, `turno` e `ambiente`. O formato completo está em
 `src/schemas/form-definition.schema.ts`. Cada pedido guarda as respostas com o rótulo da época, então
 editar um formulário não muda pedidos antigos.
+
+## Turnos
+
+Os horários que dá para reservar valem para todos os formulários e ficam em **Configurações > Turnos**. O portal começa com
+Matutino (07:00 às 12:00), Vespertino (13:00 às 17:00) e Noturno (19:00 às 22:00). Dá para criar, renomear, mudar o horário,
+desativar e excluir, desde que sobre um turno ativo e que os ativos não se cruzem.
+
+Cada pedido guarda o nome e o horário do turno escolhido. Mudar um turno não muda o que já foi reservado, e um horário já
+ocupado continua ocupado mesmo que o turno seja recriado com outro nome (`room-lock.ts`). Pedidos antigos, sem turno,
+ocupam o dia todo.
 
 ## Regras de negócio
 
@@ -123,6 +156,7 @@ editar um formulário não muda pedidos antigos.
 | Login só com conta Microsoft `@kroton.com.br` ou `@cogna.com.br`        | `src/modules/auth`                |
 | Sem reservas em fins de semana e feriados nacionais fixos               | `reservation-dates.ts`            |
 | Prazo, dias de funcionamento e campos obrigatórios de cada formulário   | `forms_reserva`                   |
+| Todo formulário pergunta o turno, e os turnos ativos não se cruzam      | `manage-shifts.use-case.ts`       |
 | Um pedido por ambiente bloqueado, garantido pelo banco (`labSlot`)      | `room-lock.ts`                    |
 | O mesmo envio repetido vira um pedido só (`Idempotency-Key`)            | `create-reservation.use-case.ts`  |
 | Negar um pedido solta o ambiente                                        | `review-reservations.use-case.ts` |
@@ -146,7 +180,7 @@ reserva exporta os próprios; quem administra, os dos formulários que cuida (`e
 
 ## Cache
 
-Com `REDIS_URL`, formulários e mural são lidos do Redis e limpos assim que alguém os muda; no pior caso, valem por 60
+Com `REDIS_URL`, formulários, turnos e mural são lidos do Redis e limpos assim que alguém os muda; no pior caso, valem por 60
 segundos. Pedidos, permissões e espaços ocupados vêm sempre do banco. Sem `REDIS_URL`, ou com o Redis fora do ar, o portal
 funciona igual, lendo só do banco.
 
@@ -246,6 +280,8 @@ comunicado continua na API por causa do tamanho dos vídeos.
   nome e e-mail.
 - **Mínimo de dados**: da Microsoft ficam nome, e-mail, cargo, foto e o identificador da conta.
 - **Prazo**: a auditoria antiga é apagada conforme `AUDIT_RETENTION_DAYS`. Pedidos ficam enquanto a conta existir.
+- **Agenda**: o convite leva nome, e-mail e respostas do pedido para o Microsoft 365 da organização. Excluir a conta cancela
+  os futuros.
 
 ## Segurança
 
