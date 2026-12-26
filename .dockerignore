@@ -17,3 +17,5 @@ Dockerfile
 .dockerignore
 playwright.config.ts
 vitest.config.ts
+cypress
+cypress.config.ts
