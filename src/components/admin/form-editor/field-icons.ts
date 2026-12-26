@@ -1,0 +1,35 @@
+import type { FieldType } from '@/domain/forms/form-options.constants'
+import {
+  AlignLeft,
+  Calendar,
+  CalendarCheck,
+  CircleChevronDown,
+  CircleDot,
+  Clock,
+  CloudUpload,
+  Hash,
+  Images,
+  Info,
+  type LucideIcon,
+  MoveHorizontal,
+  SquareCheck,
+  Star,
+  TextCursorInput,
+} from 'lucide-react'
+
+export const FIELD_ICONS: Record<FieldType, LucideIcon> = {
+  texto: TextCursorInput,
+  paragrafo: AlignLeft,
+  numero: Hash,
+  escolha: CircleDot,
+  caixas: SquareCheck,
+  selecao: CircleChevronDown,
+  laboratorio: Images,
+  arquivo: CloudUpload,
+  escala: MoveHorizontal,
+  classificacao: Star,
+  dia: Calendar,
+  horario: Clock,
+  aviso: Info,
+  data: CalendarCheck,
+}
