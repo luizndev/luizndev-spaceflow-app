@@ -98,7 +98,7 @@ O menu só esconde os links. O acesso é conferido no servidor, em cada página 
 
 Cada tipo de reserva é uma linha de `forms_reserva`: `id` (o endereço), `nome`, `descricao` e `definicao`,
 um JSON com etapas, campos, opções e regras. A tela, a validação no navegador e no servidor e o e-mail
-saem desse JSON. Edite em **Administração > Formulários**, clicando em cada pergunta ou direto no JSON.
+saem desse JSON. Edite em **Reservas > Formulários**, clicando em cada pergunta ou direto no JSON.
 
 | Chave da definição  | O que faz                                                                                                                |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -113,14 +113,14 @@ Tipos: `texto`, `paragrafo`, `numero`, `escolha`, `caixas`, `selecao`, `laborato
 Word, Excel e PowerPoint de até 4 MB; o conteúdo é conferido no servidor.
 
 Todo formulário tem os campos `data` e `ambiente`. O formato completo está em
-`src/domain/forms/form-definition.ts`. Cada pedido guarda as respostas com o rótulo da época, então
+`src/schemas/form-definition.schema.ts`. Cada pedido guarda as respostas com o rótulo da época, então
 editar um formulário não muda pedidos antigos.
 
 ## Regras de negócio
 
 | Regra                                                                   | Onde                              |
 | ----------------------------------------------------------------------- | --------------------------------- |
-| Login só com conta Microsoft `@kroton.com.br` ou `@cogna.com.br`        | `src/domain/auth`                 |
+| Login só com conta Microsoft `@kroton.com.br` ou `@cogna.com.br`        | `src/modules/auth`                |
 | Sem reservas em fins de semana e feriados nacionais fixos               | `reservation-dates.ts`            |
 | Prazo, dias de funcionamento e campos obrigatórios de cada formulário   | `forms_reserva`                   |
 | Um pedido por ambiente bloqueado, garantido pelo banco (`labSlot`)      | `room-lock.ts`                    |
@@ -161,7 +161,7 @@ funciona igual, lendo só do banco.
 
 ## Webhooks
 
-Em **Administração > Webhooks** (só administradores), cada ação do sistema vira um `POST` em JSON para um endereço
+Em **Controle > Webhooks** (só administradores), cada ação do sistema vira um `POST` em JSON para um endereço
 de fora. O alcance é **o sistema todo** ou **só eu**: o que eu faço e o que acontece com os meus pedidos.
 
 ```json
@@ -199,7 +199,7 @@ de fora. O alcance é **o sistema todo** ou **só eu**: o que eu faço e o que a
 }
 ```
 
-- Os nomes dos eventos estão em `src/domain/webhooks/webhook-events.ts`. Pedidos, usuários e logins trazem `dados`;
+- Os nomes dos eventos estão em `src/modules/webhooks/webhook-events.ts`. Pedidos, usuários e logins trazem `dados`;
   os outros, só os campos comuns.
 - **Conferir a origem**: `X-SpaceFlow-Signature` é `sha256=` + HMAC-SHA256, com a chave do webhook, do texto
   `{X-SpaceFlow-Timestamp}.{corpo recebido}`.
@@ -212,13 +212,28 @@ de fora. O alcance é **o sistema todo** ou **só eu**: o que eu faço e o que a
 ## Organização
 
 ```
-src/domain       regras puras, usadas no navegador e no servidor
-src/server       casos de uso, repositórios Prisma, sessão e e-mail (ligados em container.ts)
-src/app          páginas e rotas da API
-src/components   interface
-src/hooks        estado dos formulários
-src/services     chamadas do navegador para a API
+src/app/(Auth)            login
+src/app/(Authenticated)   páginas que exigem sessão; o início é /
+src/app/(Public)          páginas abertas, como a política de privacidade
+src/app/api               só o que precisa de endereço: login, arquivos e downloads
+src/actions               server actions: tudo o que muda dados ou lê dados da administração
+src/modules               regras de negócio puras, por assunto
+src/schemas               validações com zod
+src/types                 tipos compartilhados
+src/constants             valores fixos: menus, rótulos e listas
+src/utils                 funções reutilizáveis
+src/hooks                 estado das telas
+src/components            interface usada por mais de uma página
+src/services              chamadas do navegador para as actions e a API
+src/server                casos de uso, repositórios, sessão e e-mail (ligados em container.ts)
+src/__tests__             unit, integration e e2e
 ```
+
+Componente usado por uma página só fica em `_components`, ao lado dela.
+
+Uma server action não tem endereço fixo, mas continua recebendo requisições. Por isso toda action passa por
+`run-action.ts`, que confere origem, limite de requisições, sessão e papel, e valida o que chegou com zod. O envio de
+comunicado continua na API por causa do tamanho dos vídeos.
 
 ## Privacidade (LGPD)
 
