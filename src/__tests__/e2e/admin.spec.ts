@@ -47,9 +47,13 @@ async function setEditor(admin: Page, email: string, forms: string[]) {
   await admin.goto('/administracao/usuarios')
   await admin.getByLabel('Pesquisar usuário').fill(email)
   await admin.getByRole('button', { name: /^Editar o acesso/ }).click()
-  await chooseOption(admin, 'Papel', 'Editor')
-  for (const form of forms)
-    await admin.getByRole('switch', { name: form }).click()
+  await chooseOption(admin, 'Nível de acesso', 'Editor')
+  if (forms.length > 0) {
+    await admin.getByLabel('Formulários que pode ver').click()
+    for (const form of forms)
+      await admin.getByRole('checkbox', { name: form }).click()
+    await admin.keyboard.press('Escape')
+  }
   await admin.getByRole('button', { name: 'Salvar' }).click()
   await expect(admin.getByRole('dialog')).toHaveCount(0)
 }
@@ -757,11 +761,12 @@ test('a tabela de permissões muda na hora o que o editor vê no início e nas r
   await expect(ruler.getByRole('group', { name: 'Itens' })).toHaveCount(0)
   await expect(editor.getByText(room)).toHaveCount(0)
 
-  await admin.getByRole('switch', { name: /vê os pedidos de Itens$/ }).click()
-  await expect(admin.getByText('Itens liberado')).toBeVisible()
-  await expect(
-    admin.getByRole('switch', { name: /vê os pedidos de Itens$/ }),
-  ).toHaveAttribute('aria-checked', 'true')
+  await setEditor(admin, email, ['Selecionar todos'])
+  const more = admin.getByRole('button', {
+    name: /^Mais \d+ formulários de Edu/,
+  })
+  await more.hover()
+  await expect(admin.getByRole('tooltip')).toContainText('Itens')
 
   await editor.reload()
   await ruler.getByRole('button', { name: new RegExp(room) }).click()
@@ -776,8 +781,7 @@ test('a tabela de permissões muda na hora o que o editor vê no início e nas r
   await editor.getByRole('link', { name: 'Minhas reservas' }).click()
   await expect(editor.getByText('Nenhuma reserva marcada')).toBeVisible()
 
-  await admin.getByRole('switch', { name: /vê os pedidos de Itens$/ }).click()
-  await expect(admin.getByText('Itens retirado')).toBeVisible()
+  await setEditor(admin, email, ['Itens'])
   await editor.goto('/administracao/reservas')
   await expect(editor.getByText(token)).toHaveCount(0)
 })

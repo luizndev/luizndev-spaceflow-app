@@ -108,8 +108,9 @@ mesma página, com **Enviar de novo** (`sync-calendar.use-case.ts`). Datas que j
 | Administrador | Vê e faz tudo: formulários, comunicação, permissões, auditoria e configurações. |
 
 O primeiro administrador vem do `.env`: ponha a conta Microsoft em `ADMIN_EMAILS`, reinicie o portal e
-entre de novo. Os outros papéis são dados em **Administração > Permissões**, uma
-tabela com uma coluna por formulário: o que está ligado para um editor é o que ele vê no início e na lista de reservas. Quem continuar em
+entre de novo. Os outros papéis são dados em **Administração > Permissões**, com
+o nível de acesso e os formulários de cada pessoa: os escolhidos para um editor são os que ele vê no início e na lista
+de reservas. Quem continuar em
 `ADMIN_EMAILS` volta a ser administrador a cada login.
 
 O menu só esconde os links. O acesso é conferido no servidor, em cada página (`requirePageAdmin`,

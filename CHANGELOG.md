@@ -6,6 +6,8 @@
 
 - A régua do dia e os números do início se atualizam sozinhos a cada minuto, com as reservas novas
 - Ícones próprios em dois tons no menu, no caminho da página e no botão de tema
+- Permissões com uma coluna só de formulários e seleção de vários de uma vez, com busca
+- Notificações na cor do fundo, com a cor do resultado só na borda e no ícone
 - Webhooks com chaves e nomes de evento em inglês, como `reservation.created`. Quem já recebe os envios precisa ajustar a leitura
 
 ## 2.1.0 (2026-12-26)
