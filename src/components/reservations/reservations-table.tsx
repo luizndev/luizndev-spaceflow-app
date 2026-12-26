@@ -22,19 +22,19 @@ import { FORM_COLOR_CLASSES } from '@/constants/form-colors.constants'
 import { StatusBadge } from './status-badge'
 
 const COLUMNS = {
-  ambiente: 'Ambiente',
-  professor: 'Solicitante',
-  tipo: 'Tipo',
-  data: 'Data',
+  room: 'Ambiente',
+  requester: 'Solicitante',
+  type: 'Tipo',
+  date: 'Data',
   token: 'Código',
   status: 'Status',
 }
 
 export const RESERVATION_SORT: SortGetters<Reservation> = {
-  ambiente: ({ ambiente }) => ambiente,
-  professor: ({ professor }) => professor?.name ?? '',
-  tipo: ({ form }) => form.nome,
-  data: ({ data }) => data,
+  room: ({ room }) => room,
+  requester: ({ requester }) => requester?.name ?? '',
+  type: ({ form }) => form.name,
+  date: ({ date }) => date,
   token: ({ token }) => token,
   status: ({ status }) => status,
 }
@@ -63,7 +63,7 @@ function SelectPage({ tokens, selection }: SelectPageProps) {
 
 interface ReservationsTableProps {
   reservations: Reservation[]
-  showsProfessor?: boolean
+  showsRequester?: boolean
   getSortProps?: (column: string) => {
     sortDirection?: SortDirection
     onSort?: () => void
@@ -74,13 +74,13 @@ interface ReservationsTableProps {
 
 export function ReservationsTable({
   reservations,
-  showsProfessor = false,
+  showsRequester = false,
   getSortProps = () => ({}),
   selection,
   renderAction,
 }: ReservationsTableProps) {
   const columns = Object.entries(COLUMNS).filter(
-    ([column]) => showsProfessor || column !== 'professor',
+    ([column]) => showsRequester || column !== 'requester',
   )
 
   return (
@@ -128,16 +128,16 @@ export function ReservationsTable({
               </TableCell>
             )}
             <TableCell>
-              <span className="block font-medium">{reservation.ambiente}</span>
+              <span className="block font-medium">{reservation.room}</span>
               <span className="block text-muted-foreground">
                 {getDetailText(reservation)}
               </span>
             </TableCell>
-            {showsProfessor && (
+            {showsRequester && (
               <TableCell>
-                <span className="block">{reservation.professor?.name}</span>
+                <span className="block">{reservation.requester?.name}</span>
                 <span className="block text-muted-foreground">
-                  {reservation.professor?.email}
+                  {reservation.requester?.email}
                 </span>
               </TableCell>
             )}
@@ -146,14 +146,14 @@ export function ReservationsTable({
                 <span
                   className={cn(
                     'size-2 shrink-0 rounded-full',
-                    FORM_COLOR_CLASSES[reservation.form.cor],
+                    FORM_COLOR_CLASSES[reservation.form.color],
                   )}
                 />
-                {reservation.form.nome}
+                {reservation.form.name}
               </span>
             </TableCell>
             <TableCell className="tabular-nums">
-              {formatData(reservation.data)}
+              {formatData(reservation.date)}
             </TableCell>
             <TableCell className="whitespace-nowrap font-mono text-[0.8125rem]">
               {reservation.token}

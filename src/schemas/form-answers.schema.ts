@@ -18,8 +18,8 @@ const MAX_PARAGRAPH_LENGTH = 2000
 const DEFAULT_MAX_NUMBER = 1000
 
 export interface ValidAnswers {
-  data: string
-  ambiente: string
+  date: string
+  room: string
   [fieldId: string]: string | string[] | File
 }
 
@@ -41,7 +41,7 @@ const checkLength =
     value.length > max ? `Use até ${max} caracteres` : null
 
 const checkOption = (value: string, field: FormField) =>
-  getOptions(field).some(({ valor }) => valor === value)
+  getOptions(field).some(({ value: optionValue }) => optionValue === value)
     ? null
     : 'Selecione uma opção'
 
@@ -64,10 +64,10 @@ function isRealDate(value: string) {
 const CHECKS: Partial<Record<FieldType, Check>> = {
   texto: checkLength(MAX_TEXT_LENGTH),
   paragrafo: checkLength(MAX_PARAGRAPH_LENGTH),
-  numero(value, { maximo = DEFAULT_MAX_NUMBER }) {
+  numero(value, { max = DEFAULT_MAX_NUMBER }) {
     if (!/^\d+$/.test(value) || Number(value) < 1)
       return 'Informe um número inteiro maior que zero'
-    return Number(value) > maximo ? `O máximo é ${maximo}` : null
+    return Number(value) > max ? `O máximo é ${max}` : null
   },
   selecao: checkOption,
   turno: checkOption,
@@ -79,16 +79,16 @@ const CHECKS: Partial<Record<FieldType, Check>> = {
     /^([01]\d|2[0-3]):[0-5]\d$/.test(value) ? null : 'Informe um horário',
   laboratorio(value, field, { date, isDateValid }) {
     if (checkOption(value, field)) return 'Selecione uma opção'
-    const isOpen = getAvailableGroups(field, date).some(({ itens }) =>
-      itens.some(({ valor }) => valor === value),
+    const isOpen = getAvailableGroups(field, date).some(({ items }) =>
+      items.some(({ value: optionValue }) => optionValue === value),
     )
     return isDateValid && !isOpen ? 'Espaço indisponível nesse dia' : null
   },
   data: (_value, _field, { dateError }) => dateError,
 }
 
-function cleanValue({ tipo }: FormField, value: unknown): string | string[] {
-  if (tipo === 'caixas')
+function cleanValue({ type }: FormField, value: unknown): string | string[] {
+  if (type === 'caixas')
     return Array.isArray(value)
       ? [...new Set(value.filter((item) => typeof item === 'string'))]
       : []
@@ -102,13 +102,13 @@ const checkValue = (
 ) =>
   Array.isArray(value)
     ? (value.map((item) => checkOption(item, field)).find(Boolean) ?? null)
-    : (CHECKS[field.tipo]?.(value, field, context) ?? null)
+    : (CHECKS[field.type]?.(value, field, context) ?? null)
 
 export function createAnswersSchema(definition: FormDefinition, today: string) {
   return z.record(z.string(), z.unknown()).transform((input, context) => {
     const reject = (id: string, message: string) =>
       context.addIssue({ code: 'custom', path: [id], message })
-    const date = typeof input.data === 'string' ? input.data : ''
+    const date = typeof input.date === 'string' ? input.date : ''
     const dateError = getDateError(date, {
       today,
       minimumDays: getMinimumDays(definition, input),
@@ -116,10 +116,10 @@ export function createAnswersSchema(definition: FormDefinition, today: string) {
     const values: Record<string, string | string[] | File> = {}
 
     getVisibleFields(definition, input).forEach((field) => {
-      const { id, tipo, obrigatorio } = field
-      if (tipo === 'arquivo') {
+      const { id, type, required } = field
+      if (type === 'arquivo') {
         const file = input[id]
-        if (!file && !obrigatorio) return
+        if (!file && !required) return
         const error = getFileError(file)
         if (error) reject(id, error)
         else values[id] = file as File
@@ -127,9 +127,9 @@ export function createAnswersSchema(definition: FormDefinition, today: string) {
       }
 
       const value = cleanValue(field, input[id])
-      const isEmpty = value.length === 0 && tipo !== 'data'
+      const isEmpty = value.length === 0 && type !== 'data'
       const error = isEmpty
-        ? obrigatorio && 'Campo obrigatório'
+        ? required && 'Campo obrigatório'
         : checkValue(value, field, { date, dateError, isDateValid: !dateError })
       if (error) reject(id, error)
       else values[id] = value

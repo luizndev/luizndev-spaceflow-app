@@ -30,14 +30,14 @@ interface OptionsEditorProps {
 }
 
 export function OptionsEditor({ field, onChange }: OptionsEditorProps) {
-  const { opcoes: groups = [], tipo } = field
+  const { options: groups = [], type } = field
   const [newOptionKey, setNewOptionKey] = useState<string | null>(null)
-  const isLab = tipo === 'laboratorio'
+  const isLab = type === 'laboratorio'
   const hasGroups = groups.length > 1
-  const hasOneOption = groups.flatMap(({ itens }) => itens).length === 1
+  const hasOneOption = groups.flatMap(({ items }) => items).length === 1
 
   function add(groupIndex: number) {
-    setNewOptionKey(`${groupIndex}-${groups[groupIndex]?.itens.length}`)
+    setNewOptionKey(`${groupIndex}-${groups[groupIndex]?.items.length}`)
     onChange(addOption(groups, groupIndex))
   }
 
@@ -58,20 +58,20 @@ export function OptionsEditor({ field, onChange }: OptionsEditorProps) {
 
   return (
     <div className="flex flex-col gap-5">
-      {groups.map(({ grupo, itens }, groupIndex) => (
+      {groups.map(({ group, items }, groupIndex) => (
         <div key={groupIndex} className="flex flex-col gap-1">
           {hasGroups && (
             <LineInput
               aria-label={`Nome do grupo ${groupIndex + 1}`}
-              value={grupo}
+              value={group}
               onChange={(name) =>
-                onChange(replaceAt(groups, groupIndex, { grupo: name, itens }))
+                onChange(replaceAt(groups, groupIndex, { group: name, items }))
               }
               className="text-sm font-semibold"
             />
           )}
           <ul className="flex flex-col gap-1">
-            {itens.map((option, index) => {
+            {items.map((option, index) => {
               const optionKey = `${groupIndex}-${index}`
               const update = (changes: Partial<FieldOption>) =>
                 onChange(updateOption(groups, groupIndex, index, changes))
@@ -80,23 +80,23 @@ export function OptionsEditor({ field, onChange }: OptionsEditorProps) {
                   key={optionKey}
                   className="group/option flex items-center gap-3"
                 >
-                  <OptionMarker type={tipo} position={index + 1} />
+                  <OptionMarker type={type} position={index + 1} />
                   {isLab && (
                     <PhotoPicker
-                      label={`Foto de ${option.rotulo}`}
-                      value={option.imagem}
-                      onChange={(imagem) => update({ imagem })}
+                      label={`Foto de ${option.label}`}
+                      value={option.image}
+                      onChange={(image) => update({ image })}
                       className="h-9 w-12"
                     />
                   )}
                   <LineInput
-                    aria-label={`Opção ${index + 1}${hasGroups ? ` de ${grupo}` : ''}`}
-                    value={option.rotulo}
+                    aria-label={`Opção ${index + 1}${hasGroups ? ` de ${group}` : ''}`}
+                    value={option.label}
                     autoFocus={optionKey === newOptionKey}
                     onFocus={(event) => {
                       if (optionKey === newOptionKey) event.target.select()
                     }}
-                    onChange={(rotulo) => update({ rotulo })}
+                    onChange={(label) => update({ label })}
                     onPaste={(event) => handlePaste(event, groupIndex, index)}
                     onKeyDown={(event) => {
                       if (event.key === 'Enter') add(groupIndex)
@@ -109,7 +109,7 @@ export function OptionsEditor({ field, onChange }: OptionsEditorProps) {
                     onChange={update}
                   />
                   <IconButton
-                    label={`Excluir ${option.rotulo || 'opção'}`}
+                    label={`Excluir ${option.label || 'opção'}`}
                     Icon={X}
                     disabled={hasOneOption}
                     onClick={() =>

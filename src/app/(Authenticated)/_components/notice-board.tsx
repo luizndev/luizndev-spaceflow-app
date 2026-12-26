@@ -37,7 +37,7 @@ function FeaturedNotice({ notice }: { notice: Notice }) {
         {notice.description}
       </p>
       <p className="relative mt-auto flex items-center gap-2 pt-8 text-sm text-primary-foreground/80">
-        <Megaphone className="size-4" /> {formatDate(notice.publicadoEm)} ·{' '}
+        <Megaphone className="size-4" /> {formatDate(notice.publishedOn)} ·{' '}
         {notice.author}
       </p>
     </article>
@@ -50,8 +50,8 @@ function NoticeCard({ notice }: { notice: Notice }) {
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <span className={cn('size-2 rounded-full', DOTS[notice.category])} />
         {NOTICE_CATEGORIES[notice.category]}
-        <time dateTime={notice.publicadoEm} className="ml-auto tabular-nums">
-          {formatDate(notice.publicadoEm)}
+        <time dateTime={notice.publishedOn} className="ml-auto tabular-nums">
+          {formatDate(notice.publishedOn)}
         </time>
       </div>
       <h3 className="mt-3 font-semibold tracking-[-0.01em]">{notice.title}</h3>

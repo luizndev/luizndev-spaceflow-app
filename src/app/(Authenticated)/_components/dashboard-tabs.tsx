@@ -4,7 +4,7 @@ import { cn } from '@/utils/cn'
 const TABS = [
   { href: '/', label: 'Gestão', isPersonal: false },
   {
-    href: '/dashboard?visao=minhas',
+    href: '/dashboard?view=mine',
     label: 'Minhas reservas',
     isPersonal: true,
   },

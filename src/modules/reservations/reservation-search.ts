@@ -10,30 +10,29 @@ import {
 type Filter = (reservation: Reservation, value: string) => boolean
 
 const matchesQuery: Filter = (
-  { ambiente, token, status, form, data, respostas, professor },
+  { room, token, status, form, date, answers, requester },
   query,
 ) =>
   matchesWords(
     [
-      ambiente,
+      room,
       token,
       status,
-      form.nome,
-      formatData(data),
-      professor?.name,
-      professor?.email,
-      ...respostas.map(({ valor }) => valor),
+      form.name,
+      formatData(date),
+      requester?.name,
+      requester?.email,
+      ...answers.map(({ value }) => value),
     ],
     query,
   )
 
 const FILTERS = {
-  busca: matchesQuery,
-  de: ({ data }: Reservation, start: string) => data >= start,
-  ate: ({ data }: Reservation, end: string) => data <= end,
-  ambiente: (reservation: Reservation, ambiente: string) =>
-    reservation.ambiente === ambiente,
-  tipo: ({ form }: Reservation, formId: string) => form.id === formId,
+  search: matchesQuery,
+  from: ({ date }: Reservation, start: string) => date >= start,
+  to: ({ date }: Reservation, end: string) => date <= end,
+  room: (reservation: Reservation, room: string) => reservation.room === room,
+  type: ({ form }: Reservation, formId: string) => form.id === formId,
   status: (reservation: Reservation, status: string) =>
     reservation.status === STATUS_LABELS[status as ReservationStatus],
 } satisfies Record<string, Filter>
@@ -59,18 +58,16 @@ const sortedUnique = (values: string[]) =>
   )
 
 export function getFilterOptions(reservations: Reservation[]) {
-  const forms = new Map(reservations.map(({ form }) => [form.id, form.nome]))
+  const forms = new Map(reservations.map(({ form }) => [form.id, form.name]))
   const statuses = new Set<string>(reservations.map(({ status }) => status))
-  const dates = sortedUnique(reservations.map(({ data }) => data))
+  const dates = sortedUnique(reservations.map(({ date }) => date))
 
   return {
-    ambientes: sortedUnique(reservations.map(({ ambiente }) => ambiente)).map(
-      (ambiente) => ({
-        value: ambiente,
-        label: ambiente,
-      }),
-    ),
-    tipos: [...forms]
+    rooms: sortedUnique(reservations.map(({ room }) => room)).map((room) => ({
+      value: room,
+      label: room,
+    })),
+    types: [...forms]
       .map(([value, label]) => ({ value, label }))
       .sort((a, b) => a.label.localeCompare(b.label, 'pt-BR')),
     status: Object.entries(STATUS_LABELS)

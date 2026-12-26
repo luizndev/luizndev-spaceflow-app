@@ -24,7 +24,7 @@ import { matchesWords } from '@/utils/search'
 import { FormAccess } from './form-access'
 import { UserAccessForm } from './user-access-form'
 
-const SEARCH = { busca: parseAsString.withDefault(''), pagina: parseAsInteger }
+const SEARCH = { search: parseAsString.withDefault(''), page: parseAsInteger }
 const SORT: SortGetters<ManagedUser> = {
   name: ({ name }) => name,
   role: ({ role }) => ROLE_LABELS[role],
@@ -33,15 +33,15 @@ const SORT: SortGetters<ManagedUser> = {
 
 interface UserManagerProps {
   users: ManagedUser[]
-  forms: { id: string; nome: string }[]
+  forms: { id: string; name: string }[]
   currentUserId: string
 }
 
 export function UserManager({ users, forms, currentUserId }: UserManagerProps) {
   const [editing, setEditing] = useState<ManagedUser | null>(null)
-  const [{ busca }, setSearch] = useQueryStates(SEARCH)
+  const [{ search }, setSearch] = useQueryStates(SEARCH)
   const results = users.filter(({ name, email, role, jobTitle }) =>
-    matchesWords([name, email, ROLE_LABELS[role], jobTitle], busca),
+    matchesWords([name, email, ROLE_LABELS[role], jobTitle], search),
   )
   const { rows, getSortProps, pagination } = useTable(results, SORT)
 
@@ -53,9 +53,9 @@ export function UserManager({ users, forms, currentUserId }: UserManagerProps) {
           type="search"
           aria-label="Pesquisar usuário"
           placeholder="Nome, e-mail, cargo ou nível de acesso"
-          value={busca}
+          value={search}
           onChange={(event) =>
-            setSearch({ busca: event.target.value || null, pagina: null })
+            setSearch({ search: event.target.value || null, page: null })
           }
           className="pl-9"
         />

@@ -14,11 +14,13 @@ import { DynamicField } from './dynamic-field'
 import { FormSection } from './form-section'
 import { ReservationFormLayout } from './reservation-form-layout'
 
-const getRoom = (definicao: FormDefinition, value: string) => {
-  const field = getFields(definicao).find(({ id }) => id === 'ambiente')
+const getRoom = (definition: FormDefinition, value: string) => {
+  const field = getFields(definition).find(({ id }) => id === 'room')
   return {
-    label: field?.rotulo ?? 'Ambiente',
-    option: getOptions(field ?? {}).find(({ valor }) => valor === value),
+    label: field?.label ?? 'Ambiente',
+    option: getOptions(field ?? {}).find(
+      ({ value: optionValue }) => optionValue === value,
+    ),
   }
 }
 
@@ -28,48 +30,48 @@ interface DynamicFormProps {
 }
 
 export function DynamicForm({ reservationForm, user }: DynamicFormProps) {
-  const { definicao } = reservationForm
+  const { definition } = reservationForm
   const form = useDynamicForm(reservationForm)
   const { values, areValid } = form
-  const date = String(values.data ?? '')
-  const roomName = String(values.ambiente ?? '')
-  const room = getRoom(definicao, roomName)
-  const doneSteps = definicao.etapas.map(({ campos }) =>
-    areValid(...campos.map(({ id }) => id)),
+  const date = String(values.date ?? '')
+  const roomName = String(values.room ?? '')
+  const room = getRoom(definition, roomName)
+  const doneSteps = definition.steps.map(({ fields }) =>
+    areValid(...fields.map(({ id }) => id)),
   )
 
   return (
     <ReservationFormLayout
       user={user}
       form={form}
-      image={getPhotoUrl(room.option?.imagem ?? definicao.imagem)}
+      image={getPhotoUrl(room.option?.image ?? definition.image)}
       summary={[
         { label: 'Data', value: date && formatData(date) },
-        { label: room.label, value: room.option?.rotulo ?? roomName },
-        ...buildAnswers(definicao, values).map(({ rotulo, valor }) => ({
-          label: rotulo,
-          value: valor,
+        { label: room.label, value: room.option?.label ?? roomName },
+        ...buildAnswers(definition, values).map(({ label, value }) => ({
+          label: label,
+          value: value,
         })),
       ]}
-      termsText={definicao.termos}
+      termsText={definition.terms}
     >
-      {definicao.etapas.map(({ titulo, descricao, campos }, index) => (
+      {definition.steps.map(({ title, description, fields }, index) => (
         <FormSection
           key={index}
           step={index + 1}
-          title={titulo}
-          description={descricao}
+          title={title}
+          description={description}
           isDone={doneSteps[index]}
           isReached={doneSteps.slice(0, index).every(Boolean)}
         >
-          {campos
-            .filter((field) => isVisible(field, definicao, values))
+          {fields
+            .filter((field) => isVisible(field, definition, values))
             .map((field) => (
               <DynamicField
                 key={field.id}
                 field={field}
                 form={form}
-                definicao={definicao}
+                definition={definition}
               />
             ))}
         </FormSection>

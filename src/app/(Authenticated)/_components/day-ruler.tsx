@@ -55,14 +55,11 @@ function Block({
   onSelect,
 }: BlockProps) {
   const { title } = getAgendaItem(reservation)
-  const details = [
-    range.label,
-    title !== reservation.ambiente && reservation.ambiente,
-  ]
+  const details = [range.label, title !== reservation.room && reservation.room]
     .filter(Boolean)
     .join(' · ')
   const isConfirmed = reservation.status === STATUS_LABELS.CONFIRMADO
-  const color = FORM_COLOR_CLASSES[reservation.form.cor]
+  const color = FORM_COLOR_CLASSES[reservation.form.color]
 
   return (
     <button
@@ -135,7 +132,7 @@ interface DayRulerProps {
 export function DayRuler({ day, items, forms, clock }: DayRulerProps) {
   const [isLoading, startTransition] = useTransition()
   const [, setDay] = useQueryState(
-    'dia',
+    'day',
     parseAsString.withOptions({ shallow: false, startTransition }),
   )
   const [selectedToken, setSelectedToken] = useState<string | null>(null)
@@ -238,7 +235,7 @@ export function DayRuler({ day, items, forms, clock }: DayRulerProps) {
             <div
               key={form.id}
               role="group"
-              aria-label={form.nome}
+              aria-label={form.name}
               className="flex border-b last:border-b-0"
             >
               <div className="sticky left-0 z-20 flex w-44 shrink-0 items-center gap-2 border-r bg-card px-5 py-3 text-sm font-medium">
@@ -246,10 +243,10 @@ export function DayRuler({ day, items, forms, clock }: DayRulerProps) {
                   aria-hidden="true"
                   className={cn(
                     'size-2 shrink-0 rounded-full',
-                    FORM_COLOR_CLASSES[form.cor],
+                    FORM_COLOR_CLASSES[form.color],
                   )}
                 />
-                {form.nome}
+                {form.name}
               </div>
               <div
                 className="relative mr-4 flex-1"

@@ -18,7 +18,7 @@ const nextDate = () => {
 }
 
 it('só um pedido fica com a sala quando dez pessoas pedem ao mesmo tempo', async () => {
-  const data = nextDate()
+  const date = nextDate()
   const people = await Promise.all(
     Array.from({ length: 10 }, () => createPerson()),
   )
@@ -26,7 +26,7 @@ it('só um pedido fica com a sala quando dez pessoas pedem ao mesmo tempo', asyn
     people.map((person) =>
       container.createReservation(
         'laboratorio',
-        informaticaInput({ data }),
+        informaticaInput({ date }),
         person,
       ),
     ),
@@ -38,14 +38,14 @@ it('só um pedido fica com a sala quando dez pessoas pedem ao mesmo tempo', asyn
   }
   expect(
     await prisma.reservation.count({
-      where: { formId: 'laboratorio', data: new Date(data) },
+      where: { formId: 'laboratorio', date: new Date(date) },
     }),
   ).toBe(1)
 })
 
 it('o mesmo envio repetido cria um pedido só, mesmo ao mesmo tempo', async () => {
   const person = await createPerson()
-  const input = equipamentoInput({ data: nextDate() })
+  const input = equipamentoInput({ date: nextDate() })
   const send = () =>
     container.createReservation(
       'equipamento',
@@ -70,7 +70,7 @@ it('se a auditoria falha, o pedido é desfeito e o número não é gasto', async
   await expect(
     container.createReservation(
       'equipamento',
-      equipamentoInput({ data: nextDate() }),
+      equipamentoInput({ date: nextDate() }),
       ghost,
     ),
   ).rejects.toThrow()
@@ -79,11 +79,11 @@ it('se a auditoria falha, o pedido é desfeito e o número não é gasto', async
 })
 
 it('guarda o roteiro e respeita os turnos do laboratório', async () => {
-  const data = nextDate()
+  const date = nextDate()
   const person = await createPerson()
   const { token } = await container.createReservation(
     'multidisciplinar',
-    multidisciplinarInput({ data }),
+    multidisciplinarInput({ date }),
     person,
   )
   const script = await container.reservations.findScript(token)
@@ -93,26 +93,26 @@ it('guarda o roteiro e respeita os turnos do laboratório', async () => {
   })
   expect(Buffer.from(script?.content ?? []).toString()).toContain('%PDF')
   expect(
-    (await container.listBusyRooms('multidisciplinar', { data })).ocupados,
+    (await container.listBusyRooms('multidisciplinar', { date })).busyRooms,
   ).toHaveLength(1)
   await expect(
     container.createReservation(
       'multidisciplinar',
-      multidisciplinarInput({ data }),
+      multidisciplinarInput({ date }),
       person,
     ),
   ).rejects.toMatchObject({ status: 409 })
   await expect(
     container.createReservation(
       'multidisciplinar',
-      multidisciplinarInput({ data, turno: 'matutino' }),
+      multidisciplinarInput({ date, shift: 'matutino' }),
       person,
     ),
   ).resolves.toHaveProperty('token')
 })
 
 it('negar libera a sala, e voltar atrás é recusado se outra pessoa já pegou', async () => {
-  const data = nextDate()
+  const date = nextDate()
   const [first, second, editor] = await Promise.all([
     createPerson(),
     createPerson('Bia'),
@@ -120,13 +120,13 @@ it('negar libera a sala, e voltar atrás é recusado se outra pessoa já pegou',
   ])
   const { token } = await container.createReservation(
     'laboratorio',
-    informaticaInput({ data }),
+    informaticaInput({ date }),
     first,
   )
   await container.changeReservationStatus(token, { status: 'NEGADO' }, editor)
   await container.createReservation(
     'laboratorio',
-    informaticaInput({ data }),
+    informaticaInput({ date }),
     second,
   )
   await expect(
@@ -140,7 +140,7 @@ it('o editor só alcança os pedidos dos formulários dele', async () => {
   const person = await createPerson()
   const { token } = await container.createReservation(
     'equipamento',
-    equipamentoInput({ data: nextDate() }),
+    equipamentoInput({ date: nextDate() }),
     person,
   )
   const editor = await createPerson('Edu', 'EDITOR', ['laboratorio'])
@@ -165,11 +165,11 @@ it('texto com SQL é tratado como texto', async () => {
   const person = await createPerson()
   const { token } = await container.createReservation(
     'equipamento',
-    equipamentoInput({ data: nextDate(), ambiente: attack }),
+    equipamentoInput({ date: nextDate(), room: attack }),
     person,
   )
   const [saved] = await container.reservations.listByUser(person.id)
-  expect(saved).toMatchObject({ token, ambiente: attack })
+  expect(saved).toMatchObject({ token, room: attack })
 
   const always = `' OR '1'='1`
   expect(await container.reservations.findScript(always)).toBeNull()

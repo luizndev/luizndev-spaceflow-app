@@ -32,15 +32,15 @@ import { RowActions } from '../../_components/row-actions'
 const SORT: SortGetters<Notice> = {
   title: ({ title }) => title,
   category: ({ category }) => NOTICE_CATEGORIES[category],
-  published: ({ publicadoEm }) => publicadoEm,
+  published: ({ publishedOn }) => publishedOn,
 }
 
-function getPeriod({ publicadoEm, venceEm, isScheduled, isExpired }: Notice) {
-  const start = `${isScheduled ? 'Agendado para' : 'Desde'} ${formatData(publicadoEm)}`
-  if (!venceEm) return start
+function getPeriod({ publishedOn, expiresOn, isScheduled, isExpired }: Notice) {
+  const start = `${isScheduled ? 'Agendado para' : 'Desde'} ${formatData(publishedOn)}`
+  if (!expiresOn) return start
   return isExpired
-    ? `Venceu em ${formatData(venceEm)}`
-    : `${start}, até ${formatData(venceEm)}`
+    ? `Venceu em ${formatData(expiresOn)}`
+    : `${start}, até ${formatData(expiresOn)}`
 }
 
 interface NoticeManagerProps {

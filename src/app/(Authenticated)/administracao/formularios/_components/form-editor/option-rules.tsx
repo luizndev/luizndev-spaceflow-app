@@ -55,12 +55,12 @@ export function OptionRules({
   hasWeekdays,
   onChange,
 }: OptionRulesProps) {
-  const { antecedenciaDias, diasIndisponiveis = [] } = option
+  const { leadDays, unavailableDays = [] } = option
   const closedDays = WEEKDAYS.filter(({ value }) =>
-    diasIndisponiveis.includes(value),
+    unavailableDays.includes(value),
   ).map(({ label }) => label)
   const summary = [
-    antecedenciaDias !== undefined && `${antecedenciaDias} dias antes`,
+    leadDays !== undefined && `${leadDays} dias antes`,
     closedDays.length > 0 && `Fecha ${closedDays.join(', ')}`,
   ]
     .filter(Boolean)
@@ -72,7 +72,7 @@ export function OptionRules({
         <Button
           type="button"
           variant="ghost"
-          aria-label={`Regras de ${option.rotulo}`}
+          aria-label={`Regras de ${option.label}`}
           className={cn(
             'h-8 shrink-0 cursor-pointer rounded-full px-2.5 text-xs font-normal text-muted-foreground',
             !summary && SHOWN_ON_HOVER,
@@ -93,18 +93,17 @@ export function OptionRules({
           type="number"
           min="0"
           placeholder="Do formulário"
-          value={antecedenciaDias ?? ''}
+          value={leadDays ?? ''}
           onChange={({ target }) =>
             onChange({
-              antecedenciaDias:
-                target.value === '' ? undefined : Number(target.value),
+              leadDays: target.value === '' ? undefined : Number(target.value),
             })
           }
         />
         {hasWeekdays && (
           <Weekdays
-            closed={diasIndisponiveis}
-            onChange={(days) => onChange({ diasIndisponiveis: days })}
+            closed={unavailableDays}
+            onChange={(days) => onChange({ unavailableDays: days })}
           />
         )}
       </PopoverContent>

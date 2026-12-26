@@ -35,9 +35,9 @@ const ACTION_GROUPS = [
   },
 ]
 const PARSERS = {
-  busca: parseAsString.withDefault(''),
-  acao: parseAsString.withDefault(''),
-  pagina: parseAsInteger,
+  search: parseAsString.withDefault(''),
+  action: parseAsString.withDefault(''),
+  page: parseAsInteger,
 }
 
 interface AuditLogTableProps {
@@ -46,24 +46,24 @@ interface AuditLogTableProps {
 }
 
 export function AuditLogTable({ logs, pagination }: AuditLogTableProps) {
-  const [{ busca, acao }, setQuery] = useQueryStates(PARSERS, {
+  const [{ search, action }, setQuery] = useQueryStates(PARSERS, {
     shallow: false,
   })
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-[1fr_18rem]">
-        <Field id="busca" label="Pesquisa">
+        <Field id="search" label="Pesquisa">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              id="busca"
+              id="search"
               type="search"
               placeholder="Pessoa, e-mail, código ou nome"
-              value={busca}
+              value={search}
               onChange={(event) =>
                 setQuery(
-                  { busca: event.target.value || null, pagina: null },
+                  { search: event.target.value || null, page: null },
                   { limitUrlUpdates: debounce(300) },
                 )
               }
@@ -72,12 +72,12 @@ export function AuditLogTable({ logs, pagination }: AuditLogTableProps) {
           </div>
         </Field>
         <SelectField
-          id="acao"
+          id="action"
           label="Ação"
-          value={acao || ALL}
+          value={action || ALL}
           groups={ACTION_GROUPS}
           onChange={(value) =>
-            setQuery({ acao: value === ALL ? null : value, pagina: null })
+            setQuery({ action: value === ALL ? null : value, page: null })
           }
         />
       </div>
@@ -119,10 +119,7 @@ export function AuditLogTable({ logs, pagination }: AuditLogTableProps) {
               ))}
             </TableBody>
           </Table>
-          <Pagination
-            {...pagination}
-            onChange={(page) => setQuery({ pagina: page })}
-          />
+          <Pagination {...pagination} onChange={(page) => setQuery({ page })} />
         </>
       )}
     </div>

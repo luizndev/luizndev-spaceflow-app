@@ -65,7 +65,7 @@ export function ReservationFilters({
   setFilter,
   clearFilters,
 }: ReservationFiltersProps) {
-  const { ambientes, tipos, status, firstDate, lastDate } =
+  const { rooms, types, status, firstDate, lastDate } =
     getFilterOptions(reservations)
   const bind = (name: FilterName) => ({
     id: name,
@@ -100,40 +100,40 @@ export function ReservationFilters({
         </AccordionTrigger>
         <AccordionContent className="-mx-1 grid gap-4 px-1 pb-5 pt-1 sm:grid-cols-2 xl:grid-cols-6">
           <Field
-            id="busca"
+            id="search"
             label="Pesquisa"
             className="sm:col-span-2 xl:col-span-6"
           >
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                id="busca"
+                id="search"
                 type="search"
                 placeholder="Ambiente, código, data ou qualquer resposta do pedido"
-                value={filters.busca}
-                onChange={(event) => setFilter('busca', event.target.value)}
+                value={filters.search}
+                onChange={(event) => setFilter('search', event.target.value)}
                 className="pl-9"
               />
             </div>
           </Field>
           <DateField
-            {...bind('de')}
+            {...bind('from')}
             {...months}
             initialMonth={firstDate}
             label="De"
           />
           <DateField
-            {...bind('ate')}
+            {...bind('to')}
             {...months}
             initialMonth={lastDate}
             label="Até"
           />
           <FilterSelect
-            {...bind('ambiente')}
+            {...bind('room')}
             label="Espaço ou local"
-            options={ambientes}
+            options={rooms}
           />
-          <FilterSelect {...bind('tipo')} label="Tipo" options={tipos} />
+          <FilterSelect {...bind('type')} label="Tipo" options={types} />
           <FilterSelect {...bind('status')} label="Status" options={status} />
           <Button
             type="button"

@@ -1,40 +1,40 @@
 export const INVITE_KEYS = {
-  espaco: 'Espaço',
-  codigo: 'Código do pedido',
-  solicitante: 'Solicitante',
-  data: 'Data',
-  turno: 'Turno',
-  inicio: 'Hora de início',
-  fim: 'Hora de fim',
-  formulario: 'Tipo de reserva',
-  resumo: 'Resumo das respostas',
+  room: 'Espaço',
+  code: 'Código do pedido',
+  requester: 'Solicitante',
+  date: 'Data',
+  shift: 'Turno',
+  start: 'Hora de início',
+  end: 'Hora de fim',
+  form: 'Tipo de reserva',
+  summary: 'Resumo das respostas',
   link: 'Link do SpaceFlow',
 }
 export type InviteKey = keyof typeof INVITE_KEYS
 export type InviteValues = Record<InviteKey, string>
 
 export const DEFAULT_INVITE = {
-  title: '[SpaceFlow] {{espaco}}',
-  description: `Reserva {{codigo}} confirmada.
+  title: '[SpaceFlow] {{room}}',
+  description: `Reserva {{code}} confirmada.
 
-Espaço: {{espaco}}
-Quando: {{data}}, das {{inicio}} às {{fim}} ({{turno}})
-Solicitante: {{solicitante}}
+Espaço: {{room}}
+Quando: {{date}}, das {{start}} às {{end}} ({{shift}})
+Solicitante: {{requester}}
 
-{{resumo}}
+{{summary}}
 
 Acompanhe em {{link}}`,
 }
 
 export const SAMPLE_INVITE_VALUES: InviteValues = {
-  espaco: 'Laboratório de Informática 1',
-  codigo: 'IT-42',
-  solicitante: 'Ana Souza',
-  data: '10/03/2027',
-  turno: 'Matutino',
-  inicio: '07:00',
-  fim: '12:00',
-  formulario: 'Salas com computadores',
-  resumo: 'Modalidade: Presencial\nParticipantes: 30\nSoftware: Office',
+  room: 'Laboratório de Informática 1',
+  code: 'IT-42',
+  requester: 'Ana Souza',
+  date: '10/03/2027',
+  shift: 'Matutino',
+  start: '07:00',
+  end: '12:00',
+  form: 'Salas com computadores',
+  summary: 'Modalidade: Presencial\nParticipantes: 30\nSoftware: Office',
   link: 'https://spaceflow.exemplo.com/solicitacoes',
 }

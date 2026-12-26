@@ -1,11 +1,11 @@
 export const TODAY = '2026-03-02'
 
 export const informaticaInput = (changes?: Record<string, unknown>) => ({
-  data: '2026-03-10',
-  turno: 'matutino',
+  date: '2026-03-10',
+  shift: 'matutino',
   modalidade: 'Presencial',
   alunos: '30',
-  ambiente: 'Laboratório de Informática 1',
+  room: 'Laboratório de Informática 1',
   software: 'Office',
   equipamento: 'Nenhum',
   observacao: '',
@@ -14,12 +14,12 @@ export const informaticaInput = (changes?: Record<string, unknown>) => ({
 })
 
 export const multidisciplinarInput = (changes?: Record<string, unknown>) => ({
-  data: '2026-03-10',
+  date: '2026-03-10',
   modalidade: 'Presencial',
   alunos: '20',
-  ambiente: 'Anatomia I',
+  room: 'Anatomia I',
   curso: 'Enfermagem',
-  turno: 'noturno',
+  shift: 'noturno',
   semestre: '3',
   disciplina: 'Anatomia',
   tema: 'Ossos',
@@ -32,10 +32,10 @@ export const multidisciplinarInput = (changes?: Record<string, unknown>) => ({
 })
 
 export const equipamentoInput = (changes?: Record<string, unknown>) => ({
-  data: '2026-03-10',
-  turno: 'vespertino',
+  date: '2026-03-10',
+  shift: 'vespertino',
   modalidade: 'Presencial',
-  ambiente: 'Sala 12',
+  room: 'Sala 12',
   equipamento: 'Notebook',
   observacao: 'Dois cabos',
   terms: true,

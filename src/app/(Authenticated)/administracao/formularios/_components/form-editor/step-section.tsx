@@ -35,10 +35,10 @@ interface StepMenuProps {
 }
 
 function StepMenu({
-  editor: { definicao, setDefinition },
+  editor: { definition, setDefinition },
   index,
 }: StepMenuProps) {
-  const isLast = index === definicao.etapas.length - 1
+  const isLast = index === definition.steps.length - 1
 
   return (
     <DropdownMenu>
@@ -56,20 +56,20 @@ function StepMenu({
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuItem
           disabled={index === 0}
-          onSelect={() => setDefinition(moveStep(definicao, index, -1))}
+          onSelect={() => setDefinition(moveStep(definition, index, -1))}
         >
           <ArrowUp /> Mover para cima
         </DropdownMenuItem>
         <DropdownMenuItem
           disabled={isLast}
-          onSelect={() => setDefinition(moveStep(definicao, index, 1))}
+          onSelect={() => setDefinition(moveStep(definition, index, 1))}
         >
           <ArrowDown /> Mover para baixo
         </DropdownMenuItem>
         <DropdownMenuItem
           disabled={index === 0}
           onSelect={() =>
-            setDefinition(mergeStepWithPrevious(definicao, index))
+            setDefinition(mergeStepWithPrevious(definition, index))
           }
         >
           <Combine /> Juntar com a anterior
@@ -77,8 +77,8 @@ function StepMenu({
         <DropdownMenuSeparator />
         <DropdownMenuItem
           variant="destructive"
-          disabled={!canRemoveStep(definicao, index)}
-          onSelect={() => setDefinition(removeStep(definicao, index))}
+          disabled={!canRemoveStep(definition, index)}
+          onSelect={() => setDefinition(removeStep(definition, index))}
         >
           <Trash2 /> Excluir etapa e perguntas
         </DropdownMenuItem>
@@ -110,37 +110,37 @@ interface StepSectionProps {
 }
 
 export function StepSection({ editor, step, index }: StepSectionProps) {
-  const { definicao, setDefinition } = editor
-  const { etapas } = definicao
+  const { definition, setDefinition } = editor
+  const { steps } = definition
   const number = index + 1
   const change = (changes: Partial<FormStep>) =>
-    setDefinition(updateStep(definicao, index, changes))
-  const fieldsBefore = getFields({ etapas: etapas.slice(0, index) })
+    setDefinition(updateStep(definition, index, changes))
+  const fieldsBefore = getFields({ steps: steps.slice(0, index) })
 
   return (
     <section aria-label={`Etapa ${number}`} className="flex flex-col gap-3">
       <div className={cn(EDITOR_CARD, 'py-4 sm:py-5')}>
         <p className="text-xs font-medium text-primary">
-          Etapa {number} de {etapas.length}
+          Etapa {number} de {steps.length}
         </p>
         <LineInput
           aria-label={`Título da etapa ${number}`}
           placeholder="Título da etapa"
-          value={step.titulo}
-          onChange={(titulo) => change({ titulo })}
+          value={step.title}
+          onChange={(title) => change({ title })}
           className="pr-10 text-lg font-semibold tracking-[-0.02em]"
         />
         <LineInput
           aria-label={`Descrição da etapa ${number}`}
           placeholder="Descrição (opcional)"
-          value={step.descricao ?? ''}
-          onChange={(descricao) => change({ descricao })}
+          value={step.description ?? ''}
+          onChange={(description) => change({ description })}
           className="text-sm text-muted-foreground"
         />
         <StepMenu editor={editor} index={index} />
       </div>
       <ol className="flex flex-col gap-3">
-        {step.campos.map((field, position) => (
+        {step.fields.map((field, position) => (
           <QuestionCard
             key={field.id}
             editor={editor}
@@ -148,11 +148,11 @@ export function StepSection({ editor, step, index }: StepSectionProps) {
             stepIndex={index}
             previousFields={[
               ...fieldsBefore,
-              ...step.campos.slice(0, position),
+              ...step.fields.slice(0, position),
             ]}
           />
         ))}
-        {step.campos.length === 0 && <EmptyStep index={index} />}
+        {step.fields.length === 0 && <EmptyStep index={index} />}
       </ol>
     </section>
   )

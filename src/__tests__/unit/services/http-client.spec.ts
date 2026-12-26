@@ -24,21 +24,21 @@ afterEach(() => vi.unstubAllGlobals())
 
 it('devolve o corpo e monta os parâmetros', async () => {
   respond({ ok: true })
-  await expect(getJson('/api/x', { data: '2026-03-10' })).resolves.toEqual({
+  await expect(getJson('/api/x', { date: '2026-03-10' })).resolves.toEqual({
     ok: true,
   })
-  expect(lastCall().path).toBe('/api/x?data=2026-03-10')
+  expect(lastCall().path).toBe('/api/x?date=2026-03-10')
 })
 
 it('traz a mensagem e os campos recusados pelo servidor', async () => {
-  respond({ message: 'Dados inválidos', fields: { nome: 'Preencha' } }, 400)
+  respond({ message: 'Dados inválidos', fields: { name: 'Preencha' } }, 400)
   const error = await sendJson('POST', '/api/x').catch(
     (reason: unknown) => reason,
   )
   expect(error).toBeInstanceOf(ApiError)
   expect(error).toMatchObject({
     message: 'Dados inválidos',
-    fields: { nome: 'Preencha' },
+    fields: { name: 'Preencha' },
   })
 })
 
@@ -55,8 +55,8 @@ it('envia os dados e o arquivo no mesmo formulário', async () => {
   const file = new File(['x'], 'a.pdf')
   await sendDataAndFile('POST', '/api/x', { a: 1 }, file)
   const body = lastCall().body as FormData
-  expect(body.get('dados')).toBe('{"a":1}')
-  expect(body.get('arquivo')).toBeInstanceOf(File)
+  expect(body.get('data')).toBe('{"a":1}')
+  expect(body.get('file')).toBeInstanceOf(File)
 })
 
 describe('server actions', () => {
@@ -71,13 +71,13 @@ describe('server actions', () => {
       Promise.resolve({
         success: false,
         message: 'Dados inválidos',
-        fields: { nome: 'Preencha' },
+        fields: { name: 'Preencha' },
       }),
     ).catch((reason: unknown) => reason)
     expect(error).toBeInstanceOf(ApiError)
     expect(error).toMatchObject({
       message: 'Dados inválidos',
-      fields: { nome: 'Preencha' },
+      fields: { name: 'Preencha' },
     })
   })
 

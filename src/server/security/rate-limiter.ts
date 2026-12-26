@@ -4,9 +4,9 @@ const WINDOW_IN_SECONDS = 60
 
 export const RATE_LIMITS = {
   login: 100,
-  leitura: 600,
-  escrita: 120,
-  exportacao: 20,
+  read: 600,
+  write: 120,
+  export: 20,
 }
 
 export type RateLimitName = keyof typeof RATE_LIMITS
@@ -56,7 +56,7 @@ export function createRateLimiter(
       const seconds = Math.floor(now() / 1000)
       const window = Math.floor(seconds / WINDOW_IN_SECONDS)
       const count = await counter.hit(
-        `spaceflow:limite:${name}:${client}:${window}`,
+        `spaceflow:limit:${name}:${client}:${window}`,
         WINDOW_IN_SECONDS,
       )
       if (count > RATE_LIMITS[name])

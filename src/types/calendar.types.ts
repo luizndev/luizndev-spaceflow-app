@@ -1,7 +1,7 @@
 export interface CalendarProblem {
   token: string
-  ambiente: string
-  data: string
+  room: string
+  date: string
   status: 'PENDENTE' | 'FALHOU'
   error: string
   updatedAt: Date

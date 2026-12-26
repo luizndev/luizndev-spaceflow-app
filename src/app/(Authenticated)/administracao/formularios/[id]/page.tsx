@@ -17,7 +17,7 @@ export default async function EditFormPage({ params }: EditFormPageProps) {
     <PageLayout
       parents={[{ label: 'Formulários', href: '/administracao/formularios' }]}
       title="Editar formulário"
-      breadcrumb={form.nome}
+      breadcrumb={form.name}
       description="As mudanças valem para os próximos pedidos. Os antigos continuam como foram feitos."
     >
       <FormEditor reservationForm={form} />

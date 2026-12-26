@@ -36,7 +36,7 @@ const WIDE = 'md:col-span-2'
 interface FieldInputProps {
   field: FormField
   form: DynamicFormState
-  definicao: FormDefinition
+  definition: FormDefinition
   common: FieldControl
 }
 
@@ -47,11 +47,11 @@ const toGroups = <Extra extends object>(
   groups: OptionGroup[],
   getExtra: (option: FieldOption) => Extra,
 ) =>
-  groups.map(({ grupo, itens }) => ({
-    label: grupo,
-    options: itens.map((item) => ({
-      value: item.valor,
-      label: item.rotulo,
+  groups.map(({ group, items }) => ({
+    label: group,
+    options: items.map((item) => ({
+      value: item.value,
+      label: item.label,
       ...getExtra(item),
     })),
   }))
@@ -60,9 +60,9 @@ function DateInput({ field, form, common }: FieldInputProps) {
   return (
     <DatePicker
       {...common}
-      value={toText(form.values.data)}
+      value={toText(form.values.date)}
       minimumDays={form.minimumDays}
-      label={field.rotulo}
+      label={field.label}
     />
   )
 }
@@ -78,7 +78,7 @@ function TextInput({ field, common }: FieldInputProps) {
     <InputField
       {...common}
       value={toText(common.value)}
-      type={INPUT_TYPES[field.tipo] ?? 'text'}
+      type={INPUT_TYPES[field.type] ?? 'text'}
       placeholder={field.placeholder}
       onChange={(event) => common.onChange(event.target.value)}
     />
@@ -96,16 +96,16 @@ function ParagraphInput({ field, common }: FieldInputProps) {
   )
 }
 
-const canCheckRooms = (form: DynamicFormState, { bloqueio }: FormDefinition) =>
-  bloqueio === 'dia' || (bloqueio === 'turno' && Boolean(form.shift))
+const canCheckRooms = (form: DynamicFormState, { lock }: FormDefinition) =>
+  lock === 'dia' || (lock === 'turno' && Boolean(form.shift))
 
-function OptionsInput({ field, form, definicao, common }: FieldInputProps) {
-  const isLocked = field.id === 'ambiente' && canCheckRooms(form, definicao)
-  const getExtra = ({ valor }: FieldOption) => ({
+function OptionsInput({ field, form, definition, common }: FieldInputProps) {
+  const isLocked = field.id === 'room' && canCheckRooms(form, definition)
+  const getExtra = ({ value }: FieldOption) => ({
     isDisabled:
       isLocked &&
       isRoomBusy(
-        { ambiente: valor, turno: form.shift, bloqueio: definicao.bloqueio },
+        { room: value, shift: form.shift, lock: definition.lock },
         form.busyRooms,
       ),
   })
@@ -114,21 +114,21 @@ function OptionsInput({ field, form, definicao, common }: FieldInputProps) {
       {...common}
       value={toText(common.value)}
       placeholder={field.placeholder || 'Selecione'}
-      groups={toGroups(field.opcoes ?? [], getExtra)}
+      groups={toGroups(field.options ?? [], getExtra)}
     />
   )
 }
 
-function LabInput({ field, form, definicao, common }: FieldInputProps) {
-  const data = toText(form.values.data)
-  const isLocked = definicao.bloqueio !== 'nenhum'
+function LabInput({ field, form, definition, common }: FieldInputProps) {
+  const date = toText(form.values.date)
+  const isLocked = definition.lock !== 'nenhum'
   const dependsOnDate =
     isLocked ||
-    getOptions(field).some(({ diasIndisponiveis }) => diasIndisponiveis?.length)
+    getOptions(field).some(({ unavailableDays }) => unavailableDays?.length)
 
-  const dependsOnShift = definicao.bloqueio === 'turno' && !form.shift
+  const dependsOnShift = definition.lock === 'turno' && !form.shift
 
-  if (dependsOnShift || (dependsOnDate && !data)) {
+  if (dependsOnShift || (dependsOnDate && !date)) {
     return (
       <p
         className={cn(
@@ -144,10 +144,10 @@ function LabInput({ field, form, definicao, common }: FieldInputProps) {
   }
 
   const busyLabs = getOptions(field)
-    .map(({ valor }) => valor)
-    .filter((ambiente) =>
+    .map(({ value }) => value)
+    .filter((room) =>
       isRoomBusy(
-        { ambiente, turno: form.shift, bloqueio: definicao.bloqueio },
+        { room, shift: form.shift, lock: definition.lock },
         form.busyRooms,
       ),
     )
@@ -155,8 +155,8 @@ function LabInput({ field, form, definicao, common }: FieldInputProps) {
     <LabPicker
       {...common}
       value={toText(common.value)}
-      groups={toGroups(getAvailableGroups(field, data), ({ imagem }) => ({
-        image: getPhotoUrl(imagem),
+      groups={toGroups(getAvailableGroups(field, date), ({ image }) => ({
+        image: getPhotoUrl(image),
       }))}
       busyLabs={busyLabs}
       blocksBusy={isLocked}
@@ -172,7 +172,7 @@ const FileInput = ({ common }: FieldInputProps) => (
 )
 
 const Notice = ({ field }: FieldInputProps) => (
-  <p className="rounded-lg border bg-muted p-4 text-sm">{field.rotulo}</p>
+  <p className="rounded-lg border bg-muted p-4 text-sm">{field.label}</p>
 )
 
 const INPUTS: Record<FieldType, ComponentType<FieldInputProps>> = {
@@ -196,14 +196,14 @@ const INPUTS: Record<FieldType, ComponentType<FieldInputProps>> = {
 interface DynamicFieldProps {
   field: FormField
   form: DynamicFormState
-  definicao: FormDefinition
+  definition: FormDefinition
 }
 
-export function DynamicField({ field, form, definicao }: DynamicFieldProps) {
-  const Input = INPUTS[field.tipo]
+export function DynamicField({ field, form, definition }: DynamicFieldProps) {
+  const Input = INPUTS[field.type]
   const common = {
     id: field.id,
-    label: field.rotulo,
+    label: field.label,
     value: form.values[field.id],
     error: form.getError(field.id),
     onChange: (value: FieldValue) => form.setValue(field.id, value),
@@ -212,9 +212,14 @@ export function DynamicField({ field, form, definicao }: DynamicFieldProps) {
   return (
     <div
       onBlur={() => form.visit(field.id)}
-      className={cn('min-w-0', field.largura === 'inteira' && WIDE)}
+      className={cn('min-w-0', field.width === 'inteira' && WIDE)}
     >
-      <Input field={field} form={form} definicao={definicao} common={common} />
+      <Input
+        field={field}
+        form={form}
+        definition={definition}
+        common={common}
+      />
     </div>
   )
 }

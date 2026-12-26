@@ -1,11 +1,11 @@
-import type { DatePicker } from '@/app/(Authenticated)/solicitacoes/nova/[tipo]/_components/date-picker'
+import type { DatePicker } from '@/app/(Authenticated)/solicitacoes/nova/[type]/_components/date-picker'
 import type { ComponentProps } from 'react'
 import { partial } from '../../support/partial'
 import type { SessionUser } from '@/types/user.types'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
-import { DynamicForm } from '@/app/(Authenticated)/solicitacoes/nova/[tipo]/_components/dynamic-form'
+import { DynamicForm } from '@/app/(Authenticated)/solicitacoes/nova/[type]/_components/dynamic-form'
 import { NavigationProvider } from '@/hooks/use-navigation'
 import * as reservationService from '@/services/reservation.service'
 import { ApiError } from '@/services/http-client'
@@ -23,7 +23,7 @@ vi.mock('@/services/reservation.service', () => ({
 }))
 vi.mock('sonner', () => ({ toast: { error: vi.fn() } }))
 vi.mock(
-  '@/app/(Authenticated)/solicitacoes/nova/[tipo]/_components/date-picker',
+  '@/app/(Authenticated)/solicitacoes/nova/[type]/_components/date-picker',
   () => ({
     DatePicker: ({
       value,
@@ -153,8 +153,8 @@ it('só oferece os laboratórios livres no dia e limpa a escolha ao trocar a dat
 it('mostra o laboratório já reservado e não deixa escolher, no carrossel e na lista', async () => {
   fetchBusyRooms.mockResolvedValue([
     {
-      ambiente: 'Laboratório de Informática 1',
-      turno: getShiftSlot('matutino'),
+      room: 'Laboratório de Informática 1',
+      shift: getShiftSlot('matutino'),
     },
   ])
   await pickDate('2026-03-10')
@@ -196,7 +196,7 @@ it('envia a reserva, confirma no mesmo dialog, copia o código e ao fechar vai p
   ).toBeInTheDocument()
   expect(createReservation).toHaveBeenCalledWith(
     'laboratorio',
-    expect.objectContaining({ data: '2026-03-10', alunos: '30' }),
+    expect.objectContaining({ date: '2026-03-10', alunos: '30' }),
     expect.stringMatching(/^[0-9a-f]{32}$/),
   )
   expect(push).not.toHaveBeenCalled()
@@ -219,8 +219,8 @@ it('mostra o motivo quando o servidor recusa e volta para o formulário preenchi
   await fillForm()
   fetchBusyRooms.mockResolvedValue([
     {
-      ambiente: 'Laboratório de Informática 1',
-      turno: getShiftSlot('matutino'),
+      room: 'Laboratório de Informática 1',
+      shift: getShiftSlot('matutino'),
     },
   ])
   await submit()
@@ -270,8 +270,8 @@ it('tentar de novo com as mesmas respostas repete a chave do envio; mudar uma re
 it('a sala ocupada de manhã está livre à noite, e trocar o turno limpa a escolha', async () => {
   fetchBusyRooms.mockResolvedValue([
     {
-      ambiente: 'Laboratório de Informática 1',
-      turno: getShiftSlot('matutino'),
+      room: 'Laboratório de Informática 1',
+      shift: getShiftSlot('matutino'),
     },
   ])
   await pickDate('2026-03-10')

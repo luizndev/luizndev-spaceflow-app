@@ -5,7 +5,7 @@ import { equipamentoInput } from '../support/reservation-inputs'
 import { createPerson } from './support/people'
 
 const events = container.calendarEvents
-const data = `${new Date().getUTCFullYear() + 1}-05-12`
+const date = `${new Date().getUTCFullYear() + 1}-05-12`
 
 it('guarda o texto personalizado e devolve o padrão enquanto ninguém mudou', async () => {
   await expect(events.getTemplate()).resolves.toEqual({
@@ -13,7 +13,7 @@ it('guarda o texto personalizado e devolve o padrão enquanto ninguém mudou', a
     ...DEFAULT_INVITE,
   })
   const admin = await createPerson('Rita', 'ADMIN')
-  const invite = { isActive: false, title: '{{codigo}}', description: 'Oi' }
+  const invite = { isActive: false, title: '{{code}}', description: 'Oi' }
   await container.saveInvite(invite, admin)
   await expect(events.getTemplate()).resolves.toEqual(invite)
   await expect(container.notices.isBoardActive()).resolves.toBe(true)
@@ -27,7 +27,7 @@ it('acompanha o convite de um pedido do início ao fim', async () => {
   ])
   const { token } = await container.createReservation(
     'equipamento',
-    equipamentoInput({ data }),
+    equipamentoInput({ date }),
     person,
   )
   await expect(events.requeue(token)).resolves.toBe(false)
@@ -39,14 +39,14 @@ it('acompanha o convite de um pedido do início ao fim', async () => {
   expect(await events.listProblems()).toEqual([
     expect.objectContaining({
       token,
-      data,
+      date,
       status: 'FALHOU',
       error: 'fora do ar',
     }),
   ])
   await expect(events.markCreated(event!.id, 'evento-1')).resolves.toBe(true)
   expect(await events.listProblems()).toEqual([])
-  expect(await events.listUpcomingByUser(person.id, data)).toEqual(['evento-1'])
+  expect(await events.listUpcomingByUser(person.id, date)).toEqual(['evento-1'])
   expect(
     (await container.users.listEditors('equipamento')).map(({ id }) => id),
   ).toContain(editor.id)
@@ -62,7 +62,7 @@ it('sem a agenda configurada, confirmar funciona e não deixa convite parado', a
   ])
   const { token } = await container.createReservation(
     'equipamento',
-    equipamentoInput({ data }),
+    equipamentoInput({ date }),
     person,
   )
   await container.changeReservationStatus(

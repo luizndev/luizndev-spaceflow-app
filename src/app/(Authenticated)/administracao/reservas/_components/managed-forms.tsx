@@ -1,7 +1,7 @@
 export function ManagedForms({
   forms,
 }: {
-  forms: { id: string; nome: string }[]
+  forms: { id: string; name: string }[]
 }) {
   if (forms.length === 0) return null
 
@@ -14,12 +14,12 @@ export function ManagedForms({
         aria-labelledby="formularios-que-cuida"
         className="flex flex-wrap gap-2"
       >
-        {forms.map(({ id, nome }) => (
+        {forms.map(({ id, name }) => (
           <li
             key={id}
             className="rounded-full border bg-card px-3 py-1 font-medium"
           >
-            {nome}
+            {name}
           </li>
         ))}
       </ul>

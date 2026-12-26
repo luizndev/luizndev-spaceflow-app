@@ -6,8 +6,8 @@ import { parseInput } from '@/server/validation/parse-input'
 
 export const toBusyRooms = (reservations: RoomBooking[]): BusyRoom[] =>
   reservations.map((reservation) => ({
-    ambiente: reservation.ambiente,
-    turno: getShift(reservation),
+    room: reservation.room,
+    shift: getShift(reservation),
   }))
 
 interface Dependencies {
@@ -16,9 +16,9 @@ interface Dependencies {
 
 export function createListBusyRooms({ reservations }: Dependencies) {
   return async (formId: string, input: unknown) => {
-    const { data } = parseInput(busyRoomsQuerySchema, input)
+    const { date } = parseInput(busyRoomsQuerySchema, input)
     return {
-      ocupados: toBusyRooms(await reservations.listBusyRooms(formId, data)),
+      busyRooms: toBusyRooms(await reservations.listBusyRooms(formId, date)),
     }
   }
 }

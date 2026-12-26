@@ -314,7 +314,7 @@ test('vídeo toca sozinho e repete, e o comunicado do mesmo período pode ser su
           endsOn: '',
           isActive: true,
         }
-        body.append('dados', JSON.stringify(data))
+        body.append('data', JSON.stringify(data))
         body.append(
           'arquivo',
           new Blob([
@@ -521,12 +521,12 @@ test('confirmar a reserva cria o evento na agenda com o texto personalizado, e n
   await menu(admin, 'Convite da agenda').click()
   const title = admin.getByLabel('Título')
   const preview = admin.getByRole('region', { name: 'Como fica na agenda' })
-  await expect(title).toHaveValue('[SpaceFlow] {{espaco}}')
+  await expect(title).toHaveValue('[SpaceFlow] {{room}}')
   await title.fill('[SpaceFlow] ')
   await admin
     .getByRole('button', { name: 'Código do pedido' })
     .dragTo(title, { targetPosition: { x: 300, y: 18 } })
-  await expect(title).toHaveValue('[SpaceFlow] {{codigo}}')
+  await expect(title).toHaveValue('[SpaceFlow] {{code}}')
   await title.press('End')
   await title.pressSequentially(' em ')
   await admin.getByRole('button', { name: 'Espaço', exact: true }).click()
@@ -545,7 +545,7 @@ test('confirmar a reserva cria o evento na agenda com o texto personalizado, e n
     )
   }
   const decide = async (name: string) => {
-    await admin.goto(`/administracao/reservas?busca=${token}`)
+    await admin.goto(`/administracao/reservas?search=${token}`)
     await admin.getByRole('button', { name: `Ver o pedido ${token}` }).click()
     await admin.getByRole('button', { name }).click()
   }
@@ -754,7 +754,7 @@ test('a tabela de permissões muda na hora o que o editor vê no início e nas r
   const { page: editor, email } = await openAs(browser, 'Edu')
   await setEditor(admin, email, ['Salas com computadores'])
   const ruler = editor.getByRole('region', { name: 'Régua do dia' })
-  await editor.goto(`/?dia=${year}-${month}-${day}`)
+  await editor.goto(`/?day=${year}-${month}-${day}`)
   await expect(
     ruler.getByRole('group', { name: 'Salas com computadores' }),
   ).toBeVisible()
@@ -800,13 +800,13 @@ test('pedidos marcados saem num PDF só, e cada pessoa só exporta os que pode v
   const getStatus = (person: Page) =>
     person.evaluate(
       async (path: string) => (await fetch(path)).status,
-      `/api/pedidos/pdf?codigo=${tokens[0]}`,
+      `/api/pedidos/pdf?code=${tokens[0]}`,
     )
   expect(await getStatus(teacher)).toBe(200)
   expect(await getStatus(other)).toBe(404)
 
   const admin = await openAdmin(browser)
-  await admin.goto(`/administracao/reservas?busca=${encodeURIComponent(room)}`)
+  await admin.goto(`/administracao/reservas?search=${encodeURIComponent(room)}`)
   await admin
     .getByRole('checkbox', { name: `Selecionar o pedido ${tokens[0]}` })
     .click()

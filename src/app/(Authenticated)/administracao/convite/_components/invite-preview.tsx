@@ -3,13 +3,13 @@ import { SAMPLE_INVITE_VALUES } from '@/constants/invite.constants'
 import { fillTemplate } from '@/modules/calendar/invite-template'
 import type { InviteTemplate } from '@/schemas/invite.schema'
 
-const { data, inicio, fim, espaco, solicitante } = SAMPLE_INVITE_VALUES
+const { date, start, end, room, requester } = SAMPLE_INVITE_VALUES
 const DETAILS = [
-  { Icon: CalendarClock, text: `${data}, das ${inicio} às ${fim}` },
-  { Icon: MapPin, text: espaco },
+  { Icon: CalendarClock, text: `${date}, das ${start} às ${end}` },
+  { Icon: MapPin, text: room },
   {
     Icon: Users,
-    text: `${solicitante} (obrigatória) e quem edita o formulário (opcional)`,
+    text: `${requester} (obrigatória) e quem edita o formulário (opcional)`,
   },
 ]
 

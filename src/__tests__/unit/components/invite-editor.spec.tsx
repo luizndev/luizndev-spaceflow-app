@@ -33,14 +33,14 @@ it('o clique põe a chave onde está o cursor e a prévia acompanha', async () =
   await userEvent.click(
     screen.getByRole('button', { name: 'Código do pedido' }),
   )
-  expect(title()).toHaveValue('{{codigo}} {{espaco}}')
-  expect(title().selectionStart).toBe(10)
+  expect(title()).toHaveValue('{{code}} {{room}}')
+  expect(title().selectionStart).toBe(8)
   expect(
     preview().getByText('IT-42 Laboratório de Informática 1'),
   ).toBeInTheDocument()
   screen.getByRole('button', { name: 'Turno' }).focus()
   await userEvent.keyboard('{Enter}')
-  expect(title()).toHaveValue('{{codigo}}{{turno}} {{espaco}}')
+  expect(title()).toHaveValue('{{code}}{{shift}} {{room}}')
 })
 
 it('não salva chave que não existe, e o texto padrão volta com um clique', async () => {
@@ -73,8 +73,8 @@ it('mostra por que o convite não saiu e deixa enviar de novo', async () => {
       problems={[
         {
           token: 'IT-7',
-          ambiente: 'Sala 1',
-          data: '2026-03-10',
+          room: 'Sala 1',
+          date: '2026-03-10',
           status: 'FALHOU',
           error: 'A Microsoft respondeu 500.',
           updatedAt: new Date(),

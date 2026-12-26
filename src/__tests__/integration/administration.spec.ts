@@ -48,8 +48,8 @@ it('cria e altera um formulário, sem aceitar endereço repetido', async () => {
   const form = {
     ...seedForms()[0],
     id: 'sala-nova',
-    nome: 'Sala nova',
-    ativo: true,
+    name: 'Sala nova',
+    isActive: true,
   }
   await container.createForm(form, admin)
   await expect(container.createForm(form, admin)).rejects.toMatchObject({
@@ -57,12 +57,12 @@ it('cria e altera um formulário, sem aceitar endereço repetido', async () => {
   })
   await container.updateForm(
     form.id,
-    { ...form, nome: 'Outro nome', ativo: false },
+    { ...form, name: 'Outro nome', isActive: false },
     admin,
   )
   expect(await container.forms.findById(form.id)).toMatchObject({
-    nome: 'Outro nome',
-    ativo: false,
+    name: 'Outro nome',
+    isActive: false,
   })
   expect(
     (await container.forms.listActive()).some(({ id }) => id === form.id),

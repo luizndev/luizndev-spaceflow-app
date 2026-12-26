@@ -21,8 +21,8 @@ export async function readDataAndFile(
 
   try {
     const form = await request.formData()
-    const file = form.get('arquivo')
-    const data = JSON.parse(String(form.get('dados')))
+    const file = form.get('file')
+    const data = JSON.parse(String(form.get('data')))
     if (!data || typeof data !== 'object' || Array.isArray(data))
       throw new Error('dados inválidos')
     return { data, file: file instanceof File ? file : null }

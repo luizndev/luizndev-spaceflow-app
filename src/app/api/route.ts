@@ -1,3 +1,3 @@
 export async function GET() {
-  return Response.json({ mensagem: 'Olá, mundo!' })
+  return Response.json({ message: 'Olá, mundo!' })
 }

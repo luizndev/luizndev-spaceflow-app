@@ -50,11 +50,11 @@ describe('sincronizar um pedido com a agenda', () => {
     })
     await reservations.create({
       token: TOKEN,
-      data: '2026-03-10',
-      ambiente: 'Sala <1>',
-      respostas: [
+      date: '2026-03-10',
+      room: 'Sala <1>',
+      answers: [
         shiftAnswer('noturno'),
-        { id: 'tema', rotulo: 'Tema', valor: 'Ossos & músculos' },
+        { id: 'tema', label: 'Tema', value: 'Ossos & músculos' },
       ],
       formId: 'laboratorio',
       userId: 'ana',
@@ -158,7 +158,7 @@ describe('personalizar o convite', () => {
       transaction: createFakeTransaction({ calendarEvents, audit }),
     })
     const admin = partial<Person & SessionUser>({ id: 'adm', name: 'Adm' })
-    const invite = { ...DEFAULT_INVITE, title: '{{codigo}}', isActive: false }
+    const invite = { ...DEFAULT_INVITE, title: '{{code}}', isActive: false }
     await saveInvite(invite, admin)
     expect(calendarEvents.template).toEqual(invite)
     expect(audit.records[0]).toMatchObject({

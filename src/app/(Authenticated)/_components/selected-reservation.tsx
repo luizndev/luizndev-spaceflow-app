@@ -21,8 +21,8 @@ export function SelectedReservation({
   moment,
 }: SelectedReservationProps) {
   const facts = [
-    ['Responsável', reservation.professor?.name],
-    ['Espaço', reservation.ambiente],
+    ['Responsável', reservation.requester?.name],
+    ['Espaço', reservation.room],
     ['Horário', range.label],
     ['Detalhes', getDetails(reservation).join(' · ')],
   ].filter(([, value]) => value)

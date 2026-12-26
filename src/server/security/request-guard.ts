@@ -50,7 +50,7 @@ function readCookie(request: IncomingRequest, name: string) {
 
 async function identifyClient(request: IncomingRequest) {
   const userId = await readSessionToken(readCookie(request, SESSION_COOKIE))
-  return userId ? `pessoa:${userId}` : `ip:${getClientAddress(request)}`
+  return userId ? `person:${userId}` : `ip:${getClientAddress(request)}`
 }
 
 export const limitLogin = (request: IncomingRequest) =>
@@ -64,7 +64,7 @@ export async function guardRequest(
   if (!isRead && !isTrustedOrigin(request, env.appUrl))
     throw new AppError(403, 'Origem não permitida')
   await getRateLimiter().consume(
-    limit ?? (isRead ? 'leitura' : 'escrita'),
+    limit ?? (isRead ? 'read' : 'write'),
     await identifyClient(request),
   )
 }

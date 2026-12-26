@@ -10,20 +10,23 @@ import { isKeyOf } from '@/utils/object'
 import { container } from '@/server/container'
 
 interface LoginPageProps {
-  searchParams: Promise<{ erro?: string }>
+  searchParams: Promise<{ error?: string }>
 }
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
-  const [{ erro }, forms] = await Promise.all([
+  const [{ error: errorCode }, forms] = await Promise.all([
     searchParams,
     container.forms.listActive(),
   ])
-  const error = erro && isKeyOf(LOGIN_ERRORS, erro) ? LOGIN_ERRORS[erro] : null
+  const error =
+    errorCode && isKeyOf(LOGIN_ERRORS, errorCode)
+      ? LOGIN_ERRORS[errorCode]
+      : null
 
   return (
     <div className="flex min-h-svh flex-col gap-3 p-3">
       <main className="grid flex-1 grid-rows-[auto_1fr] gap-3 lg:grid-cols-2 lg:grid-rows-1">
-        <LoginBanner formNames={forms.map(({ nome }) => nome)} />
+        <LoginBanner formNames={forms.map(({ name }) => name)} />
 
         <div className="flex flex-col rounded-xl border bg-background p-6 md:p-8">
           <div className="flex items-center justify-between">

@@ -13,21 +13,21 @@ const PARENTS = [
 ]
 
 interface ReservationFormPageProps {
-  params: Promise<{ tipo: string }>
+  params: Promise<{ type: string }>
 }
 
 export default async function ReservationFormPage({
   params,
 }: ReservationFormPageProps) {
   const user = await requirePageUser()
-  const form = await container.findOpenForm((await params).tipo)
+  const form = await container.findOpenForm((await params).type)
   if (!form) notFound()
 
   return (
     <PageLayout
       parents={PARENTS}
-      title={form.nome}
-      description={form.descricao}
+      title={form.name}
+      description={form.description}
       actions={
         <Button asChild variant="outline">
           <AppLink href="/solicitacoes/nova">

@@ -16,44 +16,44 @@ import {
 } from '@/constants/form-options.constants'
 
 const DATE_FIELD: FormField = {
-  id: 'data',
-  tipo: 'data',
-  rotulo: 'Data da reserva',
-  obrigatorio: true,
+  id: 'date',
+  type: 'data',
+  label: 'Data da reserva',
+  required: true,
 }
 const SHIFT_FIELD: FormField = {
-  id: 'turno',
-  tipo: 'turno',
-  rotulo: 'Turno',
-  papel: 'periodo',
-  obrigatorio: true,
+  id: 'shift',
+  type: 'turno',
+  label: 'Turno',
+  role: 'periodo',
+  required: true,
 }
 const ROOM_FIELD: FormField = {
-  id: 'ambiente',
-  tipo: 'texto',
-  rotulo: 'Ambiente',
-  obrigatorio: true,
+  id: 'room',
+  type: 'texto',
+  label: 'Ambiente',
+  required: true,
 }
 
 export const NEW_FORM: ReservationForm = {
   id: '',
-  nome: '',
-  descricao: '',
-  ordem: 10,
-  ativo: false,
-  definicao: {
-    prefixo: '',
-    cor: 'verde',
-    imagem: 'sala',
-    antecedenciaDias: 7,
-    bloqueio: 'nenhum',
-    forumPorEmail: false,
-    termos: 'Li e aceito os termos de uso.',
-    etapas: [
+  name: '',
+  description: '',
+  position: 10,
+  isActive: false,
+  definition: {
+    prefix: '',
+    color: 'verde',
+    image: 'sala',
+    leadDays: 7,
+    lock: 'nenhum',
+    emailForum: false,
+    terms: 'Li e aceito os termos de uso.',
+    steps: [
       {
-        titulo: 'Sobre a reserva',
-        descricao: '',
-        campos: [DATE_FIELD, SHIFT_FIELD, ROOM_FIELD],
+        title: 'Sobre a reserva',
+        description: '',
+        fields: [DATE_FIELD, SHIFT_FIELD, ROOM_FIELD],
       },
     ],
   },
@@ -83,32 +83,32 @@ export function toFieldId(text: string, usedIds: string[]) {
 
 const NEW_FIELD_ID = /^campo\d*$/
 
-export function nameNewFields(definicao: FormDefinition): FormDefinition {
-  const usedIds = getFields(definicao).map(({ id }) => id)
+export function nameNewFields(definition: FormDefinition): FormDefinition {
+  const usedIds = getFields(definition).map(({ id }) => id)
   const names: Record<string, string> = {}
-  getFields(definicao)
-    .filter(({ id, rotulo }) => NEW_FIELD_ID.test(id) && rotulo.trim())
-    .forEach(({ id, rotulo }) => {
-      const name = toFieldId(rotulo, usedIds)
+  getFields(definition)
+    .filter(({ id, label }) => NEW_FIELD_ID.test(id) && label.trim())
+    .forEach(({ id, label }) => {
+      const name = toFieldId(label, usedIds)
       names[id] = name
       usedIds.push(name)
     })
 
-  const rename = ({ mostrarQuando, ...field }: FormField): FormField => ({
+  const rename = ({ showWhen, ...field }: FormField): FormField => ({
     ...field,
     id: names[field.id] ?? field.id,
-    ...(mostrarQuando && {
-      mostrarQuando: {
-        ...mostrarQuando,
-        campo: names[mostrarQuando.campo] ?? mostrarQuando.campo,
+    ...(showWhen && {
+      showWhen: {
+        ...showWhen,
+        field: names[showWhen.field] ?? showWhen.field,
       },
     }),
   })
   return {
-    ...definicao,
-    etapas: definicao.etapas.map((step) => ({
+    ...definition,
+    steps: definition.steps.map((step) => ({
       ...step,
-      campos: step.campos.map(rename),
+      fields: step.fields.map(rename),
     })),
   }
 }
@@ -126,7 +126,7 @@ export function move<T>(items: T[], index: number, offset: number) {
   return moved
 }
 
-const newOption = (rotulo: string): FieldOption => ({ valor: rotulo, rotulo })
+const newOption = (label: string): FieldOption => ({ value: label, label })
 
 function getFreeName(prefix: string, names: string[]) {
   let number = 1
@@ -135,27 +135,27 @@ function getFreeName(prefix: string, names: string[]) {
 }
 
 const getNames = (groups: OptionGroup[]) =>
-  groups.flatMap(({ itens }) => itens.map(({ rotulo }) => rotulo))
+  groups.flatMap(({ items }) => items.map(({ label }) => label))
 const updateGroup = (
   groups: OptionGroup[],
   index: number,
-  itens: FieldOption[],
-) => replaceAt(groups, index, { ...groups[index], itens })
+  items: FieldOption[],
+) => replaceAt(groups, index, { ...groups[index], items })
 
 export const addOption = (groups: OptionGroup[], groupIndex: number) =>
   updateGroup(groups, groupIndex, [
-    ...groups[groupIndex].itens,
+    ...groups[groupIndex].items,
     newOption(getFreeName('Opção', getNames(groups))),
   ])
 
 export const addOptionGroup = (groups: OptionGroup[]): OptionGroup[] => [
   ...groups,
   {
-    grupo: getFreeName(
+    group: getFreeName(
       'Grupo',
-      groups.map(({ grupo }) => grupo),
+      groups.map(({ group }) => group),
     ),
-    itens: [newOption(getFreeName('Opção', getNames(groups)))],
+    items: [newOption(getFreeName('Opção', getNames(groups)))],
   },
 ]
 
@@ -165,18 +165,17 @@ export function updateOption(
   index: number,
   changes: Partial<FieldOption>,
 ) {
-  const option = groups[groupIndex].itens[index]
-  const followsName = option.valor === option.rotulo
+  const option = groups[groupIndex].items[index]
+  const followsName = option.value === option.label
   const next = {
     ...option,
     ...changes,
-    ...(changes.rotulo !== undefined &&
-      followsName && { valor: changes.rotulo }),
+    ...(changes.label !== undefined && followsName && { value: changes.label }),
   }
   return updateGroup(
     groups,
     groupIndex,
-    replaceAt(groups[groupIndex].itens, index, next),
+    replaceAt(groups[groupIndex].items, index, next),
   )
 }
 
@@ -185,9 +184,9 @@ export function removeOption(
   groupIndex: number,
   index: number,
 ) {
-  const itens = removeAt(groups[groupIndex].itens, index)
-  return itens.length > 0
-    ? updateGroup(groups, groupIndex, itens)
+  const items = removeAt(groups[groupIndex].items, index)
+  return items.length > 0
+    ? updateGroup(groups, groupIndex, items)
     : removeAt(groups, groupIndex)
 }
 
@@ -198,62 +197,62 @@ export function pasteOptions(
   lines: string[],
 ) {
   const [first = '', ...others] = lines
-  const renamed = updateOption(groups, groupIndex, index, { rotulo: first })
-  const { itens } = renamed[groupIndex]
+  const renamed = updateOption(groups, groupIndex, index, { label: first })
+  const { items } = renamed[groupIndex]
   return updateGroup(renamed, groupIndex, [
-    ...itens.slice(0, index + 1),
+    ...items.slice(0, index + 1),
     ...others.map(newOption),
-    ...itens.slice(index + 1),
+    ...items.slice(index + 1),
   ])
 }
 
-export const FIXED_FIELDS = ['data', 'turno', 'ambiente']
+export const FIXED_FIELDS = ['date', 'shift', 'room']
 const isFixed = ({ id }: FormField) => FIXED_FIELDS.includes(id)
 
 const mapSteps = (
-  definicao: FormDefinition,
+  definition: FormDefinition,
   change: (step: FormStep, index: number) => FormStep,
-): FormDefinition => ({ ...definicao, etapas: definicao.etapas.map(change) })
+): FormDefinition => ({ ...definition, steps: definition.steps.map(change) })
 const mapFields = (
-  definicao: FormDefinition,
-  change: (campos: FormField[]) => FormField[],
-) => mapSteps(definicao, (step) => ({ ...step, campos: change(step.campos) }))
-const createId = (definicao: FormDefinition) =>
+  definition: FormDefinition,
+  change: (fields: FormField[]) => FormField[],
+) => mapSteps(definition, (step) => ({ ...step, fields: change(step.fields) }))
+const createId = (definition: FormDefinition) =>
   toFieldId(
     'campo',
-    getFields(definicao).map(({ id }) => id),
+    getFields(definition).map(({ id }) => id),
   )
 
 export const updateField = (
-  definicao: FormDefinition,
+  definition: FormDefinition,
   id: string,
   changes: Partial<FormField>,
 ) =>
-  mapFields(definicao, (campos) =>
-    campos.map((field) => (field.id === id ? { ...field, ...changes } : field)),
+  mapFields(definition, (fields) =>
+    fields.map((field) => (field.id === id ? { ...field, ...changes } : field)),
   )
 
-export const removeField = (definicao: FormDefinition, id: string) =>
-  mapFields(definicao, (campos) => campos.filter((field) => field.id !== id))
+export const removeField = (definition: FormDefinition, id: string) =>
+  mapFields(definition, (fields) => fields.filter((field) => field.id !== id))
 
 const insertNextTo = (
-  definicao: FormDefinition,
+  definition: FormDefinition,
   targetId: string,
   field: FormField,
   offset: number,
 ) =>
-  mapFields(definicao, (campos) => {
-    const index = campos.findIndex(({ id }) => id === targetId)
-    return index < 0 ? campos : campos.toSpliced(index + offset, 0, field)
+  mapFields(definition, (fields) => {
+    const index = fields.findIndex(({ id }) => id === targetId)
+    return index < 0 ? fields : fields.toSpliced(index + offset, 0, field)
   })
 
 const appendField = (
-  definicao: FormDefinition,
+  definition: FormDefinition,
   stepIndex: number,
   field: FormField,
 ) =>
-  mapSteps(definicao, (step, index) =>
-    index === stepIndex ? { ...step, campos: [...step.campos, field] } : step,
+  mapSteps(definition, (step, index) =>
+    index === stepIndex ? { ...step, fields: [...step.fields, field] } : step,
   )
 
 export type FieldPosition =
@@ -262,53 +261,53 @@ export type FieldPosition =
 
 export interface InsertedField {
   id: string
-  definicao: FormDefinition
+  definition: FormDefinition
 }
 
 export function addField(
-  definicao: FormDefinition,
+  definition: FormDefinition,
   after: FieldPosition,
-  tipo: FieldType = 'texto',
+  type: FieldType = 'texto',
 ): InsertedField {
   const field: FormField = {
-    id: createId(definicao),
-    tipo,
-    rotulo: '',
-    ...(tipo !== 'aviso' && { obrigatorio: false }),
-    largura: 'inteira',
+    id: createId(definition),
+    type,
+    label: '',
+    ...(type !== 'aviso' && { required: false }),
+    width: 'inteira',
   }
   return {
     id: field.id,
-    definicao:
+    definition:
       after.fieldId !== undefined
-        ? insertNextTo(definicao, after.fieldId, field, 1)
-        : appendField(definicao, after.stepIndex, field),
+        ? insertNextTo(definition, after.fieldId, field, 1)
+        : appendField(definition, after.stepIndex, field),
   }
 }
 
 export function duplicateField(
-  definicao: FormDefinition,
+  definition: FormDefinition,
   id: string,
 ): InsertedField | null {
-  const original = getFields(definicao).find((field) => field.id === id)
+  const original = getFields(definition).find((field) => field.id === id)
   if (!original) return null
-  const copy = { ...original, id: createId(definicao) }
-  return { id: copy.id, definicao: insertNextTo(definicao, id, copy, 1) }
+  const copy = { ...original, id: createId(definition) }
+  return { id: copy.id, definition: insertNextTo(definition, id, copy, 1) }
 }
 
 const STEP_TARGET = 'etapa:'
 export const getStepTarget = (index: number) => `${STEP_TARGET}${index}`
 
 export function moveField(
-  definicao: FormDefinition,
+  definition: FormDefinition,
   id: string,
   targetId: string,
 ) {
-  if (id === targetId) return definicao
-  const ids = getFields(definicao).map((field) => field.id)
-  const field = getFields(definicao)[ids.indexOf(id)]
-  if (!field) return definicao
-  const others = removeField(definicao, id)
+  if (id === targetId) return definition
+  const ids = getFields(definition).map((field) => field.id)
+  const field = getFields(definition)[ids.indexOf(id)]
+  if (!field) return definition
+  const others = removeField(definition, id)
   if (targetId.startsWith(STEP_TARGET))
     return appendField(
       others,
@@ -324,82 +323,82 @@ export function moveField(
 }
 
 const TYPE_SETTINGS = {
-  opcoes: undefined,
-  maximo: undefined,
-  rotuloMinimo: undefined,
-  rotuloMaximo: undefined,
+  options: undefined,
+  max: undefined,
+  minLabel: undefined,
+  maxLabel: undefined,
   placeholder: undefined,
 }
 
-export function changeFieldType(field: FormField, tipo: FieldType): FormField {
-  const hasOptions = HAS_OPTIONS.includes(tipo)
-  const isNotice = tipo === 'aviso'
+export function changeFieldType(field: FormField, type: FieldType): FormField {
+  const hasOptions = HAS_OPTIONS.includes(type)
+  const isNotice = type === 'aviso'
   return {
     ...field,
     ...TYPE_SETTINGS,
-    tipo,
+    type,
     ...(hasOptions && {
-      opcoes: field.opcoes ?? [
-        { grupo: 'Opções', itens: [newOption('Opção 1')] },
+      options: field.options ?? [
+        { group: 'Opções', items: [newOption('Opção 1')] },
       ],
     }),
-    obrigatorio: isNotice ? undefined : (field.obrigatorio ?? false),
-    papel:
-      isNotice || (field.papel && TIME_ROLES.includes(field.papel))
+    required: isNotice ? undefined : (field.required ?? false),
+    role:
+      isNotice || (field.role && TIME_ROLES.includes(field.role))
         ? undefined
-        : field.papel,
+        : field.role,
   }
 }
 
-export function addStep(definicao: FormDefinition, afterIndex: number) {
-  const step: FormStep = { titulo: '', descricao: '', campos: [] }
+export function addStep(definition: FormDefinition, afterIndex: number) {
+  const step: FormStep = { title: '', description: '', fields: [] }
   return addField(
     {
-      ...definicao,
-      etapas: definicao.etapas.toSpliced(afterIndex + 1, 0, step),
+      ...definition,
+      steps: definition.steps.toSpliced(afterIndex + 1, 0, step),
     },
     { stepIndex: afterIndex + 1 },
   )
 }
 
 export const updateStep = (
-  definicao: FormDefinition,
+  definition: FormDefinition,
   index: number,
   changes: Partial<FormStep>,
 ) =>
-  mapSteps(definicao, (step, position) =>
+  mapSteps(definition, (step, position) =>
     position === index ? { ...step, ...changes } : step,
   )
 
 export const moveStep = (
-  definicao: FormDefinition,
+  definition: FormDefinition,
   index: number,
   offset: number,
-) => ({ ...definicao, etapas: move(definicao.etapas, index, offset) })
-export const canRemoveStep = (definicao: FormDefinition, index: number) =>
-  definicao.etapas.length > 1 && !definicao.etapas[index].campos.some(isFixed)
-export const removeStep = (definicao: FormDefinition, index: number) => ({
-  ...definicao,
-  etapas: removeAt(definicao.etapas, index),
+) => ({ ...definition, steps: move(definition.steps, index, offset) })
+export const canRemoveStep = (definition: FormDefinition, index: number) =>
+  definition.steps.length > 1 && !definition.steps[index].fields.some(isFixed)
+export const removeStep = (definition: FormDefinition, index: number) => ({
+  ...definition,
+  steps: removeAt(definition.steps, index),
 })
 
 export function mergeStepWithPrevious(
-  definicao: FormDefinition,
+  definition: FormDefinition,
   index: number,
 ) {
-  const { campos } = definicao.etapas[index]
-  const merged = mapSteps(definicao, (step, position) =>
+  const { fields } = definition.steps[index]
+  const merged = mapSteps(definition, (step, position) =>
     position === index - 1
-      ? { ...step, campos: [...step.campos, ...campos] }
+      ? { ...step, fields: [...step.fields, ...fields] }
       : step,
   )
   return removeStep(merged, index)
 }
 
 function describe({ path, message }: ZodError['issues'][number]) {
-  const stepIndex = path.indexOf('etapas')
+  const stepIndex = path.indexOf('steps')
   if (stepIndex < 0 || path[stepIndex + 1] === undefined) return message
-  const fieldIndex = path.indexOf('campos')
+  const fieldIndex = path.indexOf('fields')
   const field =
     fieldIndex > 0 && path[fieldIndex + 1] !== undefined
       ? `, pergunta ${Number(path[fieldIndex + 1]) + 1}`

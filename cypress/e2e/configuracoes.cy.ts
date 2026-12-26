@@ -35,7 +35,7 @@ describe('configurações', () => {
     cy.openPage('Convite da agenda')
     cy.field('Título').clear().type('Reserva ')
     cy.contains('[draggable=true]', 'Código do pedido').click()
-    cy.field('Título').should('have.value', 'Reserva {{codigo}}')
+    cy.field('Título').should('have.value', 'Reserva {{code}}')
     cy.get('section[aria-label="Como fica na agenda"]')
       .contains('h2', 'Reserva IT-42')
       .should('be.visible')

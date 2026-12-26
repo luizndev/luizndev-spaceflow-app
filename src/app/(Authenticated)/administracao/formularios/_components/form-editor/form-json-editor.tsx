@@ -16,12 +16,12 @@ function parseJson(text: string): unknown {
 }
 
 interface FormJsonEditorProps {
-  definicao: FormDefinition
-  onApply: (definicao: FormDefinition) => void
+  definition: FormDefinition
+  onApply: (definition: FormDefinition) => void
 }
 
-export function FormJsonEditor({ definicao, onApply }: FormJsonEditorProps) {
-  const [text, setText] = useState(() => JSON.stringify(definicao, null, 2))
+export function FormJsonEditor({ definition, onApply }: FormJsonEditorProps) {
+  const [text, setText] = useState(() => JSON.stringify(definition, null, 2))
 
   function apply() {
     const parsed = parseJson(text)

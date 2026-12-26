@@ -18,21 +18,21 @@ export function TypeBreakdown({ items, total }: TypeBreakdownProps) {
       >
         {items
           .filter(({ count }) => count > 0)
-          .map(({ id, cor, count }) => (
+          .map(({ id, color, count }) => (
             <span
               key={id}
-              className={FORM_COLOR_CLASSES[cor]}
+              className={FORM_COLOR_CLASSES[color]}
               style={{ width: `${getShare(count)}%` }}
             />
           ))}
       </div>
       <ul className="mt-5 flex flex-col gap-3 text-sm">
-        {items.map(({ id, nome, cor, count }) => (
+        {items.map(({ id, name, color, count }) => (
           <li key={id} className="flex items-center gap-3">
             <span
-              className={cn('size-2 rounded-full', FORM_COLOR_CLASSES[cor])}
+              className={cn('size-2 rounded-full', FORM_COLOR_CLASSES[color])}
             />
-            {nome}
+            {name}
             <span className="ml-auto font-semibold tabular-nums">{count}</span>
             <span className="w-10 text-right text-xs tabular-nums text-muted-foreground">
               {Math.round(getShare(count))}%

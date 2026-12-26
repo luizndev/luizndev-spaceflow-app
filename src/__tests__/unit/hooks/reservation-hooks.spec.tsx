@@ -51,10 +51,10 @@ it('a tabela ordena para um lado, para o outro e volta ao normal', async () => {
 
 it('os filtros ficam no endereço, voltam para a primeira página e somem ao limpar', async () => {
   const { result } = renderHook(() => useReservationFilters(), { wrapper })
-  await act(async () => void result.current.setFilter('ambiente', 'Sala 2'))
+  await act(async () => void result.current.setFilter('room', 'Sala 2'))
   expect(result.current.filters).toMatchObject({
-    ambiente: 'Sala 2',
-    pagina: null,
+    room: 'Sala 2',
+    page: null,
   })
   expect(result.current.activeCount).toBe(1)
   await act(async () => void result.current.clearFilters())

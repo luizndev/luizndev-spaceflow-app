@@ -15,7 +15,7 @@ import { toNumber, toSelectGroups } from './form-groups'
 
 const NONE = 'nenhum'
 const HAS_PLACEHOLDER: FieldType[] = ['texto', 'paragrafo', 'numero', 'selecao']
-const WIDTHS = toSelectGroups<NonNullable<FormField['largura']>>('Largura', [
+const WIDTHS = toSelectGroups<NonNullable<FormField['width']>>('Largura', [
   ['metade', 'Metade da linha'],
   ['inteira', 'Linha inteira'],
 ])
@@ -28,25 +28,25 @@ const SCALES = toSelectGroups(
 )
 const NO_ROLE = [NONE, 'Só nos detalhes do pedido'] as const
 
-const getRoles = (tipo: FieldType) =>
+const getRoles = (type: FieldType) =>
   entriesOf(FIELD_ROLES).filter(
     ([role]) =>
-      role !== 'periodo' && (!TIME_ROLES.includes(role) || tipo === 'horario'),
+      role !== 'periodo' && (!TIME_ROLES.includes(role) || type === 'horario'),
   )
 
 function getConditionGroups(previousFields: FormField[]) {
-  const sources = previousFields.filter(({ tipo }) =>
-    HAS_OPTIONS.includes(tipo),
+  const sources = previousFields.filter(({ type }) =>
+    HAS_OPTIONS.includes(type),
   )
   return [
     ...toSelectGroups('Quando mostrar', [[NONE, 'Sempre']]),
     ...sources.map((source) => ({
-      label: `Quando ${source.rotulo || 'a pergunta sem título'} for`,
+      label: `Quando ${source.label || 'a pergunta sem título'} for`,
       options: getOptions(source)
-        .filter(({ valor }) => valor)
-        .map(({ valor, rotulo }) => ({
-          value: JSON.stringify([source.id, valor]),
-          label: rotulo,
+        .filter(({ value }) => value)
+        .map(({ value, label }) => ({
+          value: JSON.stringify([source.id, value]),
+          label: label,
         })),
     })),
   ]
@@ -64,27 +64,27 @@ export function ScaleSettings({ field, onChange }: ScaleSettingsProps) {
         id="escala"
         label="Escala"
         groups={SCALES}
-        value={String(field.maximo ?? DEFAULT_SCALE)}
-        onChange={(maximo) => onChange({ maximo: Number(maximo) })}
+        value={String(field.max ?? DEFAULT_SCALE)}
+        onChange={(max) => onChange({ max: Number(max) })}
       />
-      {field.tipo === 'escala' && (
+      {field.type === 'escala' && (
         <>
           <InputField
             id="rotulo-minimo"
             label="Texto do 1"
             placeholder="Opcional"
-            value={field.rotuloMinimo ?? ''}
+            value={field.minLabel ?? ''}
             onChange={({ target }) =>
-              onChange({ rotuloMinimo: target.value || undefined })
+              onChange({ minLabel: target.value || undefined })
             }
           />
           <InputField
             id="rotulo-maximo"
-            label={`Texto do ${field.maximo ?? DEFAULT_SCALE}`}
+            label={`Texto do ${field.max ?? DEFAULT_SCALE}`}
             placeholder="Opcional"
-            value={field.rotuloMaximo ?? ''}
+            value={field.maxLabel ?? ''}
             onChange={({ target }) =>
-              onChange({ rotuloMaximo: target.value || undefined })
+              onChange({ maxLabel: target.value || undefined })
             }
           />
         </>
@@ -93,7 +93,7 @@ export function ScaleSettings({ field, onChange }: ScaleSettingsProps) {
   )
 }
 
-export const hasScale = ({ tipo }: FormField) => HAS_SCALE.includes(tipo)
+export const hasScale = ({ type }: FormField) => HAS_SCALE.includes(type)
 
 interface FieldSettingsProps extends ScaleSettingsProps {
   isFixed: boolean
@@ -107,14 +107,14 @@ export function FieldSettings({
   onChange,
 }: FieldSettingsProps) {
   function changeCondition(value: string) {
-    if (value === NONE) return onChange({ mostrarQuando: undefined })
-    const [campo, valor] = JSON.parse(value)
-    return onChange({ mostrarQuando: { campo, valor } })
+    if (value === NONE) return onChange({ showWhen: undefined })
+    const [field, optionValue] = JSON.parse(value)
+    return onChange({ showWhen: { field, value: optionValue } })
   }
 
   return (
     <div className="grid gap-4 rounded-lg bg-muted/50 p-4 sm:grid-cols-2">
-      {HAS_PLACEHOLDER.includes(field.tipo) && (
+      {HAS_PLACEHOLDER.includes(field.type) && (
         <InputField
           id="placeholder"
           label="Texto de exemplo"
@@ -123,24 +123,22 @@ export function FieldSettings({
           onChange={({ target }) => onChange({ placeholder: target.value })}
         />
       )}
-      {field.tipo === 'numero' && (
+      {field.type === 'numero' && (
         <InputField
           id="maximo"
           label="Valor máximo"
           type="number"
           placeholder="Sem limite"
-          value={field.maximo ?? ''}
-          onChange={({ target }) =>
-            onChange({ maximo: toNumber(target.value) })
-          }
+          value={field.max ?? ''}
+          onChange={({ target }) => onChange({ max: toNumber(target.value) })}
         />
       )}
       <SelectField
         id="largura"
         label="Largura"
-        value={field.largura ?? 'metade'}
+        value={field.width ?? 'metade'}
         groups={WIDTHS}
-        onChange={(largura) => onChange({ largura })}
+        onChange={(width) => onChange({ width })}
       />
       {!isFixed && (
         <SelectField
@@ -148,29 +146,26 @@ export function FieldSettings({
           label="Quando mostrar"
           help="Mostra a pergunta só para quem escolher certa opção em uma pergunta anterior."
           value={
-            field.mostrarQuando
-              ? JSON.stringify([
-                  field.mostrarQuando.campo,
-                  field.mostrarQuando.valor,
-                ])
+            field.showWhen
+              ? JSON.stringify([field.showWhen.field, field.showWhen.value])
               : NONE
           }
           groups={getConditionGroups(previousFields)}
           onChange={changeCondition}
         />
       )}
-      {!isFixed && field.tipo !== 'aviso' && (
+      {!isFixed && field.type !== 'aviso' && (
         <SelectField
           id="papel"
           label="Onde a resposta aparece"
           help="Leva a resposta também para a agenda ou para a lista de pedidos."
-          value={field.papel ?? NONE}
+          value={field.role ?? NONE}
           groups={toSelectGroups('Onde aparece', [
             NO_ROLE,
-            ...getRoles(field.tipo),
+            ...getRoles(field.type),
           ])}
-          onChange={(papel) =>
-            onChange({ papel: papel === NONE ? undefined : papel })
+          onChange={(role) =>
+            onChange({ role: role === NONE ? undefined : role })
           }
         />
       )}

@@ -6,11 +6,9 @@ import { fillTemplate } from '@/modules/calendar/invite-template'
 import { inviteSchema } from '@/schemas/invite.schema'
 
 it('troca as chaves pelos valores, com ou sem espaço, e só uma vez', () => {
-  const values = { ...SAMPLE_INVITE_VALUES, espaco: '{{codigo}}' }
-  expect(fillTemplate('{{ espaco }} - {{codigo}}', values)).toBe(
-    '{{codigo}} - IT-42',
-  )
-  expect(fillTemplate('{{nada}} {codigo}', values)).toBe('{{nada}} {codigo}')
+  const values = { ...SAMPLE_INVITE_VALUES, room: '{{code}}' }
+  expect(fillTemplate('{{ room }} - {{code}}', values)).toBe('{{code}} - IT-42')
+  expect(fillTemplate('{{nada}} {code}', values)).toBe('{{nada}} {code}')
 })
 
 it('o texto padrão é válido e usa só chaves que existem', () => {

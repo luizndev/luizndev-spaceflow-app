@@ -30,7 +30,7 @@ vi.mock('next/headers', () => ({
 }))
 
 const APP_URL = 'http://localhost:3000'
-const data = `${new Date().getUTCFullYear() + 1}-06-15`
+const date = `${new Date().getUTCFullYear() + 1}-06-15`
 
 const signIn = async (user: SessionUser) =>
   jar.set(SESSION_COOKIE, await createSessionToken(user.id))
@@ -49,7 +49,7 @@ const context = <T extends object>(params: T) => ({
 const NO_PARAMS = context({} as Record<string, never>)
 
 const sendOrder = (key: string | null = null) =>
-  createReservationAction('equipamento', equipamentoInput({ data }), key)
+  createReservationAction('equipamento', equipamentoInput({ date }), key)
 const EXPIRED = {
   success: false,
   message: 'Sua sessão expirou. Entre novamente.',
@@ -90,14 +90,14 @@ it('professor não muda status, não mexe na administração nem baixa pedido do
   ])
   const { token } = await container.createReservation(
     'equipamento',
-    equipamentoInput({ data }),
+    equipamentoInput({ date }),
     ana,
   )
   await signIn(bia)
   expect(
     await changeReservationStatusAction(token, 'CONFIRMADO'),
   ).toMatchObject({ success: false, message: 'Pedido não encontrado' })
-  const path = `/api/pedidos/pdf?codigo=${token}`
+  const path = `/api/pedidos/pdf?code=${token}`
   expect((await getPdf(createRequest(path), NO_PARAMS)).ok).toBe(false)
   await signIn(ana)
   const pdf = await getPdf(createRequest(path), NO_PARAMS)
@@ -109,7 +109,7 @@ it('baixa os próprios dados e depois exclui a conta, encerrando a sessão', asy
   await signIn(person)
   const file = await exportData(createRequest('/api/perfil/dados'), NO_PARAMS)
   expect(file.headers.get('content-disposition')).toContain('attachment')
-  expect(await file.json()).toMatchObject({ conta: { email: person.email } })
+  expect(await file.json()).toMatchObject({ account: { email: person.email } })
   expect(await deleteAccountAction()).toMatchObject({ success: true })
   expect(jar.has(SESSION_COOKIE)).toBe(false)
   expect(await container.users.findById(person.id)).toBeNull()
@@ -121,15 +121,14 @@ it('o limite por minuto é contado no Redis, com validade', async () => {
   const person = await createPerson()
   await signIn(person)
   const statuses: number[] = []
-  for (let index = 0; index < RATE_LIMITS.exportacao * 2 + 1; index += 1) {
+  for (let index = 0; index < RATE_LIMITS.export * 2 + 1; index += 1) {
     statuses.push(
       (await exportData(createRequest('/api/perfil/dados'), NO_PARAMS)).status,
     )
   }
   expect(statuses.at(-1)).toBe(429)
   const [key] =
-    (await redis?.keys(`spaceflow:limite:exportacao:pessoa:${person.id}:*`)) ??
-    []
+    (await redis?.keys(`spaceflow:limit:export:person:${person.id}:*`)) ?? []
   expect(await redis?.ttl(key)).toBeGreaterThan(0)
 })
 

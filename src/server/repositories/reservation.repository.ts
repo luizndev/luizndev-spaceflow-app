@@ -25,12 +25,12 @@ const toIsoDate = (date: Date) => date.toISOString().slice(0, 10)
 const SUMMARY = {
   token: true,
   status: true,
-  data: true,
-  ambiente: true,
-  respostas: true,
+  date: true,
+  room: true,
+  answers: true,
   createdAt: true,
-  form: { select: { id: true, nome: true, definicao: true } },
-  roteiro: { select: { fileName: true } },
+  form: { select: { id: true, name: true, definition: true } },
+  attachment: { select: { fileName: true } },
 } as const
 
 const SUMMARY_WITH_USER = {
@@ -44,40 +44,40 @@ const inForms = (formIds: FormScope) =>
 interface ReservationRow {
   token: string
   status: ReservationStatus
-  data: Date
-  ambiente: string
-  respostas: Prisma.JsonValue
+  date: Date
+  room: string
+  answers: Prisma.JsonValue
   createdAt: Date
-  form: { id: string; nome: string; definicao: Prisma.JsonValue }
-  roteiro: { fileName: string } | null
+  form: { id: string; name: string; definition: Prisma.JsonValue }
+  attachment: { fileName: string } | null
   user?: Requester
 }
 
 function toSummary({
   token,
-  ambiente,
-  respostas,
-  data,
+  room,
+  answers,
+  date,
   status,
   createdAt,
   form,
-  roteiro,
+  attachment,
   user,
 }: ReservationRow): Reservation {
   return {
     token,
-    ambiente,
-    respostas: fromJson<Answer[]>(respostas),
-    data: toIsoDate(data),
+    room,
+    answers: fromJson<Answer[]>(answers),
+    date: toIsoDate(date),
     status: STATUS_LABELS[status],
-    solicitadaEm: getToday(createdAt),
+    requestedAt: getToday(createdAt),
     form: {
       id: form.id,
-      nome: form.nome,
-      cor: fromJson<FormDefinition>(form.definicao).cor,
+      name: form.name,
+      color: fromJson<FormDefinition>(form.definition).color,
     },
-    hasFile: Boolean(roteiro),
-    ...(user && { professor: user }),
+    hasFile: Boolean(attachment),
+    ...(user && { requester: user }),
   }
 }
 
@@ -103,14 +103,14 @@ export function createReservationRepository(
       return lastNumber
     },
 
-    create: ({ data, roteiro, respostas, ...reservation }) =>
+    create: ({ date, attachment, answers, ...reservation }) =>
       rejectTakenRoom(
         prisma.reservation.create({
           data: {
             ...reservation,
-            respostas: toJson(respostas),
-            data: toDate(data),
-            ...(roteiro && { roteiro: { create: roteiro } }),
+            answers: toJson(answers),
+            date: toDate(date),
+            ...(attachment && { attachment: { create: attachment } }),
           },
         }),
         ROOM_TAKEN,
@@ -139,9 +139,9 @@ export function createReservationRepository(
         where: {
           ...inForms(formIds),
           status: { not: 'NEGADO' },
-          data: { gte: toDate(from), ...(to && { lte: toDate(to) }) },
+          date: { gte: toDate(from), ...(to && { lte: toDate(to) }) },
         },
-        orderBy: [{ data: 'asc' }, { createdAt: 'asc' }],
+        orderBy: [{ date: 'asc' }, { createdAt: 'asc' }],
         take,
         select: SUMMARY_WITH_USER,
       })
@@ -153,7 +153,7 @@ export function createReservationRepository(
         where: {
           ...inForms(formIds),
           status: 'AGUARDANDO_CONFIRMACAO',
-          data: { gte: toDate(from) },
+          date: { gte: toDate(from) },
         },
       }),
 
@@ -176,14 +176,14 @@ export function createReservationRepository(
         })
       )?.token,
 
-    async listBusyRooms(formId, data) {
+    async listBusyRooms(formId, date) {
       const reservations = await prisma.reservation.findMany({
-        where: { formId, data: toDate(data), status: { not: 'NEGADO' } },
-        select: { ambiente: true, respostas: true },
+        where: { formId, date: toDate(date), status: { not: 'NEGADO' } },
+        select: { room: true, answers: true },
       })
-      return reservations.map(({ ambiente, respostas }) => ({
-        ambiente,
-        respostas: fromJson<Answer[]>(respostas),
+      return reservations.map(({ room, answers }) => ({
+        room,
+        answers: fromJson<Answer[]>(answers),
       }))
     },
 
@@ -193,22 +193,22 @@ export function createReservationRepository(
         select: {
           token: true,
           status: true,
-          data: true,
-          ambiente: true,
-          respostas: true,
+          date: true,
+          room: true,
+          answers: true,
           formId: true,
-          form: { select: { nome: true, definicao: true } },
+          form: { select: { name: true, definition: true } },
           user: { select: { id: true, name: true, email: true } },
         },
       })
       return (
         reservation && {
           ...reservation,
-          data: toIsoDate(reservation.data),
-          respostas: fromJson<Answer[]>(reservation.respostas),
+          date: toIsoDate(reservation.date),
+          answers: fromJson<Answer[]>(reservation.answers),
           form: {
             ...reservation.form,
-            definicao: fromJson<FormDefinition>(reservation.form.definicao),
+            definition: fromJson<FormDefinition>(reservation.form.definition),
           },
         }
       )
@@ -226,7 +226,7 @@ export function createReservationRepository(
     },
 
     findScript: (token) =>
-      prisma.roteiro.findFirst({
+      prisma.attachment.findFirst({
         where: { reservation: { token } },
         include: { reservation: { select: { userId: true, formId: true } } },
       }),

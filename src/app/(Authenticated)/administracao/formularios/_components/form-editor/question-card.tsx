@@ -24,7 +24,7 @@ export function QuestionCard({
   previousFields,
 }: QuestionCardProps) {
   const isActive = editor.activeId === field.id
-  const name = field.rotulo || 'sem título'
+  const name = field.label || 'sem título'
   const {
     attributes,
     listeners,
@@ -79,7 +79,7 @@ export function QuestionCard({
             />
             <FieldPreview
               field={field}
-              condition={getConditionText(field, editor.definicao)}
+              condition={getConditionText(field, editor.definition)}
             />
           </>
         )}

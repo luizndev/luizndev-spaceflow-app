@@ -36,21 +36,21 @@ export function useFormEditor(reservationForm?: ReservationForm) {
 
   const update = (changes: Partial<ReservationForm>) =>
     setForm((current) => ({ ...current, ...changes }))
-  const setDefinition = (definicao: FormDefinition) => update({ definicao })
+  const setDefinition = (definition: FormDefinition) => update({ definition })
 
-  function rename(nome: string) {
-    const followsName = isNew && form.id === toSlug(form.nome)
-    update({ nome, ...(followsName && { id: toSlug(nome) }) })
+  function rename(name: string) {
+    const followsName = isNew && form.id === toSlug(form.name)
+    update({ name, ...(followsName && { id: toSlug(name) }) })
   }
 
   function insert(inserted: InsertedField | null) {
     if (!inserted) return
-    setDefinition(inserted.definicao)
+    setDefinition(inserted.definition)
     setActiveId(inserted.id)
   }
 
   async function save() {
-    const named = { ...form, definicao: nameNewFields(form.definicao) }
+    const named = { ...form, definition: nameNewFields(form.definition) }
     const found = getFormProblems(named)
     setProblems(found)
     if (found.length > 0) {
@@ -71,18 +71,18 @@ export function useFormEditor(reservationForm?: ReservationForm) {
 
   return {
     form,
-    definicao: form.definicao,
+    definition: form.definition,
     isNew,
     isDirty,
     isLoading,
-    isPublished: !isNew && saved.ativo,
+    isPublished: !isNew && saved.isActive,
     activeId,
     problems,
     setActiveId,
     update,
     setDefinition,
     updateDefinition: (changes: Partial<FormDefinition>) =>
-      setDefinition({ ...form.definicao, ...changes }),
+      setDefinition({ ...form.definition, ...changes }),
     rename,
     insert,
     save,

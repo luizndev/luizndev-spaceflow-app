@@ -6,7 +6,7 @@ const CHIP = 'rounded-full border bg-muted px-2.5 py-0.5 text-xs font-medium'
 
 interface FormAccessProps {
   user: ManagedUser
-  forms: { id: string; nome: string }[]
+  forms: { id: string; name: string }[]
 }
 
 export function FormAccess({ user, forms }: FormAccessProps) {
@@ -16,7 +16,7 @@ export function FormAccess({ user, forms }: FormAccessProps) {
 
   const names = forms
     .filter(({ id }) => user.formIds.includes(id))
-    .map(({ nome }) => nome)
+    .map(({ name }) => name)
   if (names.length === 0)
     return (
       <span className="text-amber-700 dark:text-amber-400">

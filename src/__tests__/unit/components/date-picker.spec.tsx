@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { DatePicker } from '@/app/(Authenticated)/solicitacoes/nova/[tipo]/_components/date-picker'
+import { DatePicker } from '@/app/(Authenticated)/solicitacoes/nova/[type]/_components/date-picker'
 
 afterEach(() => vi.useRealTimers())
 

@@ -148,11 +148,11 @@ export function createFakeReservations(
         }
         items.push({ status: 'AGUARDANDO_CONFIRMACAO', ...data })
       },
-      listBusyRooms: async (formId, data) =>
+      listBusyRooms: async (formId, date) =>
         items.filter(
           (item) =>
             item.formId === formId &&
-            item.data === data &&
+            item.date === date &&
             item.status !== 'NEGADO',
         ),
       findTokenByKey: async (userId, key) =>
@@ -162,7 +162,7 @@ export function createFakeReservations(
       listByForms: async (formIds) =>
         items
           .filter(({ formId }) => !formIds || formIds.includes(formId))
-          .map(({ token, data }) => partial<Reservation>({ token, data })),
+          .map(({ token, date }) => partial<Reservation>({ token, date })),
       findForReview: async (token) => {
         const item = items.find((reservation) => reservation.token === token)
         const form = item && (await forms.findById(item.formId))

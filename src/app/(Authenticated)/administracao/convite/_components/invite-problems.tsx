@@ -17,14 +17,14 @@ export function InviteProblems({ problems }: { problems: CalendarProblem[] }) {
         Convites que não saíram
       </h2>
       <ul className="divide-y rounded-xl border bg-card">
-        {problems.map(({ token, ambiente, data, status, error }) => (
+        {problems.map(({ token, room, date, status, error }) => (
           <li
             key={token}
             className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-sm"
           >
             <div className="min-w-0">
               <p className="font-medium">
-                {token} · {ambiente}, {formatData(data)}
+                {token} · {room}, {formatData(date)}
               </p>
               <p className="mt-0.5 text-muted-foreground">
                 {status === 'PENDENTE' ? 'Aguardando o envio.' : error}

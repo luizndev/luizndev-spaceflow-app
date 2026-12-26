@@ -9,67 +9,66 @@ import { isUniqueViolation } from '@/server/database/unique-violation'
 import { ConflictError } from '@/server/errors/app-error'
 import type { FormRepository } from '@/server/ports/form.repository.port'
 
-const IN_ORDER: Prisma.FormReservaOrderByWithRelationInput[] = [
-  { ordem: 'asc' },
-  { nome: 'asc' },
+const IN_ORDER: Prisma.FormOrderByWithRelationInput[] = [
+  { position: 'asc' },
+  { name: 'asc' },
 ]
 const FIELDS = {
   id: true,
-  nome: true,
-  descricao: true,
-  definicao: true,
-  ordem: true,
-  ativo: true,
+  name: true,
+  description: true,
+  definition: true,
+  position: true,
+  isActive: true,
 } as const
 
-const withDefinition = <T extends { definicao: Prisma.JsonValue }>(
+const withDefinition = <T extends { definition: Prisma.JsonValue }>(
   form: T,
 ) => ({
   ...form,
-  definicao: fromJson<FormDefinition>(form.definicao),
+  definition: fromJson<FormDefinition>(form.definition),
 })
 const toRecord = <T extends Omit<ReservationForm, 'id'>>(form: T) => ({
   ...form,
-  definicao: toJson(form.definicao),
+  definition: toJson(form.definition),
 })
 
 export function createFormRepository(prisma: DatabaseClient): FormRepository {
   return {
     async listActive() {
-      const forms = await prisma.formReserva.findMany({
-        where: { ativo: true },
+      const forms = await prisma.form.findMany({
+        where: { isActive: true },
         orderBy: IN_ORDER,
         select: FIELDS,
       })
       return forms.map(withDefinition)
     },
     async listDefinitions() {
-      const forms = await prisma.formReserva.findMany({
+      const forms = await prisma.form.findMany({
         orderBy: IN_ORDER,
         select: FIELDS,
       })
       return forms.map(withDefinition)
     },
     async listAll() {
-      const forms = await prisma.formReserva.findMany({
+      const forms = await prisma.form.findMany({
         orderBy: IN_ORDER,
         select: { ...FIELDS, _count: { select: { reservations: true } } },
       })
       return forms.map(withDefinition)
     },
     async findById(id) {
-      const form = await prisma.formReserva.findUnique({
+      const form = await prisma.form.findUnique({
         where: { id },
         select: FIELDS,
       })
       return form && withDefinition(form)
     },
-    countByIds: (ids) =>
-      prisma.formReserva.count({ where: { id: { in: ids } } }),
+    countByIds: (ids) => prisma.form.count({ where: { id: { in: ids } } }),
 
     async create(form) {
       try {
-        return await prisma.formReserva.create({
+        return await prisma.form.create({
           data: toRecord(form),
           select: FIELDS,
         })
@@ -80,7 +79,7 @@ export function createFormRepository(prisma: DatabaseClient): FormRepository {
       }
     },
     update: (id, form) =>
-      prisma.formReserva.update({
+      prisma.form.update({
         where: { id },
         data: toRecord(form),
         select: FIELDS,

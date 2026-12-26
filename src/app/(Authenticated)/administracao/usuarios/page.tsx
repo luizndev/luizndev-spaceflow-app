@@ -17,7 +17,7 @@ export default async function UsersPage() {
     >
       <UserManager
         users={users}
-        forms={forms.map(({ id, nome }) => ({ id, nome }))}
+        forms={forms.map(({ id, name }) => ({ id, name }))}
         currentUserId={admin.id}
       />
     </PageLayout>

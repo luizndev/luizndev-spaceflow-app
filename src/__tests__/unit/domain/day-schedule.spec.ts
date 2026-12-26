@@ -15,30 +15,30 @@ import {
   getUsage,
 } from '@/modules/reservations/day-schedule'
 
-const answer = (papel: FieldRole, valor: string): Answer => ({
-  id: papel,
-  rotulo: papel,
-  valor,
-  papel,
+const answer = (role: FieldRole, value: string): Answer => ({
+  id: role,
+  label: role,
+  value,
+  role,
 })
 const reservation = (
   token: string,
-  respostas: Answer[] = [],
+  answers: Answer[] = [],
   changes: object = {},
 ) =>
   partial<Reservation>({
     token,
-    ambiente: 'Sala 1',
-    data: '2026-03-10',
+    room: 'Sala 1',
+    date: '2026-03-10',
     status: 'Confirmado',
     form: { id: 'salas' },
-    respostas,
+    answers,
     ...changes,
   })
 const FORMS = partial<ManagedForm[]>([
-  { id: 'salas', ativo: true, espacos: 3 },
-  { id: 'itens', ativo: true, espacos: 0 },
-  { id: 'antigo', ativo: false, espacos: 1 },
+  { id: 'salas', isActive: true, spaces: 3 },
+  { id: 'itens', isActive: true, spaces: 0 },
+  { id: 'antigo', isActive: false, spaces: 1 },
 ])
 
 it('tira o horário das perguntas de hora, senão do turno, senão é o dia todo', () => {
@@ -106,11 +106,11 @@ it('só conta como em uso o que está confirmado e acontecendo, uma vez por espa
     reservation('A', [shiftAnswer('matutino')]),
     reservation('B'),
     reservation('C', [], {
-      ambiente: 'Sala 2',
+      room: 'Sala 2',
       status: 'Aguardando Confirmação',
     }),
     reservation('D', [], { form: { id: 'itens' } }),
-    reservation('E', [shiftAnswer('noturno')], { ambiente: 'Sala 3' }),
+    reservation('E', [shiftAnswer('noturno')], { room: 'Sala 3' }),
   ]
   expect(getUsage(items, FORMS, { today: '2026-03-10', minutes: 600 })).toEqual(
     { running: 3, busySpaces: 1 },
@@ -118,8 +118,8 @@ it('só conta como em uso o que está confirmado e acontecendo, uma vez por espa
 })
 
 it('a régua cresce quando há reserva fora do horário comum', () => {
-  const boundsOf = (...respostas: Answer[]) =>
-    getDayBounds(buildDayRows([reservation('A', respostas)], FORMS))
+  const boundsOf = (...answers: Answer[]) =>
+    getDayBounds(buildDayRows([reservation('A', answers)], FORMS))
   expect(boundsOf(shiftAnswer('matutino'))).toEqual({ start: 420, end: 1350 })
   expect(boundsOf(answer('inicio', '05:30'), answer('fim', '23:15'))).toEqual({
     start: 300,

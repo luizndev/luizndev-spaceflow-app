@@ -34,21 +34,21 @@ export function buildInvite({
   editors,
   link,
 }: InviteSource): CalendarInvite {
-  const { data, ambiente, respostas, token, form, user } = reservation
+  const { date, room, answers, token, form, user } = reservation
   const range = getTimeRange(reservation)
   const [start, end] = [toTime(range.start), toTime(range.end)]
   const values: InviteValues = {
-    espaco: ambiente,
-    codigo: token,
-    solicitante: user.name,
-    data: formatData(data),
-    turno: range.label,
-    inicio: start,
-    fim: end,
-    formulario: form.nome,
-    resumo: respostas
-      .filter(({ papel }) => papel !== 'periodo')
-      .map(({ rotulo, valor }) => `${rotulo}: ${valor}`)
+    room,
+    code: token,
+    requester: user.name,
+    date: formatData(date),
+    shift: range.label,
+    start,
+    end,
+    form: form.name,
+    summary: answers
+      .filter(({ role }) => role !== 'periodo')
+      .map(({ label, value }) => `${label}: ${value}`)
       .join('\n'),
     link,
   }
@@ -59,9 +59,9 @@ export function buildInvite({
       .replace(/\s+/g, ' ')
       .slice(0, MAX_TITLE),
     html: toHtml(fillTemplate(template.description, values), link),
-    location: ambiente,
-    startsAt: toUtc(data, start),
-    endsAt: toUtc(data, end),
+    location: room,
+    startsAt: toUtc(date, start),
+    endsAt: toUtc(date, end),
     required: [requester],
     optional: editors.filter(
       ({ email }) => email.toLowerCase() !== user.email.toLowerCase(),

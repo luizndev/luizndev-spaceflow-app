@@ -5,7 +5,7 @@ import { equipamentoInput } from '../support/reservation-inputs'
 import { createPerson } from './support/people'
 
 const prisma = getPrisma()
-const data = `${new Date().getUTCFullYear() + 1}-05-11`
+const date = `${new Date().getUTCFullYear() + 1}-05-11`
 const DAY_IN_MS = 24 * 60 * 60 * 1000
 
 it('exporta só o que é da própria pessoa', async () => {
@@ -15,23 +15,23 @@ it('exporta só o que é da própria pessoa', async () => {
   ])
   const { token } = await container.createReservation(
     'equipamento',
-    equipamentoInput({ data }),
+    equipamentoInput({ date }),
     ana,
   )
   await container.createReservation(
     'equipamento',
-    equipamentoInput({ data }),
+    equipamentoInput({ date }),
     bia,
   )
   const file = await container.exportPersonalData(ana)
-  expect(file.conta).toMatchObject({
-    nome: ana.name,
+  expect(file.account).toMatchObject({
+    name: ana.name,
     email: ana.email,
-    foto: 'data:image/png;base64,AQID',
+    photo: 'data:image/png;base64,AQID',
   })
-  expect(file.pedidos.map((order) => order.token)).toEqual([token])
-  expect(file.atividades).toEqual([
-    expect.objectContaining({ acao: 'PEDIDO_CRIADO', alvo: token }),
+  expect(file.reservations.map((order) => order.token)).toEqual([token])
+  expect(file.activity).toEqual([
+    expect.objectContaining({ action: 'PEDIDO_CRIADO', target: token }),
   ])
   expect(JSON.stringify(file)).not.toContain(bia.email)
 })
@@ -71,7 +71,7 @@ it('excluir a conta apaga os dados e deixa o histórico sem nome', async () => {
   const kept = await deliver(admin)
   await container.createReservation(
     'equipamento',
-    equipamentoInput({ data }),
+    equipamentoInput({ date }),
     ana,
   )
   await container.setUserAccess(

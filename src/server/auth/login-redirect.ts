@@ -12,4 +12,4 @@ export function redirectTo(location: string) {
 }
 
 export const redirectToLoginError = (code: LoginErrorCode) =>
-  redirectTo(`/login?erro=${code}`)
+  redirectTo(`/login?error=${code}`)

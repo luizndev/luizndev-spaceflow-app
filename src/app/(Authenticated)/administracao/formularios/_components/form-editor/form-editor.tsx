@@ -63,8 +63,8 @@ export function FormEditor({
           <SwitchField
             id="ativo"
             label="Ativo"
-            checked={form.ativo}
-            onChange={(ativo) => update({ ativo })}
+            checked={form.isActive}
+            onChange={(isActive) => update({ isActive })}
             className="gap-2 border-0 px-2 py-0"
           />
           {isPublished && (

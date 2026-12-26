@@ -67,33 +67,33 @@ export function createCreateReservation({
     const form = await findOpenForm(formId)
     if (!form) throw new AppError(404, 'Esse formulário não está disponível')
 
-    const { definicao } = form
-    const values = parseInput(createAnswersSchema(definicao, today()), input)
-    const fileField = findFileField(definicao)
+    const { definition } = form
+    const values = parseInput(createAnswersSchema(definition, today()), input)
+    const fileField = findFileField(definition)
     const file = fileField && values[fileField.id]
     const reservation = {
-      data: values.data,
-      ambiente: values.ambiente,
-      respostas: buildAnswers(definicao, values),
+      date: values.date,
+      room: values.room,
+      answers: buildAnswers(definition, values),
       formId,
     }
-    const roteiro =
+    const attachment =
       fileField && file instanceof File
         ? await readAttachment(file, fileField.id)
         : undefined
-    const { bloqueio, prefixo } = definicao
+    const { lock, prefix } = definition
 
     const save = async ({ reservations, audit }: Repositories) => {
-      if (bloqueio !== 'nenhum') {
+      if (lock !== 'nenhum') {
         const busyRooms = toBusyRooms(
-          await reservations.listBusyRooms(formId, reservation.data),
+          await reservations.listBusyRooms(formId, reservation.date),
         )
         if (
           isRoomBusy(
             {
-              ambiente: reservation.ambiente,
-              turno: getShift(reservation),
-              bloqueio,
+              room: reservation.room,
+              shift: getShift(reservation),
+              lock,
             },
             busyRooms,
           )
@@ -101,12 +101,12 @@ export function createCreateReservation({
           throw new ConflictError(ROOM_TAKEN)
         }
       }
-      const token = `${prefixo}-${await reservations.takeNumber(prefixo)}`
+      const token = `${prefix}-${await reservations.takeNumber(prefix)}`
       await reservations.create({
         ...reservation,
         token,
-        roteiro,
-        labSlot: getRoomSlot({ ...reservation, bloqueio }),
+        attachment,
+        labSlot: getRoomSlot({ ...reservation, lock }),
         userId: user.id,
         idempotencyKey,
       })
@@ -114,7 +114,7 @@ export function createCreateReservation({
         actor: user,
         action: 'PEDIDO_CRIADO',
         target: token,
-        details: `${form.nome}: ${reservation.ambiente}, ${reservation.data}`,
+        details: `${form.name}: ${reservation.room}, ${reservation.date}`,
         ownerId: user.id,
         data: toReservationEvent({
           ...reservation,

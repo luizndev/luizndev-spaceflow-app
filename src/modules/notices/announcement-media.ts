@@ -8,10 +8,10 @@ interface MediaRule {
   sizeError: string
 }
 
-export type MediaKind = 'imagem' | 'video'
+export type MediaKind = 'image' | 'video'
 
 const KINDS: Record<MediaKind, MediaRule> = {
-  imagem: {
+  image: {
     types: ['image/png', 'image/jpeg', 'image/webp', 'image/gif'],
     maxSize: 5 * MEGABYTE,
     sizeError: 'A imagem deve ter até 5 MB',

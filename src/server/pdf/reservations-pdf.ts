@@ -106,7 +106,7 @@ function drawReservation(doc: Document, reservation: Reservation) {
     .font('Helvetica-Bold')
     .fontSize(20)
     .fillColor(INK)
-    .text(toPrintable(form.nome), MARGIN, MARGIN + 48, { width })
+    .text(toPrintable(form.name), MARGIN, MARGIN + 48, { width })
   doc
     .moveDown(0.3)
     .font('Helvetica')

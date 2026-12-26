@@ -26,51 +26,51 @@ const getText = (value: FieldValue | undefined) =>
 
 export function useDynamicForm({
   id,
-  definicao,
-}: Pick<ReservationForm, 'id' | 'definicao'>) {
+  definition,
+}: Pick<ReservationForm, 'id' | 'definition'>) {
   const form = useReservationForm({
-    initialValues: getInitialValues(definicao),
-    createSchema: (today) => createAnswersSchema(definicao, today),
+    initialValues: getInitialValues(definition),
+    createSchema: (today) => createAnswersSchema(definition, today),
     sendReservation: (values, key) => createReservation(id, values, key),
     onRejected: () => refresh(),
   })
   const { values, setValues } = form
-  const selectedDate = getText(values.data)
+  const selectedDate = getText(values.date)
   const { busyRooms, refresh } = useBusyRooms(id, selectedDate)
-  const fields = getFields(definicao)
+  const fields = getFields(definition)
   const [visited, setVisited] = useState<string[]>([])
-  const room = fields.find((field) => field.id === 'ambiente')
+  const room = fields.find((field) => field.id === 'room')
 
   function keepsRoom(date: string) {
-    if (room?.tipo !== 'laboratorio') return true
+    if (room?.type !== 'laboratorio') return true
     return (
-      definicao.bloqueio === 'nenhum' &&
-      getAvailableGroups(room, date).some(({ itens }) =>
-        itens.some(({ valor }) => valor === values.ambiente),
+      definition.lock === 'nenhum' &&
+      getAvailableGroups(room, date).some(({ items }) =>
+        items.some(({ value }) => value === values.room),
       )
     )
   }
 
   const losesRoom = (name: string) =>
-    name === 'turno' && definicao.bloqueio === 'turno'
+    name === 'shift' && definition.lock === 'turno'
 
   function setValue(name: string, value: FieldValue) {
     const next: FormValues = { ...values, [name]: value }
     const rules = {
       today: getToday(),
-      minimumDays: getMinimumDays(definicao, next),
+      minimumDays: getMinimumDays(definition, next),
     }
     const losesDate =
-      name !== 'data' &&
+      name !== 'date' &&
       selectedDate !== '' &&
       !isBookableDate(selectedDate, rules)
-    const date = losesDate ? '' : getText(next.data)
+    const date = losesDate ? '' : getText(next.date)
 
     setValues({
       [name]: value,
-      data: date,
+      date: date,
       ...((losesRoom(name) || (date !== selectedDate && !keepsRoom(date))) && {
-        ambiente: '',
+        room: '',
       }),
     })
   }
@@ -84,11 +84,11 @@ export function useDynamicForm({
     )
   }
 
-  const shiftField = findFieldByRole(definicao, 'periodo')
+  const shiftField = findFieldByRole(definition, 'periodo')
   const shift =
     shiftField &&
-    getOptions(shiftField).find(({ valor }) => valor === values[shiftField.id])
-      ?.turno
+    getOptions(shiftField).find(({ value }) => value === values[shiftField.id])
+      ?.shift
   return {
     ...form,
     setValue,
@@ -98,7 +98,7 @@ export function useDynamicForm({
     },
     busyRooms,
     shift,
-    minimumDays: getMinimumDays(definicao, values),
+    minimumDays: getMinimumDays(definition, values),
   }
 }
 

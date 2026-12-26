@@ -8,36 +8,36 @@ import {
 interface ReservationChange {
   token: string
   formId: string
-  form: { nome: string }
-  ambiente: string
-  data: string
+  form: { name: string }
+  room: string
+  date: string
   status: ReservationStatus
   previousStatus?: ReservationStatus
   user: Person
-  respostas: Answer[]
+  answers: Answer[]
 }
 
 export const toReservationEvent = ({
   token,
   formId,
   form,
-  ambiente,
-  data,
+  room,
+  date,
   status,
   previousStatus,
   user,
-  respostas,
+  answers,
 }: ReservationChange) => ({
   code: token,
   status: STATUS_LABELS[status],
   ...(previousStatus && { previousStatus: STATUS_LABELS[previousStatus] }),
-  form: { id: formId, name: form.nome },
-  space: ambiente,
-  date: data,
+  form: { id: formId, name: form.name },
+  space: room,
+  date: date,
   requester: { id: user.id, name: user.name, email: user.email },
-  answers: respostas.map(({ id, rotulo, valor }) => ({
+  answers: answers.map(({ id, label, value }) => ({
     field: id,
-    question: rotulo,
-    answer: valor,
+    question: label,
+    answer: value,
   })),
 })

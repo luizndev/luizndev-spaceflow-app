@@ -124,7 +124,7 @@ describe('fazer um pedido', () => {
   it('avisa a pessoa com as respostas escapadas', async () => {
     await createReservation(
       'equipamento',
-      equipamentoInput({ ambiente: '<b>Sala</b>', observacao: '<i>x</i>' }),
+      equipamentoInput({ room: '<b>Sala</b>', observacao: '<i>x</i>' }),
       user,
     )
     expect(mailer.sent[0]).toMatchObject({
@@ -147,7 +147,7 @@ describe('fazer um pedido', () => {
 
   it('guarda o roteiro e recusa arquivo que só finge ser PDF', async () => {
     await createReservation('multidisciplinar', multidisciplinarInput(), user)
-    expect(reservations.items[0].roteiro).toMatchObject({
+    expect(reservations.items[0].attachment).toMatchObject({
       fileName: 'roteiro.pdf',
       content: expect.any(Uint8Array),
     })
@@ -164,7 +164,7 @@ describe('fazer um pedido', () => {
   })
 
   it('recusa formulário desativado ou que não existe', async () => {
-    forms.items[0].ativo = false
+    forms.items[0].isActive = false
     await expect(
       createReservation('laboratorio', informaticaInput(), user),
     ).rejects.toMatchObject({ status: 404 })
@@ -192,25 +192,25 @@ describe('ambiente ocupado', () => {
     ).rejects.toMatchObject({ status: 409 })
     await createReservation(
       'laboratorio',
-      informaticaInput({ ambiente: 'Laboratório de Informática 2' }),
+      informaticaInput({ room: 'Laboratório de Informática 2' }),
       user,
     )
     await expect(
-      listBusyRooms('laboratorio', { data: '2026-03-10' }),
+      listBusyRooms('laboratorio', { date: '2026-03-10' }),
     ).resolves.toEqual({
-      ocupados: [
+      busyRooms: [
         {
-          ambiente: 'Laboratório de Informática 1',
-          turno: getShiftSlot('matutino'),
+          room: 'Laboratório de Informática 1',
+          shift: getShiftSlot('matutino'),
         },
         {
-          ambiente: 'Laboratório de Informática 2',
-          turno: getShiftSlot('matutino'),
+          room: 'Laboratório de Informática 2',
+          shift: getShiftSlot('matutino'),
         },
       ],
     })
     await expect(
-      listBusyRooms('laboratorio', { data: '2026-02-30' }),
+      listBusyRooms('laboratorio', { date: '2026-02-30' }),
     ).rejects.toMatchObject({ status: 400 })
   })
 
@@ -218,7 +218,7 @@ describe('ambiente ocupado', () => {
     await createReservation('multidisciplinar', multidisciplinarInput(), user)
     await createReservation(
       'multidisciplinar',
-      multidisciplinarInput({ turno: 'matutino' }),
+      multidisciplinarInput({ shift: 'matutino' }),
       user,
     )
     await expect(
@@ -235,11 +235,11 @@ it('pedido antigo, sem turno, segura o espaço o dia todo', async () => {
     informaticaInput(),
     user,
   )
-  reservations.items[0].respostas = []
+  reservations.items[0].answers = []
   await expect(
     createReservation(
       'laboratorio',
-      informaticaInput({ turno: 'noturno' }),
+      informaticaInput({ shift: 'noturno' }),
       user,
     ),
   ).rejects.toMatchObject({ status: 409 })
@@ -255,7 +255,7 @@ it('turno recriado com outro código não reserva duas vezes o mesmo horário', 
   await expect(
     createReservation(
       'laboratorio',
-      informaticaInput({ turno: 'manha' }),
+      informaticaInput({ shift: 'manha' }),
       user,
     ),
   ).rejects.toMatchObject({ status: 409 })

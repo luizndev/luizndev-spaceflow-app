@@ -24,7 +24,7 @@ const DESCRIPTIONS: Record<Role, string> = {
 
 interface UserAccessFormProps {
   user: ManagedUser
-  forms: { id: string; nome: string }[]
+  forms: { id: string; name: string }[]
   onClose: () => void
 }
 
@@ -58,7 +58,7 @@ export function UserAccessForm({ user, forms, onClose }: UserAccessFormProps) {
         <Field id="formIds" label="Formulários que pode ver" className={WIDE}>
           <MultiSelect
             id="formIds"
-            options={forms.map(({ id, nome }) => ({ value: id, label: nome }))}
+            options={forms.map(({ id, name }) => ({ value: id, label: name }))}
             value={values.formIds}
             onChange={(formIds) => setValues({ formIds })}
             placeholder="Selecione os formulários"

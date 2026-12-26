@@ -78,7 +78,7 @@ test('reserva informática, aparece nas telas e bloqueia o laboratório para out
   await chooseOption(page, 'Espaço ou local', booking.lab)
   await expect(page.getByText('2 ativos')).toBeVisible()
   await expect(page).toHaveURL(
-    /\?busca=informatica(\+|%20)aguardando&ambiente=/,
+    /\?search=informatica(\+|%20)aguardando&ambiente=/,
   )
   await page.reload()
   await expect(page.getByText('2 ativos')).toBeVisible()
@@ -315,8 +315,8 @@ test('a tabela ordena, pagina e mostra as respostas do pedido', async ({
   const { email } = await login(page)
   await seedEquipmentReservations({
     email,
-    data: `${new Date().getFullYear() + 1}-06-15`,
-    ambientes: Array.from({ length: 12 }, (_, index) =>
+    date: `${new Date().getFullYear() + 1}-06-15`,
+    rooms: Array.from({ length: 12 }, (_, index) =>
       index === 2 ? 'Sala 3 Norte' : `Sala ${index + 1}`,
     ),
   })

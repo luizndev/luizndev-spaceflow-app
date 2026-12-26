@@ -12,7 +12,7 @@ import { createFakeForms } from '../../support/fakes'
 const editor: UserAccess = { role: 'EDITOR', formIds: ['laboratorio'] }
 const createReservations = () => ({
   listSchedule: vi.fn(async (_: FormScope, { from }: SchedulePeriod) => [
-    partial<Reservation>({ token: from, data: from }),
+    partial<Reservation>({ token: from, date: from }),
   ]),
   countAwaiting: vi.fn(async (_: FormScope) => 2),
 })
@@ -36,14 +36,14 @@ const scopes = () =>
 it('o editor só recebe os formulários marcados para ele', async () => {
   const overview = await getOverview(editor)
   expect(overview.forms).toEqual([
-    expect.objectContaining({ id: 'laboratorio', espacos: expect.any(Number) }),
+    expect.objectContaining({ id: 'laboratorio', spaces: expect.any(Number) }),
   ])
-  expect(overview.forms[0].espacos).toBeGreaterThan(0)
+  expect(overview.forms[0].spaces).toBeGreaterThan(0)
   expect(new Set(scopes().map(String))).toEqual(new Set(['laboratorio']))
   expect(overview).toMatchObject({
     day: '2026-03-10',
     pending: 2,
-    upcomingDays: [{ data: '2026-03-11' }],
+    upcomingDays: [{ date: '2026-03-11' }],
   })
 })
 

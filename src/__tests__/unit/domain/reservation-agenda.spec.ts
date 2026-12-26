@@ -9,13 +9,13 @@ import { formatWeekdayAndDate } from '@/utils/format'
 it('junta as reservas do mesmo dia, mantendo a ordem', () => {
   const days = groupByDay(
     partial<Reservation[]>([
-      { token: 'a', data: '2026-03-12' },
-      { token: 'b', data: '2026-03-12' },
-      { token: 'c', data: '2026-03-13' },
+      { token: 'a', date: '2026-03-12' },
+      { token: 'b', date: '2026-03-12' },
+      { token: 'c', date: '2026-03-13' },
     ]),
   )
   expect(
-    days.map(({ data, reservations }) => [data, reservations.length]),
+    days.map(({ date, reservations }) => [date, reservations.length]),
   ).toEqual([
     ['2026-03-12', 2],
     ['2026-03-13', 1],
@@ -24,18 +24,18 @@ it('junta as reservas do mesmo dia, mantendo a ordem', () => {
 })
 
 it('usa a resposta marcada como título e leva o ambiente para os detalhes', () => {
-  const respostas: Answer[] = [
-    { id: 'turno', rotulo: 'Turno', valor: 'Noturno', papel: 'periodo' },
-    { id: 'tema', rotulo: 'Tema', valor: 'Ossos', papel: 'titulo' },
-    { id: 'alunos', rotulo: 'Alunos', valor: '18', papel: 'detalhe' },
+  const answers: Answer[] = [
+    { id: 'shift', label: 'Turno', value: 'Noturno', role: 'periodo' },
+    { id: 'tema', label: 'Tema', value: 'Ossos', role: 'titulo' },
+    { id: 'alunos', label: 'Alunos', value: '18', role: 'detalhe' },
   ]
   expect(
     getAgendaItem(
       partial<Reservation>({
-        form: { nome: 'Multidisciplinar' },
+        form: { name: 'Multidisciplinar' },
         token: 'LABS-1',
-        ambiente: 'Anatomia I',
-        respostas,
+        room: 'Anatomia I',
+        answers,
       }),
     ),
   ).toEqual({
@@ -49,10 +49,10 @@ it('sem título nem turno, mostra o ambiente e o dia todo', () => {
   expect(
     getAgendaItem(
       partial<Reservation>({
-        form: { nome: 'Laboratório' },
+        form: { name: 'Laboratório' },
         token: 'IT-1',
-        ambiente: 'Laboratório 1',
-        respostas: [],
+        room: 'Laboratório 1',
+        answers: [],
       }),
     ),
   ).toEqual({

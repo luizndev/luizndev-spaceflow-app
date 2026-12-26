@@ -17,17 +17,17 @@ const reservation = (
   token: string,
   shiftId: string,
   status: StatusLabel,
-  ambiente: string,
+  room: string,
 ): Reservation => ({
   token,
-  ambiente,
-  data: TODAY,
+  room,
+  date: TODAY,
   status,
   hasFile: false,
-  solicitadaEm: '2026-03-01',
-  form: { id: 'salas', nome: 'Salas', cor: 'azul' },
-  professor: { name: `Prof ${token}`, email: 'x@kroton.com.br' },
-  respostas: [shiftAnswer(shiftId)],
+  requestedAt: '2026-03-01',
+  form: { id: 'salas', name: 'Salas', color: 'azul' },
+  requester: { name: `Prof ${token}`, email: 'x@kroton.com.br' },
+  answers: [shiftAnswer(shiftId)],
 })
 const items = [
   reservation('LAB-1', 'matutino', 'Confirmado', 'Sala 1'),
@@ -36,7 +36,9 @@ const items = [
 const overview: ManagementOverview = {
   today: TODAY,
   day: TODAY,
-  forms: [{ id: 'salas', nome: 'Salas', ativo: true, cor: 'azul', espacos: 5 }],
+  forms: [
+    { id: 'salas', name: 'Salas', isActive: true, color: 'azul', spaces: 5 },
+  ],
   todayItems: items,
   dayItems: items,
   upcomingDays: [],
@@ -84,7 +86,7 @@ it('escolher um pedido na régua troca os detalhes', async () => {
 it('anda pelos dias no endereço da página', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Próximo dia' }))
   await vi.waitFor(() => expect(onUrlUpdate).toHaveBeenCalled())
-  expect(onUrlUpdate.mock.calls.at(-1)?.[0].searchParams.get('dia')).toBe(
+  expect(onUrlUpdate.mock.calls.at(-1)?.[0].searchParams.get('day')).toBe(
     '2026-03-11',
   )
 })

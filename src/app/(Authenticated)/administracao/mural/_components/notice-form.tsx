@@ -45,8 +45,8 @@ export const toNoticeValues = ({
   author,
   isUrgent,
   isActive,
-  publicadoEm,
-  venceEm,
+  publishedOn,
+  expiresOn,
 }: Notice): NoticeInput => ({
   category,
   title,
@@ -54,8 +54,8 @@ export const toNoticeValues = ({
   author,
   isUrgent,
   isActive,
-  publishOn: publicadoEm,
-  expiresOn: venceEm,
+  publishOn: publishedOn,
+  expiresOn: expiresOn,
 })
 
 interface NoticeFormProps {

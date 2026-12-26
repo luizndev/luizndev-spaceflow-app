@@ -47,25 +47,25 @@ function Options({ field }: FieldProps) {
     <ul className="flex flex-col gap-2.5">
       {options
         .slice(0, VISIBLE_OPTIONS)
-        .map(({ valor, rotulo, imagem }, index) => (
+        .map(({ value, label, image }, index) => (
           <li
             key={index}
             className="flex items-center gap-3 text-foreground/80"
           >
-            <OptionMarker type={field.tipo} position={index + 1} />
-            {field.tipo === 'laboratorio' && (
+            <OptionMarker type={field.type} position={index + 1} />
+            {field.type === 'laboratorio' && (
               <span className="relative h-7 w-10 shrink-0 overflow-hidden rounded">
                 <Image
                   fill
                   sizes="40px"
-                  src={getPhotoUrl(imagem)}
+                  src={getPhotoUrl(image)}
                   alt=""
                   className="object-cover"
                 />
               </span>
             )}
             <span className="min-w-0 truncate">
-              {rotulo || valor || 'Opção sem nome'}
+              {label || value || 'Opção sem nome'}
             </span>
           </li>
         ))}
@@ -83,7 +83,7 @@ const getSteps = (field: FormField) =>
 
 const Scale = ({ field }: FieldProps) => (
   <p className="flex flex-wrap items-center gap-2">
-    {field.rotuloMinimo}
+    {field.minLabel}
     {getSteps(field).map((step) => (
       <span
         key={step}
@@ -92,7 +92,7 @@ const Scale = ({ field }: FieldProps) => (
         {step}
       </span>
     ))}
-    {field.rotuloMaximo}
+    {field.maxLabel}
   </p>
 )
 
@@ -145,7 +145,7 @@ const PREVIEWS: Partial<Record<FieldType, ComponentType<FieldProps>>> = {
 }
 
 export function FieldAnswerPreview({ field }: FieldProps) {
-  const Preview = PREVIEWS[field.tipo]
+  const Preview = PREVIEWS[field.type]
   return Preview ? (
     <div className="text-sm text-muted-foreground">
       <Preview field={field} />
@@ -154,18 +154,15 @@ export function FieldAnswerPreview({ field }: FieldProps) {
 }
 
 export function getConditionText(
-  { mostrarQuando }: FormField,
-  definicao: FormDefinition,
+  { showWhen }: FormField,
+  definition: FormDefinition,
 ) {
-  if (!mostrarQuando) return null
-  const source = getFields(definicao).find(
-    ({ id }) => id === mostrarQuando.campo,
-  )
+  if (!showWhen) return null
+  const source = getFields(definition).find(({ id }) => id === showWhen.field)
   const option =
-    source &&
-    getOptions(source).find(({ valor }) => valor === mostrarQuando.valor)
+    source && getOptions(source).find(({ value }) => value === showWhen.value)
   return option
-    ? `Aparece quando ${source.rotulo || 'a pergunta'} = ${option.rotulo}`
+    ? `Aparece quando ${source.label || 'a pergunta'} = ${option.label}`
     : 'Aparece com uma condição que não existe mais'
 }
 
@@ -180,17 +177,17 @@ export function FieldPreview({ field, condition }: FieldPreviewProps) {
         <p
           className={cn(
             'whitespace-pre-line break-words pr-8',
-            field.tipo === 'aviso'
+            field.type === 'aviso'
               ? 'text-sm leading-relaxed text-muted-foreground'
               : 'font-medium',
           )}
         >
-          {field.rotulo || (
+          {field.label || (
             <span className="font-normal text-muted-foreground">
               Pergunta sem título
             </span>
           )}
-          {field.obrigatorio && <span className="text-destructive"> *</span>}
+          {field.required && <span className="text-destructive"> *</span>}
         </p>
         {condition && (
           <p className="mt-1 text-xs text-muted-foreground">{condition}</p>

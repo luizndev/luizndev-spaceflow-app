@@ -23,22 +23,22 @@ export function withShiftOptions(
   definition: FormDefinition,
   shifts: Shift[],
 ): FormDefinition {
-  const opcoes = [
+  const options = [
     {
-      grupo: 'Turnos',
-      itens: shifts.map((shift) => ({
-        valor: shift.id,
-        rotulo: formatShift(shift),
-        turno: toSlot(shift),
+      group: 'Turnos',
+      items: shifts.map((shift) => ({
+        value: shift.id,
+        label: formatShift(shift),
+        shift: toSlot(shift),
       })),
     },
   ]
   return {
     ...definition,
-    etapas: definition.etapas.map((step) => ({
+    steps: definition.steps.map((step) => ({
       ...step,
-      campos: step.campos.map((field) =>
-        field.tipo === 'turno' ? { ...field, opcoes } : field,
+      fields: step.fields.map((field) =>
+        field.type === 'turno' ? { ...field, options } : field,
       ),
     })),
   }

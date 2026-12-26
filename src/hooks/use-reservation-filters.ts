@@ -7,14 +7,14 @@ import {
 const TEXT = parseAsString.withDefault('')
 
 const PARSERS = {
-  busca: TEXT,
-  de: TEXT,
-  ate: TEXT,
-  ambiente: TEXT,
-  tipo: TEXT,
+  search: TEXT,
+  from: TEXT,
+  to: TEXT,
+  room: TEXT,
+  type: TEXT,
   status: TEXT,
-  pagina: parseAsInteger,
-} satisfies Record<FilterName | 'pagina', unknown>
+  page: parseAsInteger,
+} satisfies Record<FilterName | 'page', unknown>
 
 export function useReservationFilters() {
   const [filters, setFilters] = useQueryStates(PARSERS)
@@ -23,7 +23,7 @@ export function useReservationFilters() {
     filters,
     activeCount: FILTER_NAMES.filter((name) => filters[name]).length,
     setFilter: (name: FilterName, value: string) =>
-      setFilters({ [name]: value || null, pagina: null }),
+      setFilters({ [name]: value || null, page: null }),
     clearFilters: () => setFilters(null),
   }
 }

@@ -24,7 +24,7 @@ const toAnnouncement = ({
 }: AnnouncementRow): Announcement => ({
   ...announcement,
   media: media && {
-    kind: getMediaKind(media.contentType) ?? 'imagem',
+    kind: getMediaKind(media.contentType) ?? 'image',
     url: `/api/comunicados/${announcement.id}/midia?v=${media.updatedAt.getTime()}`,
   },
   ...(_count && { viewCount: _count.views }),

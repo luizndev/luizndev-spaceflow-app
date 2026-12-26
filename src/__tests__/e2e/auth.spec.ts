@@ -20,7 +20,7 @@ test('a API exige sessão e recusa cookie forjado', async ({ request }) => {
   const headers = {
     Cookie: 'portal_session=eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIn0.',
   }
-  for (const path of ['/api/perfil/dados', '/api/pedidos/pdf?codigo=EQP-1']) {
+  for (const path of ['/api/perfil/dados', '/api/pedidos/pdf?code=EQP-1']) {
     expect((await request.get(path)).status()).toBe(401)
     expect((await request.get(path, { headers })).status()).toBe(401)
   }

@@ -120,7 +120,7 @@ export function ReservationDetails({
       </DialogTrigger>
       <DialogContent className="max-h-[92svh] overflow-y-auto pb-0 sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{form.nome}</DialogTitle>
+          <DialogTitle>{form.name}</DialogTitle>
           <DialogDescription asChild>
             <div className="flex flex-wrap items-center gap-3">
               <span className="font-mono">{token}</span>

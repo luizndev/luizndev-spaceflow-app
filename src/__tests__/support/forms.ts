@@ -10,8 +10,8 @@ export const seedForms = (): ReservationForm[] =>
   seed.map((form, index) =>
     formSchema.parse({
       ...structuredClone(form),
-      ordem: index + 1,
-      ativo: true,
+      position: index + 1,
+      isActive: true,
     }),
   )
 
@@ -25,6 +25,6 @@ export function getOpenForm(id: string) {
   const form = getSeedForm(id)
   return {
     ...form,
-    definicao: withShiftOptions(form.definicao, defaultShifts()),
+    definition: withShiftOptions(form.definition, defaultShifts()),
   }
 }

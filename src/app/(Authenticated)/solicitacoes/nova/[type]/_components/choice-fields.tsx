@@ -53,23 +53,23 @@ interface OptionListProps {
 }
 
 function OptionList({ field, type, isChecked, onToggle }: OptionListProps) {
-  const groups = field.opcoes ?? []
+  const groups = field.options ?? []
   const hasGroups = groups.length > 1
 
-  return groups.map(({ grupo, itens }) => (
+  return groups.map(({ group, items }) => (
     <div
-      key={grupo}
+      key={group}
       role={hasGroups ? 'group' : undefined}
-      aria-label={hasGroups ? grupo : undefined}
+      aria-label={hasGroups ? group : undefined}
     >
       {hasGroups && (
         <p className="mt-2 px-2 text-xs font-medium text-muted-foreground">
-          {grupo}
+          {group}
         </p>
       )}
-      {itens.map(({ valor, rotulo }) => (
+      {items.map(({ value, label: optionLabel }) => (
         <label
-          key={valor}
+          key={value}
           className={cn(
             'flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-sm transition-colors hover:bg-muted',
             RING,
@@ -78,11 +78,11 @@ function OptionList({ field, type, isChecked, onToggle }: OptionListProps) {
           <input
             type={type}
             name={field.id}
-            checked={isChecked(valor)}
-            onChange={() => onToggle(valor)}
+            checked={isChecked(value)}
+            onChange={() => onToggle(value)}
             className="size-4 shrink-0 accent-primary outline-none"
           />
-          {rotulo}
+          {optionLabel}
         </label>
       ))}
     </div>
@@ -98,7 +98,7 @@ export function RadioInput({
       <OptionList
         field={field}
         type="radio"
-        isChecked={(valor) => valor === value}
+        isChecked={(optionValue) => optionValue === value}
         onToggle={onChange}
       />
     </FieldSet>
@@ -110,12 +110,12 @@ export function CheckboxInput({
   common: { value, onChange, ...common },
 }: ChoiceInputProps) {
   const selected = Array.isArray(value) ? value : []
-  const toggle = (valor: string) =>
+  const toggle = (value: string) =>
     onChange(
       getOptions(field)
-        .map((option) => option.valor)
+        .map((option) => option.value)
         .filter((option) =>
-          option === valor
+          option === value
             ? !selected.includes(option)
             : selected.includes(option),
         ),
@@ -126,7 +126,7 @@ export function CheckboxInput({
       <OptionList
         field={field}
         type="checkbox"
-        isChecked={(valor) => selected.includes(valor)}
+        isChecked={(value) => selected.includes(value)}
         onToggle={toggle}
       />
     </FieldSet>
@@ -143,9 +143,7 @@ export function ScaleInput({
   return (
     <FieldSet {...common}>
       <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        {field.rotuloMinimo && (
-          <span className="mr-1">{field.rotuloMinimo}</span>
-        )}
+        {field.minLabel && <span className="mr-1">{field.minLabel}</span>}
         {getSteps(field).map((step) => (
           <label
             key={step}
@@ -164,9 +162,7 @@ export function ScaleInput({
             {step}
           </label>
         ))}
-        {field.rotuloMaximo && (
-          <span className="ml-1">{field.rotuloMaximo}</span>
-        )}
+        {field.maxLabel && <span className="ml-1">{field.maxLabel}</span>}
       </div>
     </FieldSet>
   )

@@ -4,29 +4,29 @@ import { formatData } from '@/utils/format'
 type ReservationRow = [label: string, value: string]
 
 export function getReservationRows({
-  professor,
-  ambiente,
-  data,
-  respostas,
-  solicitadaEm,
+  requester,
+  room,
+  date,
+  answers,
+  requestedAt,
 }: Pick<
   Reservation,
-  'professor' | 'ambiente' | 'data' | 'respostas' | 'solicitadaEm'
+  'requester' | 'room' | 'date' | 'answers' | 'requestedAt'
 >): ReservationRow[] {
   return [
-    ...(professor
+    ...(requester
       ? [
           [
             'Solicitante',
-            `${professor.name} (${professor.email})`,
+            `${requester.name} (${requester.email})`,
           ] satisfies ReservationRow,
         ]
       : []),
-    ['Ambiente', ambiente],
-    ['Data', formatData(data)],
-    ...respostas.map(
-      ({ rotulo, valor }) => [rotulo, valor] satisfies ReservationRow,
+    ['Ambiente', room],
+    ['Data', formatData(date)],
+    ...answers.map(
+      ({ label, value }) => [label, value] satisfies ReservationRow,
     ),
-    ['Pedido em', formatData(solicitadaEm)],
+    ['Pedido em', formatData(requestedAt)],
   ]
 }

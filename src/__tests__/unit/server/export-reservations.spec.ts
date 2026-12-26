@@ -16,18 +16,18 @@ const reservation = (
   token: string,
   userId = 'ana',
   formId = 'salas',
-  respostas: Partial<Answer>[] = [{ rotulo: 'Observação', valor: 'Não há' }],
+  answers: Partial<Answer>[] = [{ label: 'Observação', value: 'Não há' }],
 ) =>
   partial<OwnedReservation>({
     token,
     userId,
-    form: { id: formId, nome: 'Salas com computadores' },
+    form: { id: formId, name: 'Salas com computadores' },
     status: 'Confirmado',
-    ambiente: 'Laboratório 1',
-    data: '2027-01-20',
-    solicitadaEm: '2026-12-25',
-    professor: { name: 'Ana Souza', email: 'ana@kroton.com.br' },
-    respostas,
+    room: 'Laboratório 1',
+    date: '2027-01-20',
+    requestedAt: '2026-12-25',
+    requester: { name: 'Ana Souza', email: 'ana@kroton.com.br' },
+    answers,
   })
 const items = [
   reservation('IT-1'),
@@ -99,8 +99,8 @@ it('cada pedido começa numa página, e uma resposta enorme continua na seguinte
   expect(Buffer.from(pdf.subarray(0, 5)).toString()).toBe('%PDF-')
   expect(countPages(pdf)).toBe(3)
   const long = reservation('IT-3', 'ana', 'salas', [
-    { rotulo: 'Texto', valor: 'Uma frase comprida. '.repeat(600) },
-    { rotulo: 'Depois', valor: 'fim' },
+    { label: 'Texto', value: 'Uma frase comprida. '.repeat(600) },
+    { label: 'Depois', value: 'fim' },
   ])
   const pages = countPages(
     await createReservationsPdf([long], { author: 'Edu' }),

@@ -56,26 +56,24 @@ model UserPhoto {
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-model FormReserva {
+model Form {
   id           String        @id
-  nome         String
-  descricao    String
-  definicao    Json
-  ordem        Int           @default(0)
-  ativo        Boolean       @default(true)
-  criadoEm     DateTime      @default(now())
-  atualizadoEm DateTime      @default(now()) @updatedAt
+  name         String
+  description  String
+  definition   Json
+  position     Int           @default(0)
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @default(now()) @updatedAt
   reservations Reservation[]
   editors      FormEditor[]
-
-  @@map("forms_reserva")
 }
 
 model FormEditor {
   userId String
   formId String
-  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  form   FormReserva @relation(fields: [formId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  form   Form   @relation(fields: [formId], references: [id], onDelete: Cascade)
 
   @@id([userId, formId])
 }
@@ -84,22 +82,22 @@ model Reservation {
   id             String            @id @default(cuid())
   token          String            @unique
   status         ReservationStatus @default(AGUARDANDO_CONFIRMACAO)
-  data           DateTime          @db.Date
-  ambiente       String
-  respostas      Json              @default("[]")
+  date           DateTime          @db.Date
+  room           String
+  answers        Json              @default("[]")
   labSlot        String?           @unique
   createdAt      DateTime          @default(now())
   userId         String
   formId         String
   user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  form           FormReserva       @relation(fields: [formId], references: [id])
-  roteiro        Roteiro?
+  form           Form              @relation(fields: [formId], references: [id])
+  attachment     Attachment?
   calendarEvent  CalendarEvent?
   idempotencyKey String?
 
   @@unique([userId, idempotencyKey])
-  @@index([userId, data])
-  @@index([formId, data])
+  @@index([userId, date])
+  @@index([formId, date])
 }
 
 model ReservationCounter {
@@ -121,7 +119,7 @@ model Notice {
   @@index([publishedAt])
 }
 
-model Roteiro {
+model Attachment {
   reservationId String      @id
   fileName      String
   contentType   String

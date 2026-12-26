@@ -44,11 +44,11 @@ export function createReviewUseCases({
 }: Dependencies) {
   async function queueInvite(
     { calendarEvents }: Repositories,
-    { token, data }: ReservationForReview,
+    { token, date }: ReservationForReview,
     status: ReservationStatus,
   ) {
     if (status !== 'CONFIRMADO') return calendarEvents.requeue(token)
-    if (!calendar.isConfigured || data < today()) return false
+    if (!calendar.isConfigured || date < today()) return false
     if (!(await calendarEvents.getTemplate()).isActive) return false
     await calendarEvents.queue(token)
     return true
@@ -60,17 +60,17 @@ export function createReviewUseCases({
     status: ReservationStatus,
   ) {
     if (status === 'NEGADO') return null
-    const { bloqueio } = reservation.form.definicao
-    if (reservation.status === 'NEGADO' && bloqueio !== 'nenhum') {
+    const { lock } = reservation.form.definition
+    if (reservation.status === 'NEGADO' && lock !== 'nenhum') {
       const busyRooms = toBusyRooms(
-        await repository.listBusyRooms(reservation.formId, reservation.data),
+        await repository.listBusyRooms(reservation.formId, reservation.date),
       )
       if (
         isRoomBusy(
           {
-            ambiente: reservation.ambiente,
-            turno: getShift(reservation),
-            bloqueio,
+            room: reservation.room,
+            shift: getShift(reservation),
+            lock,
           },
           busyRooms,
         )
@@ -78,7 +78,7 @@ export function createReviewUseCases({
         throw new ConflictError(ROOM_TAKEN_ON_REVIEW)
       }
     }
-    return getRoomSlot({ ...reservation, bloqueio })
+    return getRoomSlot({ ...reservation, lock })
   }
 
   return {

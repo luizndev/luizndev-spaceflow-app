@@ -19,26 +19,25 @@ export type FormValues = Record<string, FieldValue>
 
 export type Values = Record<string, unknown>
 
-export const isInput = ({ tipo }: FormField) => tipo !== 'aviso'
+export const isInput = ({ type }: FormField) => type !== 'aviso'
 
 export const isChosen = (value: unknown, option: string) =>
   Array.isArray(value) ? value.includes(option) : value === option
 
-export const getScaleSize = ({
-  maximo = DEFAULT_SCALE,
-}: Pick<FormField, 'maximo'>) => maximo
+export const getScaleSize = ({ max = DEFAULT_SCALE }: Pick<FormField, 'max'>) =>
+  max
 
 export function isVisible(
   field: FormField,
   definition: FormDefinition,
   values: Values,
 ): boolean {
-  if (!field.mostrarQuando) return true
-  const { campo, valor } = field.mostrarQuando
-  const source = getFields(definition).find(({ id }) => id === campo)
+  if (!field.showWhen) return true
+  const { field: sourceId, value } = field.showWhen
+  const source = getFields(definition).find(({ id }) => id === sourceId)
   return (
     source !== undefined &&
-    isChosen(values[campo], valor) &&
+    isChosen(values[sourceId], value) &&
     isVisible(source, definition, values)
   )
 }
@@ -50,28 +49,28 @@ export const getVisibleFields = (definition: FormDefinition, values: Values) =>
 
 export function getMinimumDays(definition: FormDefinition, values: Values) {
   const chosen = getVisibleFields(definition, values).flatMap((field) =>
-    getOptions(field).filter(({ valor }) => isChosen(values[field.id], valor)),
+    getOptions(field).filter(({ value }) => isChosen(values[field.id], value)),
   )
   return Math.max(
-    definition.antecedenciaDias,
-    ...chosen.map(({ antecedenciaDias = 0 }) => antecedenciaDias),
+    definition.leadDays,
+    ...chosen.map(({ leadDays = 0 }) => leadDays),
   )
 }
 
 export function getAvailableGroups(
-  field: Pick<FormField, 'opcoes'>,
+  field: Pick<FormField, 'options'>,
   date?: string,
 ): OptionGroup[] {
   const weekday = date ? getWeekday(date) : null
-  return (field.opcoes ?? [])
-    .map(({ grupo, itens }) => ({
-      grupo,
-      itens: itens.filter(
-        ({ diasIndisponiveis = [] }) =>
-          weekday === null || !diasIndisponiveis.includes(weekday),
+  return (field.options ?? [])
+    .map(({ group, items }) => ({
+      group,
+      items: items.filter(
+        ({ unavailableDays = [] }) =>
+          weekday === null || !unavailableDays.includes(weekday),
       ),
     }))
-    .filter(({ itens }) => itens.length > 0)
+    .filter(({ items }) => items.length > 0)
 }
 
 export const EMPTY_VALUES: Partial<Record<FieldType, FieldValue>> = {
@@ -83,9 +82,9 @@ export const getInitialValues = (definition: FormDefinition): FormValues =>
   Object.fromEntries([
     ...getFields(definition)
       .filter(isInput)
-      .map(({ id, tipo }): [string, FieldValue] => [
+      .map(({ id, type }): [string, FieldValue] => [
         id,
-        EMPTY_VALUES[tipo] === undefined ? '' : EMPTY_VALUES[tipo],
+        EMPTY_VALUES[type] === undefined ? '' : EMPTY_VALUES[type],
       ]),
     ['terms', false],
   ])
@@ -95,11 +94,11 @@ export function getAnswerText(
   value: string | string[] | File,
 ) {
   const getLabel = (chosen: string) =>
-    getOptions(field).find(({ valor }) => valor === chosen)?.rotulo ?? chosen
+    getOptions(field).find(({ value }) => value === chosen)?.label ?? chosen
   if (value instanceof File) return value.name
   if (Array.isArray(value)) return value.map(getLabel).join(', ')
-  if (field.tipo === 'dia') return formatData(value)
-  if (HAS_SCALE.includes(field.tipo))
+  if (field.type === 'dia') return formatData(value)
+  if (HAS_SCALE.includes(field.type))
     return `${value} de ${getScaleSize(field)}`
   return getLabel(value)
 }
@@ -113,21 +112,21 @@ export function buildAnswers(
   values: Values,
 ): Answer[] {
   return getVisibleFields(definition, values)
-    .filter(({ id }) => !['data', 'ambiente'].includes(id))
+    .filter(({ id }) => !['date', 'room'].includes(id))
     .flatMap((field) => {
       const value = values[field.id]
       if (!hasAnswer(value)) return []
-      const { id, rotulo, papel } = field
-      const turno = getOptions(field).find(
-        ({ valor }) => valor === value,
-      )?.turno
+      const { id, label, role } = field
+      const shift = getOptions(field).find(
+        ({ value: optionValue }) => optionValue === value,
+      )?.shift
       return [
         {
           id,
-          rotulo,
-          valor: getAnswerText(field, value),
-          ...(papel && { papel }),
-          ...(turno && { turno }),
+          label,
+          value: getAnswerText(field, value),
+          ...(role && { role }),
+          ...(shift && { shift }),
         },
       ]
     })

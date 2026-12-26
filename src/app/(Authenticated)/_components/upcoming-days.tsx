@@ -12,7 +12,7 @@ import { cn } from '@/utils/cn'
 
 const MAX_PER_DAY = 4
 
-function DayCard({ data, reservations }: DayGroup) {
+function DayCard({ date, reservations }: DayGroup) {
   const items = sortByTime(reservations)
     .slice(0, MAX_PER_DAY)
     .map((item) => ({ ...item, title: getAgendaItem(item.reservation).title }))
@@ -21,7 +21,7 @@ function DayCard({ data, reservations }: DayGroup) {
   return (
     <article className="min-w-0 overflow-hidden rounded-xl border bg-card">
       <header className="flex items-center justify-between gap-4 border-b bg-muted px-5 py-3">
-        <h3 className="font-semibold">{formatWeekdayAndDate(data)}</h3>
+        <h3 className="font-semibold">{formatWeekdayAndDate(date)}</h3>
         <span className="text-xs text-muted-foreground">
           {reservations.length}{' '}
           {reservations.length === 1 ? 'reserva' : 'reservas'}
@@ -42,14 +42,14 @@ function DayCard({ data, reservations }: DayGroup) {
                   aria-hidden="true"
                   className={cn(
                     'size-2 shrink-0 rounded-full',
-                    FORM_COLOR_CLASSES[reservation.form.cor],
+                    FORM_COLOR_CLASSES[reservation.form.color],
                   )}
                 />
                 <span className="truncate">{title}</span>
               </p>
               <p className="truncate text-sm text-muted-foreground">
-                {title !== reservation.ambiente && `${reservation.ambiente} · `}
-                {reservation.professor?.name}
+                {title !== reservation.room && `${reservation.room} · `}
+                {reservation.requester?.name}
                 {reservation.status === STATUS_LABELS.AGUARDANDO_CONFIRMACAO &&
                   ' · Aguardando'}
               </p>
@@ -82,7 +82,7 @@ export function UpcomingDays({ days }: { days: DayGroup[] }) {
       {days.length > 0 ? (
         <div className="grid items-start gap-4 lg:grid-cols-2">
           {days.map((day) => (
-            <DayCard key={day.data} {...day} />
+            <DayCard key={day.date} {...day} />
           ))}
         </div>
       ) : (

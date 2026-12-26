@@ -35,13 +35,13 @@ export function getShiftSlot(id: string) {
 }
 
 export function shiftAnswer(id: string): Answer {
-  const turno = getShiftSlot(id)
-  const papel: FieldRole = 'periodo'
+  const shift = getShiftSlot(id)
+  const role: FieldRole = 'periodo'
   return {
-    id: 'turno',
-    rotulo: 'Turno',
-    valor: formatShift(turno),
-    papel,
-    turno,
+    id: 'shift',
+    label: 'Turno',
+    value: formatShift(shift),
+    role,
+    shift,
   }
 }

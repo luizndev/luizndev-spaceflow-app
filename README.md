@@ -118,25 +118,25 @@ O menu só esconde os links. O acesso é conferido no servidor, em cada página 
 
 ## Formulários dinâmicos
 
-Cada tipo de reserva é uma linha de `forms_reserva`: `id` (o endereço), `nome`, `descricao` e `definicao`,
+Cada tipo de reserva é uma linha de `Form`: `id` (o endereço), `name`, `description` e `definition`,
 um JSON com etapas, campos, opções e regras. A tela, a validação no navegador e no servidor e o e-mail
 saem desse JSON. Edite em **Reservas > Formulários**, clicando em cada pergunta ou direto no JSON.
 
-| Chave da definição  | O que faz                                                                                                                |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `prefixo`           | Começo do código do pedido (`IT-1`, `IT-2`...; cada prefixo tem a sua sequência)                                         |
-| `antecedenciaDias`  | Prazo mínimo; uma opção pode pedir mais (`antecedenciaDias` nela)                                                        |
-| `bloqueio`          | `nenhum`, `dia` ou `turno`: quando o ambiente fica reservado para um pedido só                                           |
-| `forumPorEmail`     | Manda cópia do pedido para `RESERVATION_COPY_EMAILS`                                                                     |
-| `etapas[].campos[]` | `tipo`, `rotulo`, `obrigatorio`, `opcoes`, `mostrarQuando`, `papel`, `largura`, `maximo`, `rotuloMinimo`, `rotuloMaximo` |
+| Chave da definição | O que faz                                                                                          |
+| ------------------ | -------------------------------------------------------------------------------------------------- |
+| `prefix`           | Começo do código do pedido (`IT-1`, `IT-2`...; cada prefixo tem a sua sequência)                   |
+| `leadDays`         | Prazo mínimo; uma opção pode pedir mais (`leadDays` nela)                                          |
+| `lock`             | `nenhum`, `dia` ou `turno`: quando o ambiente fica reservado para um pedido só                     |
+| `emailForum`       | Manda cópia do pedido para `RESERVATION_COPY_EMAILS`                                               |
+| `steps[].fields[]` | `type`, `label`, `required`, `options`, `showWhen`, `role`, `width`, `max`, `minLabel`, `maxLabel` |
 
-O campo `turno` recebe as opções de **Configurações > Turnos**, então não tem `opcoes` no JSON.
+O campo `shift` recebe as opções de **Configurações > Turnos**, então não tem `options` no JSON.
 
 Tipos: `texto`, `paragrafo`, `numero`, `escolha`, `caixas`, `selecao`, `laboratorio` (espaço com foto), `arquivo`,
 `escala`, `classificacao`, `dia`, `horario`, `aviso`, `data` (a data da reserva) e `turno`. `arquivo` aceita PDF, imagem,
 Word, Excel e PowerPoint de até 4 MB; o conteúdo é conferido no servidor.
 
-Todo formulário tem os campos `data`, `turno` e `ambiente`. O formato completo está em
+Todo formulário tem os campos `date`, `shift` e `room`. As chaves são em inglês; os valores, em português. O formato completo está em
 `src/schemas/form-definition.schema.ts`. Cada pedido guarda as respostas com o rótulo da época, então
 editar um formulário não muda pedidos antigos.
 
@@ -156,7 +156,7 @@ ocupam o dia todo.
 | ----------------------------------------------------------------------- | --------------------------------- |
 | Login só com conta Microsoft `@kroton.com.br` ou `@cogna.com.br`        | `src/modules/auth`                |
 | Sem reservas em fins de semana e feriados nacionais fixos               | `reservation-dates.ts`            |
-| Prazo, dias de funcionamento e campos obrigatórios de cada formulário   | `forms_reserva`                   |
+| Prazo, dias de funcionamento e campos obrigatórios de cada formulário   | `Form`                            |
 | Todo formulário pergunta o turno, e os turnos ativos não se cruzam      | `manage-shifts.use-case.ts`       |
 | Um pedido por ambiente bloqueado, garantido pelo banco (`labSlot`)      | `room-lock.ts`                    |
 | O mesmo envio repetido vira um pedido só (`Idempotency-Key`)            | `create-reservation.use-case.ts`  |
@@ -166,7 +166,7 @@ ocupam o dia todo.
 
 Se duas pessoas pedem o mesmo espaço ao mesmo tempo, o índice único de `labSlot` aceita a primeira. A transação da
 segunda é desfeita inteira (pedido, código, auditoria e webhook) e ela recebe um 409 com o aviso de que o espaço não está
-mais disponível. Vale para formulários com `bloqueio` `dia` ou `turno`.
+mais disponível. Vale para formulários com `lock` `dia` ou `turno`.
 
 ## Início de quem administra
 

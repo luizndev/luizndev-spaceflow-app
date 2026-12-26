@@ -39,15 +39,15 @@ function FormHeader({
       <LineInput
         aria-label="Nome do formulário"
         placeholder="Formulário sem nome"
-        value={form.nome}
+        value={form.name}
         onChange={rename}
         className="text-2xl font-medium tracking-[-0.03em] sm:text-3xl"
       />
       <LineInput
         aria-label="Descrição do formulário"
         placeholder="Descrição que aparece no card"
-        value={form.descricao}
-        onChange={(descricao) => update({ descricao })}
+        value={form.description}
+        onChange={(description) => update({ description })}
         className="mt-1 text-sm text-muted-foreground"
       />
     </div>
@@ -55,7 +55,7 @@ function FormHeader({
 }
 
 export function QuestionsTab({ editor }: { editor: FormEditorState }) {
-  const { definicao, setDefinition, insert } = editor
+  const { definition, setDefinition, insert } = editor
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, {
@@ -74,16 +74,16 @@ export function QuestionsTab({ editor }: { editor: FormEditorState }) {
         onDragEnd={({ active, over }) => {
           if (over)
             setDefinition(
-              moveField(definicao, String(active.id), String(over.id)),
+              moveField(definition, String(active.id), String(over.id)),
             )
         }}
       >
         <SortableContext
-          items={getFields(definicao).map(({ id }) => id)}
+          items={getFields(definition).map(({ id }) => id)}
           strategy={verticalListSortingStrategy}
         >
           <div className="flex flex-col gap-8">
-            {definicao.etapas.map((step, index) => (
+            {definition.steps.map((step, index) => (
               <StepSection
                 key={index}
                 editor={editor}
@@ -100,7 +100,7 @@ export function QuestionsTab({ editor }: { editor: FormEditorState }) {
         className="h-12 cursor-pointer rounded-xl border border-dashed text-muted-foreground"
         onClick={() =>
           insert(
-            addField(definicao, { stepIndex: definicao.etapas.length - 1 }),
+            addField(definition, { stepIndex: definition.steps.length - 1 }),
           )
         }
       >

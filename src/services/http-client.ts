@@ -67,7 +67,7 @@ export function sendDataAndFile<T = unknown>(
   headers?: Record<string, string>,
 ) {
   const body = new FormData()
-  body.append('dados', JSON.stringify(data))
-  if (file) body.append('arquivo', file)
+  body.append('data', JSON.stringify(data))
+  if (file) body.append('file', file)
   return request<T>(path, { method, body, headers })
 }

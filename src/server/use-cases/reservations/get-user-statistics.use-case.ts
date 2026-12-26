@@ -21,11 +21,11 @@ export function createGetUserStatistics({
     return buildStatistics(
       items,
       today(),
-      allForms.map(({ id, nome, ativo, definicao }) => ({
+      allForms.map(({ id, name, isActive, definition }) => ({
         id,
-        nome,
-        ativo,
-        cor: definicao.cor,
+        name,
+        isActive,
+        color: definition.color,
       })),
     )
   }

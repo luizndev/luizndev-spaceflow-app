@@ -13,10 +13,10 @@ export function createFindOpenForm({ forms, shifts }: Dependencies) {
       forms.findById(id),
       shifts.listActive(),
     ])
-    if (!form?.ativo) return null
+    if (!form?.isActive) return null
     return {
       ...form,
-      definicao: withShiftOptions(form.definicao, activeShifts),
+      definition: withShiftOptions(form.definition, activeShifts),
     }
   }
 }

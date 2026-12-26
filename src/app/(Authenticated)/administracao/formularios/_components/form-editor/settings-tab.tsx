@@ -65,7 +65,7 @@ function ColorPicker({ value, onChange }: ColorPickerProps) {
 }
 
 export function SettingsTab({ editor }: { editor: FormEditorState }) {
-  const { form, definicao, isNew, update, setDefinition, updateDefinition } =
+  const { form, definition, isNew, update, setDefinition, updateDefinition } =
     editor
 
   return (
@@ -75,14 +75,14 @@ export function SettingsTab({ editor }: { editor: FormEditorState }) {
           <p className="text-sm font-medium">Foto do card</p>
           <PhotoPicker
             label="Trocar a foto do card"
-            value={definicao.imagem}
-            onChange={(imagem) => updateDefinition({ imagem })}
+            value={definition.image}
+            onChange={(image) => updateDefinition({ image })}
             className="aspect-video w-full max-w-60 rounded-lg"
           />
         </div>
         <ColorPicker
-          value={definicao.cor}
-          onChange={(cor) => updateDefinition({ cor })}
+          value={definition.color}
+          onChange={(color) => updateDefinition({ color })}
         />
         <InputField
           id="endereco"
@@ -97,8 +97,10 @@ export function SettingsTab({ editor }: { editor: FormEditorState }) {
           label="Posição na tela"
           help="Ordem dos cards em Nova solicitação: o menor número vem primeiro."
           type="number"
-          value={form.ordem ?? ''}
-          onChange={({ target }) => update({ ordem: toNumber(target.value) })}
+          value={form.position ?? ''}
+          onChange={({ target }) =>
+            update({ position: toNumber(target.value) })
+          }
         />
       </Group>
 
@@ -108,9 +110,9 @@ export function SettingsTab({ editor }: { editor: FormEditorState }) {
           label="Prefixo do código"
           help="Começo do código de cada pedido. Com IT, os pedidos ficam IT-1, IT-2, IT-3..."
           placeholder="Ex.: IT"
-          value={definicao.prefixo}
+          value={definition.prefix}
           onChange={({ target }) =>
-            updateDefinition({ prefixo: target.value.toUpperCase() })
+            updateDefinition({ prefix: target.value.toUpperCase() })
           }
         />
         <InputField
@@ -118,33 +120,33 @@ export function SettingsTab({ editor }: { editor: FormEditorState }) {
           label="Dias de antecedência"
           help="Mínimo de dias entre o pedido e a data da reserva."
           type="number"
-          value={definicao.antecedenciaDias ?? ''}
+          value={definition.leadDays ?? ''}
           onChange={({ target }) =>
-            updateDefinition({ antecedenciaDias: toNumber(target.value) })
+            updateDefinition({ leadDays: toNumber(target.value) })
           }
         />
         <SelectField
           id="bloqueio"
           label="Bloqueio do ambiente"
           help="Impede dois pedidos para o mesmo ambiente no mesmo dia ou turno."
-          value={definicao.bloqueio}
+          value={definition.lock}
           groups={LOCK_GROUPS}
-          onChange={(bloqueio) => updateDefinition({ bloqueio })}
+          onChange={(lock) => updateDefinition({ lock })}
           fieldClassName={WIDE}
         />
         <SwitchField
           id="forum"
           label="Fórum por e-mail"
           help="A equipe recebe uma cópia de cada pedido por e-mail."
-          checked={definicao.forumPorEmail}
-          onChange={(forumPorEmail) => updateDefinition({ forumPorEmail })}
+          checked={definition.emailForum}
+          onChange={(emailForum) => updateDefinition({ emailForum })}
           className={WIDE}
         />
         <TextAreaField
           id="termos"
           label="Termo que o solicitante aceita"
-          value={definicao.termos}
-          onChange={({ target }) => updateDefinition({ termos: target.value })}
+          value={definition.terms}
+          onChange={({ target }) => updateDefinition({ terms: target.value })}
           fieldClassName={WIDE}
         />
       </Group>
@@ -159,8 +161,8 @@ export function SettingsTab({ editor }: { editor: FormEditorState }) {
         </summary>
         <div className="mt-5">
           <FormJsonEditor
-            key={JSON.stringify(definicao)}
-            definicao={definicao}
+            key={JSON.stringify(definition)}
+            definition={definition}
             onApply={setDefinition}
           />
         </div>

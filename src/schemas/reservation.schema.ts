@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { STATUSES } from '@/constants/reservation-status.constants'
 
 export const busyRoomsQuerySchema = z.object({
-  data: z.iso.date('Data inválida'),
+  date: z.iso.date('Data inválida'),
 })
 
 export const reservationStatusSchema = z.object({

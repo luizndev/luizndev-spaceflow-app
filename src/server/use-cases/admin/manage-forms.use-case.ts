@@ -6,11 +6,11 @@ import { AppError } from '@/server/errors/app-error'
 import { parseInput } from '@/server/validation/parse-input'
 
 const CHANGE_LABELS = {
-  nome: 'nome',
-  descricao: 'descrição',
-  ordem: 'posição',
-  ativo: 'situação',
-  definicao: 'campos e regras',
+  name: 'nome',
+  description: 'descrição',
+  position: 'posição',
+  isActive: 'situação',
+  definition: 'campos e regras',
 }
 
 const toComparable = (value: unknown) =>
@@ -35,7 +35,7 @@ export function createFormUseCases({
         await audit.record({
           actor: admin,
           action: 'FORMULARIO_CRIADO',
-          target: form.nome,
+          target: form.name,
         })
         return { id: form.id }
       })
@@ -59,7 +59,7 @@ export function createFormUseCases({
           await audit.record({
             actor: admin,
             action: 'FORMULARIO_ALTERADO',
-            target: form.nome,
+            target: form.name,
             details,
           })
         }

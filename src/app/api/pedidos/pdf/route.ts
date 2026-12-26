@@ -6,7 +6,7 @@ export const GET = handleRoute(
   async (request) => {
     const user = await requireApiUser()
     const { content, fileName } = await container.exportReservations(
-      new URL(request.url).searchParams.getAll('codigo'),
+      new URL(request.url).searchParams.getAll('code'),
       user,
     )
     return new Response(content, {
@@ -18,5 +18,5 @@ export const GET = handleRoute(
       },
     })
   },
-  { limit: 'exportacao' },
+  { limit: 'export' },
 )

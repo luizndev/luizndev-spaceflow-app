@@ -19,5 +19,5 @@ export const GET = handleRoute(
         },
       },
     ),
-  { limit: 'exportacao' },
+  { limit: 'export' },
 )

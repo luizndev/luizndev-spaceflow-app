@@ -1,7 +1,7 @@
 import type { Cache, CacheTopic } from '@/server/ports/cache.port'
 
 const TTL_IN_SECONDS = 60
-const PREFIX = 'spaceflow'
+const PREFIX = 'spaceflow:v2'
 
 export interface KeyValueStore {
   get(key: string): Promise<string | null>
@@ -10,7 +10,7 @@ export interface KeyValueStore {
 }
 
 export function createCache(store: KeyValueStore): Cache {
-  const versionKey = (topic: CacheTopic) => `${PREFIX}:versao:${topic}`
+  const versionKey = (topic: CacheTopic) => `${PREFIX}:version:${topic}`
 
   async function read(topic: CacheTopic, key: string) {
     const version = (await store.get(versionKey(topic))) ?? '0'

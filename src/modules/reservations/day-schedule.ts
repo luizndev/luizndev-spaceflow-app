@@ -36,7 +36,7 @@ export const getMinutesNow = (now = new Date()) =>
   )
 
 export function getTimeRange(
-  reservation: Pick<Reservation, 'respostas'>,
+  reservation: Pick<Reservation, 'answers'>,
 ): TimeRange {
   const start = getAnswerByRole(reservation, 'inicio')
   const end = getAnswerByRole(reservation, 'fim')
@@ -62,11 +62,11 @@ export function getTimeRange(
 export type Moment = 'ENCERRADA' | 'AGORA' | 'DEPOIS'
 
 export function getMoment(
-  { data }: Pick<Reservation, 'data'>,
+  { date }: Pick<Reservation, 'date'>,
   { start, end }: Pick<TimeRange, 'start' | 'end'>,
   { today, minutes }: CampusClock,
 ): Moment {
-  if (data !== today) return data < today ? 'ENCERRADA' : 'DEPOIS'
+  if (date !== today) return date < today ? 'ENCERRADA' : 'DEPOIS'
   if (minutes >= end) return 'ENCERRADA'
   return minutes >= start ? 'AGORA' : 'DEPOIS'
 }
@@ -108,7 +108,7 @@ export function buildDayRows(
         }))
       return { form, ...assignLanes(items.sort(byTime)) }
     })
-    .filter(({ items, form }) => items.length > 0 || form.ativo)
+    .filter(({ items, form }) => items.length > 0 || form.isActive)
 }
 
 export function getDayBounds(rows: DayRow[]) {
@@ -136,7 +136,7 @@ export function getUsage(
 ) {
   const withSpaces = new Set(
     forms
-      .filter(({ espacos, ativo }) => ativo && espacos > 0)
+      .filter(({ spaces, isActive }) => isActive && spaces > 0)
       .map(({ id }) => id),
   )
   const running = reservations.filter(
@@ -147,7 +147,7 @@ export function getUsage(
   const busySpaces = new Set(
     running
       .filter(({ form }) => withSpaces.has(form.id))
-      .map(({ form, ambiente }) => `${form.id}|${ambiente}`),
+      .map(({ form, room }) => `${form.id}|${room}`),
   )
   return { running: running.length, busySpaces: busySpaces.size }
 }

@@ -13,8 +13,8 @@ interface FormGalleryProps {
 
 export function FormGallery({ forms }: FormGalleryProps) {
   const { search, setSearch } = useFormSearch()
-  const matches = forms.filter(({ nome, descricao }) =>
-    matchesWords([nome, descricao], search),
+  const matches = forms.filter(({ name, description }) =>
+    matchesWords([name, description], search),
   )
 
   if (search && matches.length === 0) {

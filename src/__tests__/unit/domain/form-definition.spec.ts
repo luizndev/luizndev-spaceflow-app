@@ -17,17 +17,17 @@ import { getPhotoUrl } from '@/modules/forms/form-photos'
 import { getSeedForm, seedForms } from '../../support/forms'
 
 type Edit = (
-  definicao: FormDefinition,
+  definition: FormDefinition,
   fields: Record<string, FormField>,
 ) => unknown
 
 const change = (edit: Edit, id = 'laboratorio') => {
-  const { definicao } = getSeedForm(id)
+  const { definition } = getSeedForm(id)
   edit(
-    definicao,
-    Object.fromEntries(getFields(definicao).map((field) => [field.id, field])),
+    definition,
+    Object.fromEntries(getFields(definition).map((field) => [field.id, field])),
   )
-  return formDefinitionSchema.safeParse(definicao).error?.issues[0].message
+  return formDefinitionSchema.safeParse(definition).error?.issues[0].message
 }
 
 it('os formulários da migração são válidos', () => {
@@ -45,70 +45,65 @@ it.each<[string, Edit, RegExp]>([
   ['código reservado', (_, { alunos }) => (alunos.id = 'terms'), /reservado/],
   [
     'sem data',
-    (definicao) => definicao.etapas[0].campos.shift(),
+    (definition) => definition.steps[0].fields.shift(),
     /campo de data/,
   ],
-  [
-    'ambiente opcional',
-    (_, { ambiente }) => (ambiente.obrigatorio = false),
-    /"ambiente"/,
-  ],
+  ['ambiente opcional', (_, { room }) => (room.required = false), /"room"/],
   [
     'ambiente que some',
-    (_, { ambiente }) =>
-      (ambiente.mostrarQuando = { campo: 'software', valor: 'Office' }),
-    /"ambiente"/,
+    (_, { room }) => (room.showWhen = { field: 'software', value: 'Office' }),
+    /"room"/,
   ],
   [
     'lista sem opções',
-    (_, { software }) => (software.opcoes = []),
+    (_, { software }) => (software.options = []),
     /Adicione opções/,
   ],
   [
     'opções repetidas',
-    (_, { equipamento }) => equipamento.opcoes!.push(equipamento.opcoes![0]),
+    (_, { equipamento }) => equipamento.options!.push(equipamento.options![0]),
     /repetidas/,
   ],
   [
     'condição para opção que não existe',
-    (_, { link }) => (link.mostrarQuando!.valor = 'X'),
+    (_, { link }) => (link.showWhen!.value = 'X'),
     /depende/,
   ],
   [
     'condição para campo que vem depois',
     (_, { modalidade }) =>
-      (modalidade.mostrarQuando = { campo: 'software', valor: 'Office' }),
+      (modalidade.showWhen = { field: 'software', value: 'Office' }),
     /depende/,
   ],
   [
     'turno opcional',
-    (_, { turno }) => (turno.obrigatorio = false),
+    (_, { shift }) => (shift.required = false),
     /obrigatório de turno/,
   ],
   [
     'turno escrito à mão',
-    (_, { turno }) => (turno.tipo = 'texto'),
+    (_, { shift }) => (shift.type = 'texto'),
     /obrigatório de turno/,
   ],
   [
     'outra pergunta como turno',
-    (_, { modalidade }) => (modalidade.papel = 'periodo'),
+    (_, { modalidade }) => (modalidade.role = 'periodo'),
     /Só a pergunta de turno/,
   ],
   [
     'hora de início em pergunta de texto',
-    (_, { modalidade }) => (modalidade.papel = 'inicio'),
+    (_, { modalidade }) => (modalidade.role = 'inicio'),
     /tipo Horário/,
   ],
   [
     'hora de início sem a de fim',
     (_, { modalidade }) =>
-      Object.assign(modalidade, { tipo: 'horario', papel: 'inicio' }),
+      Object.assign(modalidade, { type: 'horario', role: 'inicio' }),
     /Hora de fim/,
   ],
   [
     'foto fora da lista',
-    (definicao) => (definicao.imagem = '../../segredo'),
+    (definition) => (definition.image = '../../segredo'),
     /foto/,
   ],
 ])('recusa %s', (_, edit, message) => {
@@ -117,9 +112,9 @@ it.each<[string, Edit, RegExp]>([
 
 it('aceita foto enviada pela administração', () => {
   expect(
-    change((definicao) => (definicao.imagem = 'enviada:abc123')),
+    change((definition) => (definition.image = 'enviada:abc123')),
   ).toBeUndefined()
-  expect(change((definicao) => (definicao.imagem = 'enviada:../x'))).toMatch(
+  expect(change((definition) => (definition.image = 'enviada:../x'))).toMatch(
     /foto/,
   )
   expect(getPhotoUrl('enviada:abc123')).toBe('/api/fotos/abc123')
@@ -128,13 +123,13 @@ it('aceita foto enviada pela administração', () => {
 
 it('bloquear exige ambiente de lista', () => {
   expect(
-    change((definicao) => (definicao.bloqueio = 'dia'), 'equipamento'),
+    change((definition) => (definition.lock = 'dia'), 'equipamento'),
   ).toMatch(/lista ou espaço com foto/)
 })
 
 it('diz em que etapa e campo está o problema', () => {
   const form = getSeedForm('equipamento')
-  form.definicao.etapas[1].campos[0].rotulo = ''
+  form.definition.steps[1].fields[0].label = ''
   expect(getFormProblems(form)).toContain(
     'Etapa 2, pergunta 1: Preencha a pergunta',
   )
@@ -148,26 +143,24 @@ it('cria códigos e endereços a partir do nome', () => {
 })
 
 it('dá nome aos campos novos e mantém a condição que depende deles', () => {
-  const etapas = [
+  const steps = [
     {
-      campos: [
-        { id: 'campo', rotulo: 'Precisa de apoio?' },
+      fields: [
+        { id: 'campo', label: 'Precisa de apoio?' },
         {
           id: 'campo2',
-          rotulo: 'Qual apoio',
-          mostrarQuando: { campo: 'campo', valor: 'Sim' },
+          label: 'Qual apoio',
+          showWhen: { field: 'campo', value: 'Sim' },
         },
       ],
     },
   ]
-  expect(getFields(nameNewFields(partial<FormDefinition>({ etapas })))).toEqual(
-    [
-      { id: 'precisaDeApoio', rotulo: 'Precisa de apoio?' },
-      {
-        id: 'qualApoio',
-        rotulo: 'Qual apoio',
-        mostrarQuando: { campo: 'precisaDeApoio', valor: 'Sim' },
-      },
-    ],
-  )
+  expect(getFields(nameNewFields(partial<FormDefinition>({ steps })))).toEqual([
+    { id: 'precisaDeApoio', label: 'Precisa de apoio?' },
+    {
+      id: 'qualApoio',
+      label: 'Qual apoio',
+      showWhen: { field: 'precisaDeApoio', value: 'Sim' },
+    },
+  ])
 })

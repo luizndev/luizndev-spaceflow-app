@@ -4,16 +4,16 @@ import type {
 } from '@/schemas/form-definition.schema'
 import type { FieldRole } from '@/constants/form-options.constants'
 
-export const getFields = (definition: Pick<FormDefinition, 'etapas'>) =>
-  definition.etapas.flatMap(({ campos }) => campos)
+export const getFields = (definition: Pick<FormDefinition, 'steps'>) =>
+  definition.steps.flatMap(({ fields }) => fields)
 
-export const getOptions = (item: Pick<FormField, 'opcoes'>) =>
-  (item.opcoes ?? []).flatMap(({ itens }) => itens)
+export const getOptions = (item: Pick<FormField, 'options'>) =>
+  (item.options ?? []).flatMap(({ items }) => items)
 
 export const findFieldByRole = (
-  definition: Pick<FormDefinition, 'etapas'>,
+  definition: Pick<FormDefinition, 'steps'>,
   role: FieldRole,
-) => getFields(definition).find(({ papel }) => papel === role)
+) => getFields(definition).find(({ role: fieldRole }) => fieldRole === role)
 
-export const findFileField = (definition: Pick<FormDefinition, 'etapas'>) =>
-  getFields(definition).find(({ tipo }) => tipo === 'arquivo')
+export const findFileField = (definition: Pick<FormDefinition, 'steps'>) =>
+  getFields(definition).find(({ type }) => type === 'arquivo')

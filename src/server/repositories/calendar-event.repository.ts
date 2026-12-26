@@ -70,12 +70,12 @@ export function createCalendarEventRepository(
           status: true,
           error: true,
           updatedAt: true,
-          reservation: { select: { token: true, ambiente: true, data: true } },
+          reservation: { select: { token: true, room: true, date: true } },
         },
       })
       return events.map(({ status, error, updatedAt, reservation }) => ({
         ...reservation,
-        data: reservation.data.toISOString().slice(0, 10),
+        date: reservation.date.toISOString().slice(0, 10),
         status: status === 'FALHOU' ? 'FALHOU' : 'PENDENTE',
         error,
         updatedAt,
@@ -85,7 +85,7 @@ export function createCalendarEventRepository(
       const events = await prisma.calendarEvent.findMany({
         where: {
           externalId: { not: null },
-          reservation: { userId, data: { gte: new Date(from) } },
+          reservation: { userId, date: { gte: new Date(from) } },
         },
         select: { externalId: true },
       })

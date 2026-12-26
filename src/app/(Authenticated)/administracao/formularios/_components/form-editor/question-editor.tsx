@@ -26,11 +26,11 @@ interface AnswerProps {
 }
 
 function Answer({ field, onChange }: AnswerProps) {
-  if (HAS_OPTIONS.includes(field.tipo))
+  if (HAS_OPTIONS.includes(field.type))
     return (
       <OptionsEditor
         field={field}
-        onChange={(opcoes) => onChange({ opcoes })}
+        onChange={(options) => onChange({ options })}
       />
     )
   if (hasScale(field))
@@ -50,11 +50,11 @@ export function QuestionEditor({
   previousFields,
 }: QuestionEditorProps) {
   const [hasSettings, setHasSettings] = useState(false)
-  const { definicao, setDefinition, insert } = editor
+  const { definition, setDefinition, insert } = editor
   const isFixed = FIXED_FIELDS.includes(field.id)
-  const isNotice = field.tipo === 'aviso'
+  const isNotice = field.type === 'aviso'
   const change = (changes: Partial<FormField>) =>
-    setDefinition(updateField(definicao, field.id, changes))
+    setDefinition(updateField(definition, field.id, changes))
 
   return (
     <div className="flex flex-col gap-5">
@@ -63,15 +63,15 @@ export function QuestionEditor({
           autoFocus
           aria-label={isNotice ? 'Texto informativo' : 'Pergunta'}
           placeholder={isNotice ? 'Escreva o texto' : 'Pergunta'}
-          value={field.rotulo}
-          onChange={(rotulo) => change({ rotulo })}
+          value={field.label}
+          onChange={(label) => change({ label })}
           className="min-h-11 rounded-t-md border-input bg-muted/60 px-3 py-2.5 font-medium"
         />
-        {!['data', 'turno'].includes(field.id) && (
+        {!['date', 'shift'].includes(field.id) && (
           <TypeMenu
-            value={field.tipo}
-            allowed={field.id === 'ambiente' ? ROOM_TYPES : undefined}
-            onChange={(tipo) => change(changeFieldType(field, tipo))}
+            value={field.type}
+            allowed={field.id === 'room' ? ROOM_TYPES : undefined}
+            onChange={(type) => change(changeFieldType(field, type))}
           />
         )}
       </div>
@@ -106,12 +106,12 @@ export function QuestionEditor({
             <IconButton
               label="Duplicar"
               Icon={Copy}
-              onClick={() => insert(duplicateField(definicao, field.id))}
+              onClick={() => insert(duplicateField(definition, field.id))}
             />
             <IconButton
               label="Excluir"
               Icon={Trash2}
-              onClick={() => setDefinition(removeField(definicao, field.id))}
+              onClick={() => setDefinition(removeField(definition, field.id))}
             />
           </>
         )}
@@ -120,8 +120,8 @@ export function QuestionEditor({
             Obrigatória
             <Switch
               aria-label="Obrigatória"
-              checked={Boolean(field.obrigatorio)}
-              onChange={(obrigatorio) => change({ obrigatorio })}
+              checked={Boolean(field.required)}
+              onChange={(required) => change({ required })}
             />
           </label>
         )}

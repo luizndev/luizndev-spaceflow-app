@@ -41,7 +41,7 @@ export function ReservationList({
         <>
           <ReservationsTable
             reservations={rows}
-            showsProfessor={canReview}
+            showsRequester={canReview}
             getSortProps={getSortProps}
             selection={selection}
             renderAction={(reservation) => (

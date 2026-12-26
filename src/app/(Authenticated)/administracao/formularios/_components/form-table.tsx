@@ -32,42 +32,44 @@ export function FormTable({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {forms.map(({ id, nome, descricao, definicao, ativo, _count }) => (
-          <TableRow key={id}>
-            <TableCell className="max-w-md">
-              <span className="flex items-center gap-2 font-medium">
-                <span
-                  className={cn(
-                    'size-2 shrink-0 rounded-full',
-                    FORM_COLOR_CLASSES[definicao.cor],
-                  )}
-                />
-                {nome}
-              </span>
-              <span className="block truncate text-muted-foreground">
-                {descricao}
-              </span>
-            </TableCell>
-            <TableCell className="tabular-nums">
-              {getFields(definicao).length}
-            </TableCell>
-            <TableCell className="tabular-nums">
-              {_count.reservations}
-            </TableCell>
-            <TableCell>{ativo ? 'Ativo' : 'Desativado'}</TableCell>
-            <TableCell align="right">
-              <Button asChild variant="ghost" size="icon">
-                <AppLink
-                  href={`/administracao/formularios/${id}`}
-                  aria-label={`Editar ${nome}`}
-                  className="inline-flex"
-                >
-                  <Pencil />
-                </AppLink>
-              </Button>
-            </TableCell>
-          </TableRow>
-        ))}
+        {forms.map(
+          ({ id, name, description, definition, isActive, _count }) => (
+            <TableRow key={id}>
+              <TableCell className="max-w-md">
+                <span className="flex items-center gap-2 font-medium">
+                  <span
+                    className={cn(
+                      'size-2 shrink-0 rounded-full',
+                      FORM_COLOR_CLASSES[definition.color],
+                    )}
+                  />
+                  {name}
+                </span>
+                <span className="block truncate text-muted-foreground">
+                  {description}
+                </span>
+              </TableCell>
+              <TableCell className="tabular-nums">
+                {getFields(definition).length}
+              </TableCell>
+              <TableCell className="tabular-nums">
+                {_count.reservations}
+              </TableCell>
+              <TableCell>{isActive ? 'Ativo' : 'Desativado'}</TableCell>
+              <TableCell align="right">
+                <Button asChild variant="ghost" size="icon">
+                  <AppLink
+                    href={`/administracao/formularios/${id}`}
+                    aria-label={`Editar ${name}`}
+                    className="inline-flex"
+                  >
+                    <Pencil />
+                  </AppLink>
+                </Button>
+              </TableCell>
+            </TableRow>
+          ),
+        )}
       </TableBody>
     </Table>
   )

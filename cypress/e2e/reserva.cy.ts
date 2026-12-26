@@ -44,7 +44,7 @@ describe('reserva', () => {
       getRoom().should('be.enabled')
 
       cy.login(ADMIN)
-      cy.visit(`/administracao/reservas?busca=${token}`)
+      cy.visit(`/administracao/reservas?search=${token}`)
       cy.get(`button[aria-label="Ver o pedido ${token}"]`).click()
       cy.get('[role=dialog]').should('contain.text', MORNING)
       cy.contains('[role=dialog] button', 'Confirmar').click()

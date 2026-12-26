@@ -107,7 +107,7 @@ describe('formulários', () => {
     const form = {
       ...getSeedForm('equipamento'),
       id: 'auditorio',
-      nome: 'Auditório',
+      name: 'Auditório',
     }
     await expect(useCases.createForm(form, admin)).resolves.toEqual({
       id: 'auditorio',
@@ -120,14 +120,14 @@ describe('formulários', () => {
 
   it('não troca o endereço e registra só o que mudou, sem se importar com a ordem das chaves', async () => {
     const form = getSeedForm('equipamento')
-    const definicao = Object.fromEntries(
-      Object.entries(form.definicao).reverse(),
+    const definition = Object.fromEntries(
+      Object.entries(form.definition).reverse(),
     )
-    await useCases.updateForm('equipamento', { ...form, definicao }, admin)
+    await useCases.updateForm('equipamento', { ...form, definition }, admin)
     expect(audit.records).toHaveLength(0)
     await useCases.updateForm(
       'equipamento',
-      { ...form, id: 'outro', nome: 'Material' },
+      { ...form, id: 'outro', name: 'Material' },
       admin,
     )
     expect(audit.records[0].details).toBe('Mudou: nome')
@@ -138,7 +138,7 @@ describe('formulários', () => {
     await expect(
       useCases.updateForm(
         'equipamento',
-        { ...getSeedForm('equipamento'), definicao: {} },
+        { ...getSeedForm('equipamento'), definition: {} },
         admin,
       ),
     ).rejects.toMatchObject({ status: 400 })

@@ -10,19 +10,19 @@ const strong = (value: string) => `<strong>${escapeHtml(value)}</strong>`
 interface ReservationEmail {
   reservation: {
     token: string
-    data: string
-    ambiente: string
-    respostas: Answer[]
+    date: string
+    room: string
+    answers: Answer[]
   }
-  form: { nome: string; definicao: Pick<FormDefinition, 'forumPorEmail'> }
+  form: { name: string; definition: Pick<FormDefinition, 'emailForum'> }
   user: { name: string; email: string }
   copyEmails?: string[]
 }
 
 function getIntro({ reservation, form, user }: ReservationEmail) {
-  const when = strong(formatData(reservation.data))
-  const where = strong(reservation.ambiente)
-  if (form.definicao.forumPorEmail) {
+  const when = strong(formatData(reservation.date))
+  const where = strong(reservation.room)
+  if (form.definition.emailForum) {
     return `
       <p>Olá,</p>
       <p>Iniciando este fórum para uma reserva feita para o dia ${when} no ambiente ${where}.</p>
@@ -39,12 +39,10 @@ export function reservationEmail({
   user,
   copyEmails,
 }: ReservationEmail): EmailMessage {
-  const hasForum = form.definicao.forumPorEmail
+  const hasForum = form.definition.emailForum
   const subject = hasForum ? 'Confirmação de Reserva' : 'Solicitação recebida'
-  const answers = reservation.respostas
-    .map(
-      ({ rotulo, valor }) => `<p>${escapeHtml(rotulo)}: ${strong(valor)}</p>`,
-    )
+  const answers = reservation.answers
+    .map(({ label, value }) => `<p>${escapeHtml(label)}: ${strong(value)}</p>`)
     .join('')
 
   return {
@@ -53,7 +51,7 @@ export function reservationEmail({
     subject: `${subject} - ${reservation.token}`,
     html: emailLayout({
       title: hasForum
-        ? `Confirmação de Reserva: ${form.nome}`
+        ? `Confirmação de Reserva: ${form.name}`
         : 'Recebemos sua solicitação',
       content: `
       ${getIntro({ reservation, form, user })}

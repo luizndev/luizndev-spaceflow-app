@@ -9,18 +9,18 @@ it('nasce com os três turnos e com a pergunta de turno em todos os formulários
   expect(await container.shifts.listActive()).toEqual(defaultShifts())
   for (const seed of seedForms()) {
     const form = await container.forms.findById(seed.id)
-    const definicao = formDefinitionSchema.parse(form?.definicao)
-    expect(getFields(definicao)).toEqual(getFields(seed.definicao))
-    expect(definicao.bloqueio).toBe(seed.definicao.bloqueio)
+    const definition = formDefinitionSchema.parse(form?.definition)
+    expect(getFields(definition)).toEqual(getFields(seed.definition))
+    expect(definition.lock).toBe(seed.definition.lock)
   }
 })
 
 it('um turno novo aparece nos formulários na hora e some ao ser excluído', async () => {
   const admin = await createPerson('Rita', 'ADMIN')
   const listOptions = async () =>
-    getFields((await container.findOpenForm('equipamento'))!.definicao)
-      .find(({ id }) => id === 'turno')
-      ?.opcoes?.[0].itens.map(({ rotulo }) => rotulo)
+    getFields((await container.findOpenForm('equipamento'))!.definition)
+      .find(({ id }) => id === 'shift')
+      ?.options?.[0].items.map(({ label }) => label)
   const before = await listOptions()
   expect(before).toHaveLength(3)
   await container.createShift(

@@ -9,8 +9,8 @@ export interface Notice {
   author: string
   isUrgent: boolean
   isActive: boolean
-  publicadoEm: string
-  venceEm: string
+  publishedOn: string
+  expiresOn: string
   isScheduled: boolean
   isExpired: boolean
 }

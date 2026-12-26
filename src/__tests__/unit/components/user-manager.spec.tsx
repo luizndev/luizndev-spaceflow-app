@@ -14,7 +14,7 @@ vi.mock('@/services/admin.service', () => ({ saveUserAccess: vi.fn() }))
 
 const forms = Array.from({ length: 100 }, (_, index) => ({
   id: `f${index}`,
-  nome: `Formulário ${index}`,
+  name: `Formulário ${index}`,
 }))
 const user = (change: Partial<ManagedUser>) =>
   partial<ManagedUser>({

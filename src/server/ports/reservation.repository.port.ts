@@ -12,14 +12,14 @@ export type FormScope = string[] | null
 
 export interface NewReservation {
   token: string
-  data: string
-  ambiente: string
-  respostas: Answer[]
+  date: string
+  room: string
+  answers: Answer[]
   formId: string
   userId: string
   labSlot: string | null
   idempotencyKey: string | null
-  roteiro?: NamedFile
+  attachment?: NamedFile
 }
 
 export interface OwnedReservation extends Reservation {
@@ -29,11 +29,11 @@ export interface OwnedReservation extends Reservation {
 export interface ReservationForReview {
   token: string
   status: ReservationStatus
-  data: string
-  ambiente: string
-  respostas: Answer[]
+  date: string
+  room: string
+  answers: Answer[]
   formId: string
-  form: { nome: string; definicao: FormDefinition }
+  form: { name: string; definition: FormDefinition }
   user: Person
 }
 
@@ -68,7 +68,7 @@ export interface ReservationRepository {
     userId: string,
     idempotencyKey: string,
   ): Promise<string | undefined>
-  listBusyRooms(formId: string, data: string): Promise<RoomBooking[]>
+  listBusyRooms(formId: string, date: string): Promise<RoomBooking[]>
   findForReview(token: string): Promise<ReservationForReview | null>
   changeStatus(token: string, change: StatusChange): Promise<boolean>
   findScript(token: string): Promise<ReservationScript | null>

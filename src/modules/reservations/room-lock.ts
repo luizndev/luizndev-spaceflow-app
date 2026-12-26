@@ -10,34 +10,28 @@ export const ROOM_TAKEN_ON_REVIEW =
 
 interface RoomSlot {
   formId: string
-  bloqueio: FormLock
-  data: string
-  ambiente: string
-  respostas: Answer[]
+  lock: FormLock
+  date: string
+  room: string
+  answers: Answer[]
 }
 
-export function getRoomSlot({
-  formId,
-  bloqueio,
-  data,
-  ambiente,
-  respostas,
-}: RoomSlot) {
-  if (bloqueio === 'nenhum') return null
-  const shift = bloqueio === 'turno' ? getShift({ respostas }) : null
-  return [formId, data, ambiente, ...(shift ? [shift.id] : [])].join('|')
+export function getRoomSlot({ formId, lock, date, room, answers }: RoomSlot) {
+  if (lock === 'nenhum') return null
+  const shift = lock === 'turno' ? getShift({ answers }) : null
+  return [formId, date, room, ...(shift ? [shift.id] : [])].join('|')
 }
 
 export function isRoomBusy(
-  { ambiente, turno, bloqueio }: RoomRequest,
+  { room, shift, lock }: RoomRequest,
   busyRooms: BusyRoom[],
 ) {
   return busyRooms.some(
     (busy) =>
-      busy.ambiente === ambiente &&
-      (bloqueio !== 'turno' ||
-        !turno ||
-        !busy.turno ||
-        overlaps(busy.turno, turno)),
+      busy.room === room &&
+      (lock !== 'turno' ||
+        !shift ||
+        !busy.shift ||
+        overlaps(busy.shift, shift)),
   )
 }

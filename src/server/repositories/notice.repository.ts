@@ -15,8 +15,8 @@ const toNotice = ({
   ...notice
 }: NoticeRow): Notice => ({
   ...notice,
-  publicadoEm: getToday(publishedAt),
-  venceEm: expiresAt ? getToday(expiresAt) : '',
+  publishedOn: getToday(publishedAt),
+  expiresOn: expiresAt ? getToday(expiresAt) : '',
   isScheduled: publishedAt > new Date(),
   isExpired: Boolean(expiresAt && expiresAt <= new Date()),
 })

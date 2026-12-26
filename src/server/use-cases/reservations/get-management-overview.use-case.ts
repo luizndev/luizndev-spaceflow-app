@@ -20,7 +20,7 @@ const isDate = (value: unknown): value is string =>
 
 const countSpaces = (definition: FormDefinition) =>
   getFields(definition)
-    .filter(({ id }) => id === 'ambiente')
+    .filter(({ id }) => id === 'room')
     .flatMap(getOptions).length
 
 function toUpcomingDays(reservations: Reservation[]) {
@@ -77,12 +77,12 @@ export function createGetManagementOverview({
     return {
       today: now,
       day,
-      forms: managed.map(({ id, nome, ativo, definicao }) => ({
+      forms: managed.map(({ id, name, isActive, definition }) => ({
         id,
-        nome,
-        ativo,
-        cor: definicao.cor,
-        espacos: countSpaces(definicao),
+        name,
+        isActive,
+        color: definition.color,
+        spaces: countSpaces(definition),
       })),
       todayItems,
       dayItems: dayItems ?? todayItems,

@@ -29,7 +29,7 @@ export function ManagementDashboard({
   useEveryMinute(refresh)
   const { running, busySpaces } = getUsage(todayItems, forms, clock)
   const spaceCount = forms.reduce(
-    (sum, { espacos, ativo }) => sum + (ativo ? espacos : 0),
+    (sum, { spaces, isActive }) => sum + (isActive ? spaces : 0),
     0,
   )
   const confirmedToday = todayItems.filter(

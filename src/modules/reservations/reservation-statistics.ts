@@ -14,37 +14,37 @@ export function buildStatistics(
 ) {
   const isActive = ({ status }: Reservation) => status !== STATUS_LABELS.NEGADO
   const past = reservations
-    .filter(({ data }) => data <= today)
-    .sort((a, b) => b.data.localeCompare(a.data))
+    .filter(({ date }) => date <= today)
+    .sort((a, b) => b.date.localeCompare(a.date))
   const upcoming = reservations
-    .filter(({ data }) => data > today)
+    .filter(({ date }) => date > today)
     .filter(isActive)
-    .sort((a, b) => a.data.localeCompare(b.data))
+    .sort((a, b) => a.date.localeCompare(b.date))
 
   return {
     past,
     upcoming,
     agenda: [
-      ...past.filter(({ data }) => data === today).filter(isActive),
+      ...past.filter(({ date }) => date === today).filter(isActive),
       ...upcoming,
     ],
-    history: past.filter(({ data }) => data < today),
+    history: past.filter(({ date }) => date < today),
     total: reservations.length,
     requestedThisMonth: reservations.filter(
-      ({ solicitadaEm }) => solicitadaEm.slice(0, 7) === today.slice(0, 7),
+      ({ requestedAt }) => requestedAt.slice(0, 7) === today.slice(0, 7),
     ).length,
     awaiting: countByStatus(upcoming, STATUS_LABELS.AGUARDANDO_CONFIRMACAO),
     confirmed: countByStatus(upcoming, STATUS_LABELS.CONFIRMADO),
     completed: past.filter(isActive).length,
     byType: forms
-      .map(({ id, nome, cor, ativo }) => ({
+      .map(({ id, name, color, isActive }) => ({
         id,
-        nome,
-        cor,
-        ativo,
+        name,
+        color,
+        isActive,
         count: reservations.filter(({ form }) => form.id === id).length,
       }))
-      .filter(({ ativo, count }) => ativo || count > 0),
+      .filter(({ isActive, count }) => isActive || count > 0),
   }
 }
 

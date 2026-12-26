@@ -11,11 +11,11 @@ interface AgendaProps {
 }
 
 export function Agenda({ days, today }: AgendaProps) {
-  return days.map(({ data, reservations }) => (
-    <section key={data}>
+  return days.map(({ date, reservations }) => (
+    <section key={date}>
       <h3 className="border-y bg-muted px-5 py-2 text-xs font-medium text-muted-foreground">
-        {data === today && 'Hoje · '}
-        {formatWeekdayAndDate(data)}
+        {date === today && 'Hoje · '}
+        {formatWeekdayAndDate(date)}
       </h3>
       <ul className="divide-y">
         {reservations.map((reservation) => {
@@ -34,7 +34,7 @@ export function Agenda({ days, today }: AgendaProps) {
                   <span
                     className={cn(
                       'size-2 shrink-0 rounded-full',
-                      FORM_COLOR_CLASSES[reservation.form.cor],
+                      FORM_COLOR_CLASSES[reservation.form.color],
                     )}
                   />
                   {details.join(' · ')}

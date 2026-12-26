@@ -8,24 +8,24 @@ import type { StatusLabel } from '@/constants/reservation-status.constants'
 
 export interface Answer {
   id: string
-  rotulo: string
-  valor: string
-  papel?: FieldRole
-  turno?: ShiftSlot
+  label: string
+  value: string
+  role?: FieldRole
+  shift?: ShiftSlot
 }
 
 export interface FormReference {
   id: string
-  nome: string
-  cor: FormColor
+  name: string
+  color: FormColor
 }
 
 export interface FormSummary extends FormReference {
-  ativo: boolean
+  isActive: boolean
 }
 
 export interface ManagedForm extends FormSummary {
-  espacos: number
+  spaces: number
 }
 
 export interface Requester {
@@ -36,29 +36,29 @@ export interface Requester {
 export interface Reservation {
   token: string
   status: StatusLabel
-  data: string
-  ambiente: string
-  respostas: Answer[]
-  solicitadaEm: string
+  date: string
+  room: string
+  answers: Answer[]
+  requestedAt: string
   form: FormReference
   hasFile: boolean
-  professor?: Requester
+  requester?: Requester
 }
 
 export interface RoomBooking {
-  ambiente: string
-  respostas: Answer[]
+  room: string
+  answers: Answer[]
 }
 
 export interface BusyRoom {
-  ambiente: string
-  turno: ShiftSlot | null
+  room: string
+  shift: ShiftSlot | null
 }
 
 export interface RoomRequest {
-  ambiente: string
-  turno?: ShiftSlot | null
-  bloqueio: FormLock
+  room: string
+  shift?: ShiftSlot | null
+  lock: FormLock
 }
 
 export interface TimeRange {
@@ -82,6 +82,6 @@ export interface CampusClock {
 }
 
 export interface DayGroup {
-  data: string
+  date: string
   reservations: Reservation[]
 }

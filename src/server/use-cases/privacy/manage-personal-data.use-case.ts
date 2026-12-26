@@ -40,34 +40,32 @@ export function createPersonalDataUseCases({
         audit.listByActor(id),
       ])
       return {
-        geradoEm: now.toISOString(),
-        conta: account && {
+        generatedAt: now.toISOString(),
+        account: account && {
           id: account.id,
-          nome: account.name,
-          primeiroNome: account.givenName,
+          name: account.name,
+          firstName: account.givenName,
           email: account.email,
-          cargo: account.jobTitle,
-          papel: account.role,
-          formulariosQueAdministra: account.editableForms.map(
-            ({ formId }) => formId,
-          ),
-          identificadorMicrosoft: account.microsoftId,
-          criadaEm: account.createdAt,
-          ultimoAcesso: account.lastLoginAt,
-          foto:
+          jobTitle: account.jobTitle,
+          role: account.role,
+          managedForms: account.editableForms.map(({ formId }) => formId),
+          microsoftId: account.microsoftId,
+          createdAt: account.createdAt,
+          lastLoginAt: account.lastLoginAt,
+          photo:
             photo &&
             `data:${photo.contentType};base64,${Buffer.from(photo.content).toString('base64')}`,
         },
-        pedidos: orders.map(({ hasFile, form, ...order }) => ({
+        reservations: orders.map(({ hasFile, form, ...order }) => ({
           ...order,
-          formulario: form.nome,
-          arquivo: hasFile ? `/api/roteiros/${order.token}` : null,
+          form: form.name,
+          file: hasFile ? `/api/roteiros/${order.token}` : null,
         })),
-        atividades: activity.map(({ createdAt, action, target, details }) => ({
-          quando: createdAt,
-          acao: action,
-          alvo: target,
-          detalhes: details,
+        activity: activity.map(({ createdAt, action, target, details }) => ({
+          occurredAt: createdAt,
+          action,
+          target,
+          details,
         })),
       }
     },

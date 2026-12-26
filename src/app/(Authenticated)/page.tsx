@@ -54,18 +54,18 @@ async function Management({ user, day }: ManagementProps) {
 }
 
 interface DashboardPageProps {
-  searchParams: Promise<{ visao?: string; dia?: string }>
+  searchParams: Promise<{ view?: string; day?: string }>
 }
 
 export default async function DashboardPage({
   searchParams,
 }: DashboardPageProps) {
-  const [user, { visao, dia }] = await Promise.all([
+  const [user, { view, day }] = await Promise.all([
     requirePageUser(),
     searchParams,
   ])
   const isReviewer = canReview(user)
-  const isPersonal = !isReviewer || visao === 'minhas'
+  const isPersonal = !isReviewer || view === 'mine'
   const managementText = isAdmin(user)
     ? 'Veja o que acontece nos espaços e itens.'
     : 'Veja o que acontece nos formulários que você cuida.'
@@ -89,7 +89,7 @@ export default async function DashboardPage({
           <Board />
         </PersonalDashboard>
       ) : (
-        <Management user={user} day={dia} />
+        <Management user={user} day={day} />
       )}
     </PageLayout>
   )

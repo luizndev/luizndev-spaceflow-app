@@ -9,22 +9,20 @@ import {
 const reservations = partial<Reservation[]>([
   {
     token: 'IT-abc123',
-    ambiente: 'Laboratório de Informática 1',
-    form: { id: 'laboratorio', nome: 'Laboratório' },
-    respostas: [],
+    room: 'Laboratório de Informática 1',
+    form: { id: 'laboratorio', name: 'Laboratório' },
+    answers: [],
     status: 'Confirmado',
-    data: '2026-03-10',
+    date: '2026-03-10',
   },
   {
     token: 'EQP-xyz789',
-    ambiente: 'Sala 12',
-    form: { id: 'equipamento', nome: 'Equipamento' },
-    professor: { name: 'Ana Souza', email: 'ana@kroton.com.br' },
+    room: 'Sala 12',
+    form: { id: 'equipamento', name: 'Equipamento' },
+    requester: { name: 'Ana Souza', email: 'ana@kroton.com.br' },
     status: 'Negado',
-    data: '2026-04-01',
-    respostas: [
-      { id: 'equipamento', rotulo: 'Equipamento', valor: 'Notebook' },
-    ],
+    date: '2026-04-01',
+    answers: [{ id: 'equipamento', label: 'Equipamento', value: 'Notebook' }],
   },
 ])
 const filter = (filters: Partial<ReservationFilterValues>) =>
@@ -38,26 +36,26 @@ it.each([
   ['10/03/2026', ['IT-abc123']],
   ['sala confirmado', []],
   ['ana souza', ['EQP-xyz789']],
-])('pesquisa por "%s"', (busca, tokens) => {
-  expect(filter({ busca })).toEqual(tokens)
+])('pesquisa por "%s"', (search, tokens) => {
+  expect(filter({ search })).toEqual(tokens)
 })
 
 it.each([
-  [{ de: '2026-03-11' }, ['EQP-xyz789']],
-  [{ ate: '2026-03-10' }, ['IT-abc123']],
-  [{ de: '2026-03-10', ate: '2026-04-01' }, ['IT-abc123', 'EQP-xyz789']],
-  [{ ambiente: 'Sala 12' }, ['EQP-xyz789']],
-  [{ tipo: 'laboratorio' }, ['IT-abc123']],
+  [{ from: '2026-03-11' }, ['EQP-xyz789']],
+  [{ to: '2026-03-10' }, ['IT-abc123']],
+  [{ from: '2026-03-10', to: '2026-04-01' }, ['IT-abc123', 'EQP-xyz789']],
+  [{ room: 'Sala 12' }, ['EQP-xyz789']],
+  [{ type: 'laboratorio' }, ['IT-abc123']],
   [{ status: 'NEGADO' }, ['EQP-xyz789']],
-  [{ status: 'NEGADO', tipo: 'laboratorio' }, []],
-  [{ tipo: 'inventado-no-endereco' }, []],
+  [{ status: 'NEGADO', type: 'laboratorio' }, []],
+  [{ type: 'inventado-no-endereco' }, []],
 ])('filtra por %o', (filters, tokens) => {
   expect(filter(filters)).toEqual(tokens)
 })
 
 it('só oferece opções que existem nas solicitações', () => {
   const options = getFilterOptions(reservations)
-  expect(options.tipos.map(({ label }) => label)).toEqual([
+  expect(options.types.map(({ label }) => label)).toEqual([
     'Equipamento',
     'Laboratório',
   ])

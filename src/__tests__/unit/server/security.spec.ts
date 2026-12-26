@@ -68,16 +68,16 @@ describe('limite de requisições', () => {
       createMemoryCounter(() => now),
       () => now,
     )
-    for (let index = 0; index < RATE_LIMITS.exportacao; index += 1)
-      await limiter.consume('exportacao', 'ana')
-    await expect(limiter.consume('exportacao', 'ana')).rejects.toMatchObject({
+    for (let index = 0; index < RATE_LIMITS.export; index += 1)
+      await limiter.consume('export', 'ana')
+    await expect(limiter.consume('export', 'ana')).rejects.toMatchObject({
       status: 429,
       retryAfterInSeconds: 30,
     })
-    await expect(limiter.consume('exportacao', 'bia')).resolves.toBeUndefined()
-    await expect(limiter.consume('leitura', 'ana')).resolves.toBeUndefined()
+    await expect(limiter.consume('export', 'bia')).resolves.toBeUndefined()
+    await expect(limiter.consume('read', 'ana')).resolves.toBeUndefined()
     now = 60_000
-    await expect(limiter.consume('exportacao', 'ana')).resolves.toBeUndefined()
+    await expect(limiter.consume('export', 'ana')).resolves.toBeUndefined()
   })
 
   it('sem o Redis, conta na memória', async () => {
@@ -90,7 +90,7 @@ describe('limite de requisições', () => {
 
   it('a rota responde 429 com o tempo de espera, por pessoa e não por rede', async () => {
     const route = handleRoute(async () => new Response('ok'), {
-      limit: 'exportacao',
+      limit: 'export',
     })
     const send = async (userId: string) => {
       const cookie = `tema=claro; ${SESSION_COOKIE}=${await createSessionToken(userId)}`
@@ -99,7 +99,7 @@ describe('limite de requisições', () => {
         { params: Promise.resolve({}) },
       )
     }
-    for (let index = 0; index < RATE_LIMITS.exportacao; index += 1)
+    for (let index = 0; index < RATE_LIMITS.export; index += 1)
       await send('ana')
     const blocked = await send('ana')
     expect(blocked.status).toBe(429)

@@ -14,7 +14,7 @@ export function QuestionToolbar({
   fieldId,
   stepIndex,
 }: QuestionToolbarProps) {
-  const { definicao, insert } = editor
+  const { definition, insert } = editor
 
   return (
     <div className="mt-3 xl:absolute xl:inset-y-0 xl:left-full xl:ml-3 xl:mt-0">
@@ -27,19 +27,19 @@ export function QuestionToolbar({
           label="Adicionar pergunta"
           Icon={CirclePlus}
           side="right"
-          onClick={() => insert(addField(definicao, { fieldId }))}
+          onClick={() => insert(addField(definition, { fieldId }))}
         />
         <IconButton
           label="Adicionar texto informativo"
           Icon={Type}
           side="right"
-          onClick={() => insert(addField(definicao, { fieldId }, 'aviso'))}
+          onClick={() => insert(addField(definition, { fieldId }, 'aviso'))}
         />
         <IconButton
           label="Adicionar etapa"
           Icon={Rows2}
           side="right"
-          onClick={() => insert(addStep(definicao, stepIndex))}
+          onClick={() => insert(addStep(definition, stepIndex))}
         />
       </div>
     </div>

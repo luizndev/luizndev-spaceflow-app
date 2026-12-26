@@ -12,19 +12,19 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), prefetch: vi.fn() }),
 }))
 
-const definicao = { imagem: 'laboratorio' }
+const definition = { image: 'laboratorio' }
 const forms = partial<ReservationForm[]>([
   {
     id: 'laboratorio',
-    nome: 'Laboratório',
-    descricao: 'Aulas com computador',
-    definicao,
+    name: 'Laboratório',
+    description: 'Aulas com computador',
+    definition,
   },
   {
     id: 'equipamento',
-    nome: 'Equipamento',
-    descricao: 'Projetor e caixa de som',
-    definicao,
+    name: 'Equipamento',
+    description: 'Projetor e caixa de som',
+    definition,
   },
 ])
 
@@ -57,7 +57,7 @@ it('filtra pelo nome sem diferenciar acentos e pela descrição', async () => {
 })
 
 it('avisa quando nada corresponde e deixa limpar', async () => {
-  const user = renderGallery('?busca=piscina')
+  const user = renderGallery('?search=piscina')
   expect(screen.getByText('Nada encontrado')).toBeInTheDocument()
 
   await user.click(

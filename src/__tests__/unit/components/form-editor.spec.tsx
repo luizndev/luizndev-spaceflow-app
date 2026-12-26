@@ -22,7 +22,7 @@ const setup = () =>
     </NavigationProvider>,
   )
 const getSaved = () =>
-  getFields(vi.mocked(saveForm).mock.lastCall![1].definicao)
+  getFields(vi.mocked(saveForm).mock.lastCall![1].definition)
 
 beforeEach(() => {
   vi.mocked(saveForm).mockClear()
@@ -68,13 +68,13 @@ it('cria uma pergunta de múltipla escolha, com Enter e colando uma lista', asyn
 
   expect(getSaved().at(-1)).toMatchObject({
     id: 'precisaDeApoio',
-    tipo: 'escolha',
-    obrigatorio: true,
+    type: 'escolha',
+    required: true,
   })
   expect(
     getSaved()
       .at(-1)
-      ?.opcoes?.[0].itens.map(({ rotulo }) => rotulo),
+      ?.options?.[0].items.map(({ label }) => label),
   ).toEqual(['Opção 1', 'Talvez', 'Não'])
   expect(screen.queryByText('Alterações não salvas')).toBeNull()
 })

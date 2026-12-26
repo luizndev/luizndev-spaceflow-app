@@ -9,6 +9,7 @@
 - Permissões com uma coluna só de formulários e seleção de vários de uma vez, com busca
 - Notificações na cor do fundo, com a cor do resultado só na borda e no ícone
 - Webhooks com chaves e nomes de evento em inglês, como `reservation.created`. Quem já recebe os envios precisa ajustar a leitura
+- Chaves em inglês em todo JSON: arquivo dos meus dados, definição dos formulários, respostas, banco e parâmetros do endereço. Os valores e os textos seguem em português. A migração converte o que já está gravado
 
 ## 2.1.0 (2026-12-26)
 

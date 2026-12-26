@@ -2,8 +2,8 @@ import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs'
 import { paginate, type SortGetters, sortItems } from '@/utils/paging'
 
 const PARSERS = {
-  pagina: parseAsInteger.withDefault(1),
-  ordem: parseAsString.withDefault(''),
+  page: parseAsInteger.withDefault(1),
+  sort: parseAsString.withDefault(''),
 }
 
 export type SortDirection = 'asc' | 'desc'
@@ -14,18 +14,18 @@ function getDirection(sort: string, column: string): SortDirection | undefined {
 }
 
 export function useTable<T>(items: T[], getters: SortGetters<T>) {
-  const [{ pagina, ordem }, setTable] = useQueryStates(PARSERS)
-  const sorted = sortItems(items, ordem, getters)
-  const { items: rows, ...paging } = paginate(sorted, pagina)
+  const [{ page, sort }, setTable] = useQueryStates(PARSERS)
+  const sorted = sortItems(items, sort, getters)
+  const { items: rows, ...paging } = paginate(sorted, page)
 
   const getNextSort = (column: string) =>
-    ordem === column ? `-${column}` : null
+    sort === column ? `-${column}` : null
   const getSortProps = (column: string) => ({
-    sortDirection: getDirection(ordem, column),
+    sortDirection: getDirection(sort, column),
     onSort: () =>
       setTable({
-        ordem: ordem.endsWith(column) ? getNextSort(column) : column,
-        pagina: null,
+        sort: sort.endsWith(column) ? getNextSort(column) : column,
+        page: null,
       }),
   })
 
@@ -35,7 +35,7 @@ export function useTable<T>(items: T[], getters: SortGetters<T>) {
     getSortProps,
     pagination: {
       ...paging,
-      onChange: (page: number) => setTable({ pagina: page }),
+      onChange: (page: number) => setTable({ page }),
     },
   }
 }
