@@ -41,6 +41,7 @@ export interface Reservation {
   answers: Answer[]
   requestedAt: string
   form: FormReference
+  photo: string
   hasFile: boolean
   requester?: Requester
 }

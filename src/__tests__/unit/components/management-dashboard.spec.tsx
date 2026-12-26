@@ -23,6 +23,7 @@ const reservation = (
   room,
   date: TODAY,
   status,
+  photo: 'sala',
   hasFile: false,
   requestedAt: '2026-03-01',
   form: { id: 'salas', name: 'Salas', color: 'azul' },

@@ -334,7 +334,7 @@ test('a tabela ordena, pagina e mostra as respostas do pedido', async ({
   await expect(rooms).toHaveText(['Sala 3 Norte'])
 
   await page.getByRole('button', { name: /^Ver o pedido EQP-/ }).click()
-  const details = page.getByRole('dialog', { name: 'Itens' })
+  const details = page.getByRole('dialog', { name: 'Sala 3 Norte' })
   await expect(details).toContainText('Dois cabos')
   await expect(details.getByRole('button', { name: 'Confirmar' })).toHaveCount(
     0,

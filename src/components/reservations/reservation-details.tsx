@@ -2,17 +2,19 @@
 
 import type { Reservation } from '@/types/reservation.types'
 import { Check, Eye, type LucideIcon, Paperclip, Undo2, X } from 'lucide-react'
+import Image from 'next/image'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
-import { getReservationRows } from '@/modules/reservations/reservation-rows'
+import { getPhotoUrl } from '@/modules/forms/form-photos'
 import {
   type ReservationStatus,
   STATUS_LABELS,
@@ -20,6 +22,7 @@ import {
 import { useAdminAction } from '@/hooks/use-admin-action'
 import { changeReservationStatus } from '@/services/reservation.service'
 import { PdfButtons } from './pdf-buttons'
+import { ReservationSummary } from './reservation-summary'
 import { StatusBadge } from './status-badge'
 
 const DENY =
@@ -104,7 +107,7 @@ export function ReservationDetails({
   canReview,
 }: ReservationDetailsProps) {
   const [isOpen, setIsOpen] = useState(false)
-  const { token, form, status, hasFile } = reservation
+  const { token, form, status, room, photo, hasFile } = reservation
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -118,36 +121,51 @@ export function ReservationDetails({
           <Eye /> Ver
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[92svh] overflow-y-auto pb-0 sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>{form.name}</DialogTitle>
+      <DialogContent
+        showCloseButton={false}
+        className="flex max-h-[92svh] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl"
+      >
+        <DialogHeader className="relative h-44 shrink-0 justify-end gap-0 overflow-hidden p-6 text-left">
+          <Image
+            fill
+            priority
+            sizes="(min-width: 640px) 576px, 100vw"
+            src={getPhotoUrl(photo)}
+            alt=""
+            className="object-cover"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 bg-linear-to-t from-brand-midnight/90 via-brand-midnight/45 to-brand-midnight/10"
+          />
+          <DialogTitle className="relative text-2xl font-semibold leading-tight tracking-[-0.03em] text-white">
+            {room}
+          </DialogTitle>
           <DialogDescription asChild>
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="font-mono">{token}</span>
+            <div className="relative mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-white/85">
               <StatusBadge status={status} />
+              <span className="font-semibold text-white">{token}</span>
+              <span>{form.name}</span>
             </div>
           </DialogDescription>
+          <DialogClose className="absolute right-4 top-4 grid size-9 cursor-pointer place-items-center rounded-full bg-brand-midnight/55 text-white outline-none transition-colors hover:bg-brand-midnight/80 focus-visible:ring-2 focus-visible:ring-white">
+            <X aria-hidden="true" className="size-4" />
+            <span className="sr-only">Fechar</span>
+          </DialogClose>
         </DialogHeader>
-        <dl className="divide-y border-t text-sm">
-          {getReservationRows(reservation).map(([label, value]) => (
-            <div key={label} className="flex justify-between gap-6 py-2.5">
-              <dt className="text-muted-foreground">{label}</dt>
-              <dd className="min-w-0 whitespace-pre-line break-words text-right font-medium">
-                {value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        {hasFile && (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => window.location.assign(`/api/roteiros/${token}`)}
-          >
-            <Paperclip /> Baixar o anexo
-          </Button>
-        )}
-        <div className="sticky bottom-0 -mx-6 flex flex-col gap-2 border-t bg-background px-6 py-4 sm:flex-row sm:justify-between">
+        <div className="flex min-h-0 flex-col gap-6 overflow-y-auto p-6">
+          <ReservationSummary reservation={reservation} />
+          {hasFile && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => window.location.assign(`/api/roteiros/${token}`)}
+            >
+              <Paperclip /> Baixar o anexo
+            </Button>
+          )}
+        </div>
+        <div className="flex shrink-0 flex-col gap-2 border-t bg-background px-6 py-4 sm:flex-row sm:justify-between">
           <div className="flex gap-2 max-sm:*:flex-1">
             <PdfButtons tokens={[token]} />
           </div>

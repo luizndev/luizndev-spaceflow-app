@@ -8,6 +8,7 @@ import type {
   ReservationRepository,
 } from '@/server/ports/reservation.repository.port'
 import { getToday } from '@/modules/reservations/reservation-dates'
+import { getRoomPhoto } from '@/modules/reservations/room-photo'
 import {
   ROOM_TAKEN,
   ROOM_TAKEN_ON_REVIEW,
@@ -64,6 +65,7 @@ function toSummary({
   attachment,
   user,
 }: ReservationRow): Reservation {
+  const definition = fromJson<FormDefinition>(form.definition)
   return {
     token,
     room,
@@ -74,8 +76,9 @@ function toSummary({
     form: {
       id: form.id,
       name: form.name,
-      color: fromJson<FormDefinition>(form.definition).color,
+      color: definition.color,
     },
+    photo: getRoomPhoto(definition, room),
     hasFile: Boolean(attachment),
     ...(user && { requester: user }),
   }

@@ -59,11 +59,27 @@ export function createPersonalDataUseCases({
             photo &&
             `data:${photo.contentType};base64,${Buffer.from(photo.content).toString('base64')}`,
         },
-        reservations: orders.map(({ hasFile, form, ...order }) => ({
-          ...order,
-          form: form.name,
-          file: hasFile ? `/api/roteiros/${order.token}` : null,
-        })),
+        reservations: orders.map(
+          ({
+            token,
+            status,
+            date,
+            room,
+            answers,
+            requestedAt,
+            form,
+            hasFile,
+          }) => ({
+            token,
+            status,
+            date,
+            room,
+            answers,
+            requestedAt,
+            form: form.name,
+            file: hasFile ? `/api/roteiros/${token}` : null,
+          }),
+        ),
         activity: activity.map(({ createdAt, action, target, details }) => ({
           occurredAt: createdAt,
           action,
