@@ -1,0 +1,96 @@
+import type { UserAccess } from '@/domain/auth/user.types'
+import type {
+  DayGroup,
+  ManagedForm,
+  Reservation,
+} from '@/domain/reservations/reservation.types'
+import type { FormRepository } from '@/server/ports/form.repository.port'
+import type { ReservationRepository } from '@/server/ports/reservation.repository.port'
+import { z } from 'zod'
+import { isAdmin } from '@/domain/auth/permissions'
+import {
+  type FormDefinition,
+  getFields,
+  getOptions,
+} from '@/domain/forms/form-definition'
+import { addDays } from '@/domain/reservations/reservation-dates'
+import { groupByDay } from '@/domain/reservations/reservation-agenda'
+
+const MAX_UPCOMING = 100
+const MAX_DAYS = 4
+const isDate = (value: unknown): value is string =>
+  z.iso.date().safeParse(value).success
+
+const countSpaces = (definition: FormDefinition) =>
+  getFields(definition)
+    .filter(({ id }) => id === 'ambiente')
+    .flatMap(getOptions).length
+
+function toUpcomingDays(reservations: Reservation[]) {
+  const days = groupByDay(reservations)
+  if (reservations.length === MAX_UPCOMING && days.length > 1) days.pop()
+  return days.slice(0, MAX_DAYS)
+}
+
+export interface ManagementOverview {
+  today: string
+  day: string
+  forms: ManagedForm[]
+  todayItems: Reservation[]
+  dayItems: Reservation[]
+  upcomingDays: DayGroup[]
+  pending: number
+}
+
+interface Dependencies {
+  reservations: Pick<ReservationRepository, 'listSchedule' | 'countAwaiting'>
+  forms: Pick<FormRepository, 'listDefinitions'>
+  today: () => string
+}
+
+export function createGetManagementOverview({
+  reservations,
+  forms,
+  today,
+}: Dependencies) {
+  return async (
+    user: UserAccess,
+    requestedDay?: unknown,
+  ): Promise<ManagementOverview> => {
+    const formIds = isAdmin(user) ? null : user.formIds
+    const now = today()
+    const day = isDate(requestedDay) ? requestedDay : now
+    const [allForms, todayItems, dayItems, upcoming, pending] =
+      await Promise.all([
+        forms.listDefinitions(),
+        reservations.listSchedule(formIds, { from: now, to: now }),
+        day === now
+          ? null
+          : reservations.listSchedule(formIds, { from: day, to: day }),
+        reservations.listSchedule(formIds, {
+          from: addDays(now, 1),
+          take: MAX_UPCOMING,
+        }),
+        reservations.countAwaiting(formIds, now),
+      ])
+    const managed = allForms.filter(
+      ({ id }) => !formIds || formIds.includes(id),
+    )
+
+    return {
+      today: now,
+      day,
+      forms: managed.map(({ id, nome, ativo, definicao }) => ({
+        id,
+        nome,
+        ativo,
+        cor: definicao.cor,
+        espacos: countSpaces(definicao),
+      })),
+      todayItems,
+      dayItems: dayItems ?? todayItems,
+      upcomingDays: toUpcomingDays(upcoming),
+      pending,
+    }
+  }
+}
