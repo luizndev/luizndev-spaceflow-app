@@ -21,8 +21,10 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['pdfkit'],
   poweredByHeader: false,
   devIndicators: false,
+  experimental: { serverActions: { bodySizeLimit: '6mb' } },
   headers: async () => [{ source: '/:path*', headers: SECURITY_HEADERS }],
   redirects: async () => [
+    { source: '/dashboard', destination: '/', permanent: true },
     {
       source: '/reservar',
       destination: '/solicitacoes/nova',

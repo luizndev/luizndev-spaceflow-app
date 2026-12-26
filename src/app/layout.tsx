@@ -1,6 +1,6 @@
 import { env } from '@/server/config/env'
 import { CookieConsentProvider } from '@/hooks/use-cookie-consent'
-import { CONSENT_COOKIE, parseConsent } from '@/domain/privacy/cookie-consent'
+import { CONSENT_COOKIE, parseConsent } from '@/modules/privacy/cookie-consent'
 import { GoogleAnalytics } from '@/components/privacy/google-analytics'
 import { CookieBanner } from '@/components/privacy/cookie-banner'
 import { cookies, headers } from 'next/headers'
