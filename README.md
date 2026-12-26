@@ -300,14 +300,17 @@ npm test                    # unidade e componentes: Vitest e React Testing Libr
 npm run test:integration    # casos de uso e API com PostgreSQL e Redis de verdade
 npm run test:coverage       # os dois, com mínimo de 80%
 npm run test:e2e            # navegador: Playwright, com banco e build separados
+npm run test:cypress        # navegador: Cypress, nos fluxos principais
+npm run test:cypress:open   # o mesmo, na janela do Cypress
 ```
 
-Integração e navegador usam os serviços de `npm run db:up`, em bancos próprios.
+Integração e navegador usam os serviços de `npm run db:up`, em bancos próprios. Playwright e Cypress dividem o mesmo
+banco e as mesmas portas: rode um por vez. O Cypress abre no Chrome; para outro navegador, defina `CYPRESS_BROWSER`.
 
 ## CI/CD
 
 - `.github/workflows/ci.yml`: a cada branch e pull request, instala com `npm ci`, roda os testes com cobertura, lint, tipos,
-  Prettier, build e Playwright.
+  Prettier, build, Playwright e Cypress.
 - `.github/workflows/docker.yml`: na `main` e em tags `v*`, repete tudo isso e publica a imagem.
 
 Os commits seguem [Conventional Commits](https://www.conventionalcommits.org/pt-br), conferidos pelo commitlint.
