@@ -20,6 +20,7 @@ import { Brand } from './brand'
 import { isCurrentPage, NAV_GROUPS } from '@/constants/nav-links.constants'
 import { SidebarHandle } from './sidebar-handle'
 import { UserMenu } from './user-menu'
+import { cn } from '@/utils/cn'
 
 export function AppSidebar({ user }: { user: SessionUser }) {
   const pathname = usePathname()
@@ -58,11 +59,10 @@ export function AppSidebar({ user }: { user: SessionUser }) {
                     >
                       <AppLink href={href} onClick={closeOnMobile}>
                         <Icon
-                          className={
-                            isCurrentPage(pathname, href)
-                              ? 'text-primary'
-                              : undefined
-                          }
+                          className={cn(
+                            'size-4.5!',
+                            isCurrentPage(pathname, href) && 'text-primary',
+                          )}
                         />
                         <span>{label}</span>
                       </AppLink>

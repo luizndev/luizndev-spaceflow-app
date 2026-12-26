@@ -1,18 +1,18 @@
 import type { UserAccess } from '@/types/user.types'
+import type { IconComponent } from '@/components/icons/create-icon'
 import {
-  CalendarDays,
-  CalendarPlus,
-  ClipboardList,
-  FileCog,
-  LayoutDashboard,
-  type LucideIcon,
-  Megaphone,
-  MessageSquareText,
-  ScrollText,
-  ShieldCheck,
-  SunMoon,
-  Webhook,
-} from 'lucide-react'
+  AuditIcon,
+  CalendarIcon,
+  CalendarPlusIcon,
+  ClipboardCheckIcon,
+  ClockIcon,
+  DashboardIcon,
+  FormIcon,
+  MegaphoneIcon,
+  MessageIcon,
+  ShieldCheckIcon,
+  WebhookIcon,
+} from '@/components/icons/nav-icons'
 import { canReview, isAdmin } from '@/modules/auth/permissions'
 
 const everyone = () => true
@@ -20,7 +20,7 @@ const everyone = () => true
 interface NavLink {
   href: string
   label: string
-  Icon: LucideIcon
+  Icon: IconComponent
   canSee: (user: UserAccess) => boolean
 }
 
@@ -33,11 +33,11 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Menu',
     links: [
-      { href: '/', label: 'Início', Icon: LayoutDashboard, canSee: everyone },
+      { href: '/', label: 'Início', Icon: DashboardIcon, canSee: everyone },
       {
         href: '/solicitacoes',
         label: 'Solicitações',
-        Icon: CalendarDays,
+        Icon: CalendarIcon,
         canSee: everyone,
       },
     ],
@@ -48,13 +48,13 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         href: '/administracao/reservas',
         label: 'Reservas',
-        Icon: ClipboardList,
+        Icon: ClipboardCheckIcon,
         canSee: canReview,
       },
       {
         href: '/administracao/formularios',
         label: 'Formulários',
-        Icon: FileCog,
+        Icon: FormIcon,
         canSee: isAdmin,
       },
     ],
@@ -65,13 +65,13 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         href: '/administracao/mural',
         label: 'Mural de avisos',
-        Icon: Megaphone,
+        Icon: MegaphoneIcon,
         canSee: isAdmin,
       },
       {
         href: '/administracao/comunicados',
         label: 'Comunicados',
-        Icon: MessageSquareText,
+        Icon: MessageIcon,
         canSee: isAdmin,
       },
     ],
@@ -82,19 +82,19 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         href: '/administracao/usuarios',
         label: 'Permissões',
-        Icon: ShieldCheck,
+        Icon: ShieldCheckIcon,
         canSee: isAdmin,
       },
       {
         href: '/administracao/auditoria',
         label: 'Auditoria',
-        Icon: ScrollText,
+        Icon: AuditIcon,
         canSee: isAdmin,
       },
       {
         href: '/administracao/webhooks',
         label: 'Webhooks',
-        Icon: Webhook,
+        Icon: WebhookIcon,
         canSee: isAdmin,
       },
     ],
@@ -105,13 +105,13 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         href: '/administracao/turnos',
         label: 'Turnos',
-        Icon: SunMoon,
+        Icon: ClockIcon,
         canSee: isAdmin,
       },
       {
         href: '/administracao/convite',
         label: 'Convite da agenda',
-        Icon: CalendarPlus,
+        Icon: CalendarPlusIcon,
         canSee: isAdmin,
       },
     ],

@@ -1,7 +1,7 @@
 'use client'
 
 import type { MouseEvent } from 'react'
-import { Moon, Sun } from 'lucide-react'
+import { MoonIcon, SunIcon } from '@/components/icons/nav-icons'
 import { useTheme } from 'next-themes'
 import { Button } from '@/components/ui/button'
 import {
@@ -44,8 +44,8 @@ export function ThemeToggle({
         className,
       )}
     >
-      <Moon className="dark:hidden" />
-      <Sun className="hidden dark:block" />
+      <MoonIcon className="size-4.5 dark:hidden" />
+      <SunIcon className="hidden size-4.5 dark:block" />
     </Button>
   )
 }

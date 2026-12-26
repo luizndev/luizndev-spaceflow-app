@@ -16,7 +16,7 @@ function Crumb({ href, label }: BreadcrumbLink) {
 
   return (
     <span className="flex min-w-0 items-center gap-2">
-      {Icon && <Icon aria-hidden="true" className="size-4 shrink-0" />}
+      {Icon && <Icon aria-hidden="true" className="size-4.5 shrink-0" />}
       <span className="truncate">{label}</span>
     </span>
   )
