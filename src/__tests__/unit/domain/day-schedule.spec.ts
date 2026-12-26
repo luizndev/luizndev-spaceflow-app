@@ -1,4 +1,5 @@
 import { partial } from '../../support/partial'
+import { shiftAnswer } from '../../support/shifts'
 import type { FieldRole } from '@/constants/form-options.constants'
 import type {
   Answer,
@@ -7,6 +8,7 @@ import type {
 } from '@/types/reservation.types'
 import {
   buildDayRows,
+  getDayBounds,
   getMinutesNow,
   getMoment,
   getTimeRange,
@@ -49,11 +51,9 @@ it('tira o horário das perguntas de hora, senão do turno, senão é o dia todo
     end: 570,
     label: '08:00–09:30',
   })
-  expect(
-    getTimeRange(reservation('A', [answer('periodo', 'Vespertino')])),
-  ).toEqual({
+  expect(getTimeRange(reservation('A', [shiftAnswer('vespertino')]))).toEqual({
     start: 780,
-    end: 1080,
+    end: 1020,
     label: 'Vespertino',
   })
   expect(
@@ -85,8 +85,8 @@ it.each([
 it('põe em linhas diferentes só o que se sobrepõe', () => {
   const items = [
     reservation('DIA'),
-    reservation('N', [answer('periodo', 'Noturno')]),
-    reservation('M', [answer('periodo', 'Matutino')]),
+    reservation('N', [shiftAnswer('noturno')]),
+    reservation('M', [shiftAnswer('matutino')]),
   ]
   const [rooms, equipment, ...others] = buildDayRows(items, FORMS)
   expect(rooms.laneCount).toBe(2)
@@ -103,16 +103,26 @@ it('põe em linhas diferentes só o que se sobrepõe', () => {
 
 it('só conta como em uso o que está confirmado e acontecendo, uma vez por espaço', () => {
   const items = [
-    reservation('A', [answer('periodo', 'Matutino')]),
+    reservation('A', [shiftAnswer('matutino')]),
     reservation('B'),
     reservation('C', [], {
       ambiente: 'Sala 2',
       status: 'Aguardando Confirmação',
     }),
     reservation('D', [], { form: { id: 'itens' } }),
-    reservation('E', [answer('periodo', 'Noturno')], { ambiente: 'Sala 3' }),
+    reservation('E', [shiftAnswer('noturno')], { ambiente: 'Sala 3' }),
   ]
   expect(getUsage(items, FORMS, { today: '2026-03-10', minutes: 600 })).toEqual(
     { running: 3, busySpaces: 1 },
   )
+})
+
+it('a régua cresce quando há reserva fora do horário comum', () => {
+  const boundsOf = (...respostas: Answer[]) =>
+    getDayBounds(buildDayRows([reservation('A', respostas)], FORMS))
+  expect(boundsOf(shiftAnswer('matutino'))).toEqual({ start: 420, end: 1350 })
+  expect(boundsOf(answer('inicio', '05:30'), answer('fim', '23:15'))).toEqual({
+    start: 300,
+    end: 1395,
+  })
 })

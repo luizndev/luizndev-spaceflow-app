@@ -89,7 +89,7 @@ describe('perguntas', () => {
       1,
     )
     expect(
-      changeFieldType({ ...text('a'), papel: 'periodo' }, 'caixas').papel,
+      changeFieldType({ ...text('a'), papel: 'inicio' }, 'texto').papel,
     ).toBeUndefined()
   })
 })

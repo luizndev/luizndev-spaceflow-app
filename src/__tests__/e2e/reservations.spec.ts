@@ -6,7 +6,8 @@ import {
   expectSuccess,
   login,
   openFilters,
-  pickAvailableDate,
+  NIGHT,
+  pickSchedule,
   reserveEquipment,
   sendReservation,
 } from './support/actions'
@@ -24,7 +25,7 @@ async function fillInformatica(
   { lab, position }: { lab?: string; position: number },
 ) {
   await page.goto('/solicitacoes/nova/laboratorio')
-  await pickAvailableDate(page, position)
+  await pickSchedule(page, position)
   await page.getByLabel('Modalidade').fill('Presencial')
   await page.getByLabel('Participantes').fill('30')
   if (lab) await page.getByText(lab, { exact: true }).click()
@@ -107,6 +108,12 @@ test('reserva informática, aparece nas telas e bloqueia o laboratório para out
   await expect(
     other.getByRole('option', { name: new RegExp(booking.lab) }),
   ).toBeDisabled()
+  await other.keyboard.press('Escape')
+  await chooseOption(other, 'Turno', NIGHT)
+  await other.getByLabel('Espaço', { exact: true }).click()
+  await expect(
+    other.getByRole('option', { name: new RegExp(booking.lab) }),
+  ).toBeEnabled()
 })
 
 test('navega pelo teclado e pelo Ctrl+clique sem expor endereços no canto da tela', async ({
@@ -212,7 +219,7 @@ test('reserva multidisciplinar com roteiro que só o dono baixa', async ({
 }) => {
   await login(page)
   await page.goto('/solicitacoes/nova/multidisciplinar')
-  await pickAvailableDate(page)
+  await pickSchedule(page, 0, NIGHT)
   for (const [label, value] of Object.entries({
     Modalidade: 'Presencial',
     Participantes: '18',
@@ -225,7 +232,6 @@ test('reserva multidisciplinar com roteiro que só o dono baixa', async ({
   }
   await page.getByRole('button', { name: 'Lista' }).click()
   await chooseOption(page, 'Espaço', 'Anatomia I')
-  await chooseOption(page, 'Turno', 'Noturno')
   const pdf = Buffer.from('%PDF-1.7 roteiro da aula')
   await page.getByLabel('Roteiro da atividade').setInputFiles({
     name: 'roteiro.pdf',
@@ -276,7 +282,7 @@ test('a linha desce quando a etapa fica completa e volta quando algo é apagado'
   await chooseOption(page, 'Item', 'Notebook')
   expect(await isFilled(2)).toBe(false)
   await page.getByLabel('Ambiente').fill('Sala 12')
-  await pickAvailableDate(page)
+  await pickSchedule(page)
   await expect(
     page.getByRole('heading', { name: 'Sobre o uso (preenchido)' }),
   ).toBeVisible()

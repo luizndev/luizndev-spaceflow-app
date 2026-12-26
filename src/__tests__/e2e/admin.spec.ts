@@ -14,8 +14,10 @@ import {
   chooseOption,
   expectSuccess,
   login,
+  MORNING,
+  NIGHT,
   openFilters,
-  pickAvailableDate,
+  pickSchedule,
   reserveEquipment,
   sendReservation,
 } from './support/actions'
@@ -61,6 +63,7 @@ test('professor não vê nem alcança a administração', async ({ page }) => {
     'formularios/novo',
     'formularios/laboratorio',
     'mural',
+    'turnos',
     'comunicados',
     'usuarios',
     'webhooks',
@@ -392,7 +395,7 @@ test('um formulário criado na tela já funciona para o professor', async ({
       )
   await expect
     .poll(order)
-    .toEqual(['Data da reserva', 'Nome do evento', 'Ambiente'])
+    .toEqual(['Data da reserva', 'Turno', 'Nome do evento', 'Ambiente'])
 
   await admin.getByRole('tab', { name: 'Configurações' }).click()
   await expect(admin.getByLabel('Endereço', { exact: true })).toHaveValue(
@@ -428,7 +431,7 @@ test('um formulário criado na tela já funciona para o professor', async ({
     )
     .toBeGreaterThan(0)
   await page.getByRole('link', { name: /^Auditório/ }).click()
-  await pickAvailableDate(page)
+  await pickSchedule(page)
   await chooseOption(page, 'Ambiente', 'Auditório central')
   await page.getByLabel('Nome do evento').fill('Semana da Saúde')
   await page.getByRole('checkbox', { name: 'Luz' }).check()
@@ -443,6 +446,48 @@ test('um formulário criado na tela já funciona para o professor', async ({
   await expect(page.getByRole('dialog', { name: 'Auditório' })).toContainText(
     'Som, Luz',
   )
+})
+
+test('um turno criado, renomeado e excluído muda os formulários na hora', async ({
+  browser,
+}) => {
+  const admin = await openAdmin(browser)
+  const { page } = await openAs(browser, 'Ana')
+  const listShifts = async () => {
+    await page.goto('/solicitacoes/nova/equipamento')
+    await page.getByLabel('Turno', { exact: true }).click()
+    return page.getByRole('option')
+  }
+  await menu(admin, 'Turnos').click()
+  await admin.getByRole('button', { name: 'Novo turno' }).click()
+  const dialog = admin.getByRole('dialog')
+  await dialog.getByLabel('Nome').fill('Corujão')
+  await dialog.getByLabel('Começa às').fill('21:00')
+  await dialog.getByLabel('Termina às').fill('23:00')
+  await dialog.getByRole('button', { name: 'Salvar' }).click()
+  await expect(dialog).toContainText('bate com o turno Noturno')
+  await dialog.getByLabel('Começa às').fill('22:00')
+  await dialog.getByRole('button', { name: 'Salvar' }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(await listShifts()).toHaveText([
+    MORNING,
+    'Vespertino (13:00 às 17:00)',
+    NIGHT,
+    'Corujão (22:00 às 23:00)',
+  ])
+
+  await admin.getByRole('button', { name: 'Editar Corujão' }).click()
+  await dialog.getByLabel('Nome').fill('Madrugada')
+  await dialog.getByRole('button', { name: 'Salvar' }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect((await listShifts()).last()).toHaveText(
+    'Madrugada (22:00 às 23:00)',
+  )
+
+  await admin.getByRole('button', { name: 'Excluir Madrugada' }).click()
+  await dialog.getByRole('button', { name: 'Excluir' }).click()
+  await expect(admin.getByText('Turno excluído')).toBeVisible()
+  await expect(await listShifts()).toHaveCount(3)
 })
 
 interface Received {
@@ -609,7 +654,7 @@ test('a tabela de permissões muda na hora o que o editor vê no início e nas r
   const { page: teacher } = await openAs(browser, 'Ana')
   const room = `Sala da régua ${Date.now()}`
   await teacher.goto('/solicitacoes/nova/equipamento')
-  await pickAvailableDate(teacher)
+  await pickSchedule(teacher)
   const [day, month, year] = (
     await teacher.getByLabel('Data da reserva').innerText()
   ).split('/')

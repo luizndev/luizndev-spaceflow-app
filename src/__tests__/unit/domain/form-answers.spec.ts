@@ -6,16 +6,17 @@ import {
 } from '@/modules/forms/form-answers'
 import { getFields } from '@/modules/forms/form-fields'
 import { getFieldErrors } from '@/utils/field-errors'
-import { getSeedForm } from '../../support/forms'
+import { getOpenForm, getSeedForm } from '../../support/forms'
 import {
   equipamentoInput,
   informaticaInput,
   multidisciplinarInput,
   TODAY,
 } from '../../support/reservation-inputs'
+import { shiftAnswer } from '../../support/shifts'
 
 const validate = (formId: string, input: unknown) =>
-  createAnswersSchema(getSeedForm(formId).definicao, TODAY).safeParse(input)
+  createAnswersSchema(getOpenForm(formId).definicao, TODAY).safeParse(input)
 const errorsOf = (formId: string, input: unknown) =>
   getFieldErrors(validate(formId, input))
 
@@ -31,6 +32,7 @@ describe('laboratório de informática', () => {
     )
     expect(data).toEqual({
       data: '2026-03-10',
+      turno: 'matutino',
       modalidade: 'Presencial',
       alunos: '30',
       software: 'Office',
@@ -50,6 +52,7 @@ describe('laboratório de informática', () => {
         'modalidade',
         'software',
         'terms',
+        'turno',
       ].sort(),
     )
   })
@@ -58,6 +61,7 @@ describe('laboratório de informática', () => {
     ['antecedência de 7 dias', { data: '2026-03-06' }, 'data'],
     ['fim de semana', { data: '2026-03-14' }, 'data'],
     ['data que não existe', { data: '2026-02-30' }, 'data'],
+    ['turno que não existe', { turno: 'madrugada' }, 'turno'],
     ['zero alunos', { alunos: '0' }, 'alunos'],
     ['alunos demais', { alunos: '1001' }, 'alunos'],
     ['alunos quebrados', { alunos: '1.5' }, 'alunos'],
@@ -139,12 +143,13 @@ it('os laboratórios mudam com o dia da semana', () => {
 })
 
 it('as respostas guardam o rótulo e o texto da opção, sem data, ambiente e vazios', () => {
-  const { definicao } = getSeedForm('laboratorio')
+  const { definicao } = getOpenForm('laboratorio')
   const { data } = validate(
     'laboratorio',
     informaticaInput({ software: 'ImageScope' }),
   )
   expect(buildAnswers(definicao, data!)).toEqual([
+    shiftAnswer('matutino'),
     { id: 'modalidade', rotulo: 'Modalidade', valor: 'Presencial' },
     { id: 'alunos', rotulo: 'Participantes', valor: '30', papel: 'detalhe' },
     { id: 'software', rotulo: 'Software', valor: 'Laminário Digital' },

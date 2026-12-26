@@ -25,9 +25,11 @@ import type {
   UserDetails,
   UserRepository,
 } from '@/server/ports/user.repository.port'
+import type { ShiftRepository } from '@/server/ports/shift.repository.port'
 import type { WebhookRepository } from '@/server/ports/webhook.repository.port'
 import { seedForms } from './forms'
 import { partial } from './partial'
+import { defaultShifts } from './shifts'
 
 const createFake =
   <Port>() =>
@@ -88,6 +90,24 @@ export function createFakeForms(items: ReservationForm[] = seedForms()) {
         items.push(form)
       },
       update: async (id, form) => assignById(items, id, form),
+    },
+  )
+}
+
+export function createFakeShifts(items = defaultShifts()) {
+  return createFake<ShiftRepository>()(
+    { items },
+    {
+      listActive: async () => items.filter(({ isActive }) => isActive),
+      listAll: async () => structuredClone(items),
+      create: async (shift) =>
+        void items.push({ id: `turno-${items.length + 1}`, ...shift }),
+      update: async (id, shift) => assignById(items, id, shift),
+      delete: async (id) =>
+        void items.splice(
+          items.findIndex((item) => item.id === id),
+          1,
+        ),
     },
   )
 }

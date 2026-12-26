@@ -36,6 +36,12 @@ const createMocks = () => ({
     delete: vi.fn(),
     setBoardActive: vi.fn(),
   },
+  shifts: {
+    listActive: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    delete: vi.fn(),
+  },
 })
 const asRepositories = (mocks: ReturnType<typeof createMocks>) =>
   partial<Repositories>(mocks as object)
@@ -110,6 +116,7 @@ it('avisa o assunto de cada gravação', async () => {
     tracked.forms.update('a', partial<ReservationForm>({})),
   ).resolves.toBe('ok')
   await tracked.notices.delete('n')
+  await tracked.shifts.delete('t')
   await tracked.forms.findById('a')
-  expect(onWrite.mock.calls).toEqual([['forms'], ['notices']])
+  expect(onWrite.mock.calls).toEqual([['forms'], ['notices'], ['shifts']])
 })

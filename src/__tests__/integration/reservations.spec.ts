@@ -105,7 +105,7 @@ it('guarda o roteiro e respeita os turnos do laboratório', async () => {
   await expect(
     container.createReservation(
       'multidisciplinar',
-      multidisciplinarInput({ data, turno: 'Matutino' }),
+      multidisciplinarInput({ data, turno: 'matutino' }),
       person,
     ),
   ).resolves.toHaveProperty('token')

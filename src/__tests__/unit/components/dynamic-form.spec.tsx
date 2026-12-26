@@ -9,7 +9,8 @@ import { DynamicForm } from '@/app/(Authenticated)/solicitacoes/nova/[tipo]/_com
 import { NavigationProvider } from '@/hooks/use-navigation'
 import * as reservationService from '@/services/reservation.service'
 import { ApiError } from '@/services/http-client'
-import { getSeedForm } from '../../support/forms'
+import { getOpenForm } from '../../support/forms'
+import { getShiftSlot } from '../../support/shifts'
 
 const { createReservation, fetchBusyRooms } = vi.mocked(reservationService)
 const push = vi.fn()
@@ -52,7 +53,7 @@ const submit = async () => {
   await userEvent.click(screen.getByRole('checkbox'))
   await send()
 }
-const choose = async (label: string, option: string) => {
+const choose = async (label: string, option: string | RegExp) => {
   await userEvent.click(screen.getByLabelText(label))
   await userEvent.click(await screen.findByRole('option', { name: option }))
 }
@@ -68,7 +69,7 @@ beforeEach(() => {
   fetchBusyRooms.mockResolvedValue([])
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-03-02T15:00:00Z') })
   render(
-    <DynamicForm reservationForm={getSeedForm('laboratorio')} user={user} />,
+    <DynamicForm reservationForm={getOpenForm('laboratorio')} user={user} />,
     { wrapper: NavigationProvider },
   )
 })
@@ -76,6 +77,7 @@ afterEach(() => vi.useRealTimers())
 
 async function fillForm() {
   await pickDate('2026-03-10')
+  await choose('Turno', /Matutino/)
   await userEvent.type(screen.getByLabelText('Modalidade'), 'Presencial')
   await userEvent.type(screen.getByLabelText('Participantes'), '30')
   await userEvent.click(lab('Laboratório de Informática 1'))
@@ -132,6 +134,10 @@ it('marca cada etapa quando os campos obrigatórios dela ficam certos', async ()
 it('só oferece os laboratórios livres no dia e limpa a escolha ao trocar a data', async () => {
   expect(screen.queryByRole('radio')).not.toBeInTheDocument()
   await pickDate('2026-03-10')
+  expect(
+    screen.getByText('Escolha a data e o turno para ver os espaços livres.'),
+  ).toBeInTheDocument()
+  await choose('Turno', 'Matutino (07:00 às 12:00)')
   await userEvent.click(lab('Laboratório de Informática 9'))
   expect(
     screen.getByText('Selecionado: Laboratório de Informática 9'),
@@ -146,9 +152,13 @@ it('só oferece os laboratórios livres no dia e limpa a escolha ao trocar a dat
 
 it('mostra o laboratório já reservado e não deixa escolher, no carrossel e na lista', async () => {
   fetchBusyRooms.mockResolvedValue([
-    { ambiente: 'Laboratório de Informática 1', periodo: null },
+    {
+      ambiente: 'Laboratório de Informática 1',
+      turno: getShiftSlot('matutino'),
+    },
   ])
   await pickDate('2026-03-10')
+  await choose('Turno', /Matutino/)
   await waitFor(() =>
     expect(lab('Laboratório de Informática 1')).toBeDisabled(),
   )
@@ -208,7 +218,10 @@ it('mostra o motivo quando o servidor recusa e volta para o formulário preenchi
   )
   await fillForm()
   fetchBusyRooms.mockResolvedValue([
-    { ambiente: 'Laboratório de Informática 1', periodo: null },
+    {
+      ambiente: 'Laboratório de Informática 1',
+      turno: getShiftSlot('matutino'),
+    },
   ])
   await submit()
   await waitFor(() =>
@@ -252,4 +265,24 @@ it('tentar de novo com as mesmas respostas repete a chave do envio; mudar uma re
   )
   expect(second).toBe(first)
   expect(third).not.toBe(first)
+})
+
+it('a sala ocupada de manhã está livre à noite, e trocar o turno limpa a escolha', async () => {
+  fetchBusyRooms.mockResolvedValue([
+    {
+      ambiente: 'Laboratório de Informática 1',
+      turno: getShiftSlot('matutino'),
+    },
+  ])
+  await pickDate('2026-03-10')
+  await choose('Turno', /Noturno/)
+  await userEvent.click(lab('Laboratório de Informática 1'))
+  expect(
+    screen.getByText('Selecionado: Laboratório de Informática 1'),
+  ).toBeInTheDocument()
+  await choose('Turno', /Matutino/)
+  expect(screen.getByText('Nenhum selecionado')).toBeInTheDocument()
+  await waitFor(() =>
+    expect(lab('Laboratório de Informática 1')).toBeDisabled(),
+  )
 })

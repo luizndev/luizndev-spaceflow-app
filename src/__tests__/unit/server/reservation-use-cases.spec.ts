@@ -1,5 +1,6 @@
 import { partial } from '../../support/partial'
 import type { SessionUser } from '@/types/user.types'
+import { createFindOpenForm } from '@/server/use-cases/reservations/find-open-form.use-case'
 import { createCreateReservation } from '@/server/use-cases/reservations/create-reservation.use-case'
 import { createListBusyRooms } from '@/server/use-cases/reservations/list-busy-rooms.use-case'
 import { createReviewUseCases } from '@/server/use-cases/reservations/review-reservations.use-case'
@@ -8,6 +9,7 @@ import {
   createFakeForms,
   createFakeMailer,
   createFakeReservations,
+  createFakeShifts,
   createFakeTransaction,
 } from '../../support/fakes'
 import {
@@ -16,6 +18,7 @@ import {
   multidisciplinarInput,
   TODAY,
 } from '../../support/reservation-inputs'
+import { getShiftSlot } from '../../support/shifts'
 
 const user = partial<SessionUser>({
   id: 'ana',
@@ -39,6 +42,7 @@ const admin = partial<SessionUser>({
   formIds: [],
 })
 let forms: ReturnType<typeof createFakeForms>
+let shifts: ReturnType<typeof createFakeShifts>
 let reservations: ReturnType<typeof createFakeReservations>
 let audit: ReturnType<typeof createFakeAudit>
 let mailer: ReturnType<typeof createFakeMailer>
@@ -48,12 +52,13 @@ let listBusyRooms: ReturnType<typeof createListBusyRooms>
 
 beforeEach(() => {
   forms = createFakeForms()
+  shifts = createFakeShifts()
   reservations = createFakeReservations(forms)
   audit = createFakeAudit()
   mailer = createFakeMailer()
   const transaction = createFakeTransaction({ reservations, audit })
   createReservation = createCreateReservation({
-    forms,
+    findOpenForm: createFindOpenForm({ forms, shifts }),
     reservations,
     transaction,
     mailer,
@@ -77,7 +82,7 @@ describe('fazer um pedido', () => {
       userId: 'ana',
       formId: 'laboratorio',
       status: 'AGUARDANDO_CONFIRMACAO',
-      labSlot: 'laboratorio|2026-03-10|Laboratório de Informática 1',
+      labSlot: 'laboratorio|2026-03-10|Laboratório de Informática 1|matutino',
     })
     expect(audit.records[0]).toMatchObject({
       actor: user,
@@ -160,7 +165,7 @@ describe('fazer um pedido', () => {
 })
 
 describe('ambiente ocupado', () => {
-  it('bloqueia o mesmo laboratório no dia e libera os outros', async () => {
+  it('bloqueia o mesmo laboratório no turno e libera os outros', async () => {
     await createReservation('laboratorio', informaticaInput(), user)
     await expect(
       createReservation('laboratorio', informaticaInput(), user),
@@ -174,8 +179,14 @@ describe('ambiente ocupado', () => {
       listBusyRooms('laboratorio', { data: '2026-03-10' }),
     ).resolves.toEqual({
       ocupados: [
-        { ambiente: 'Laboratório de Informática 1', periodo: null },
-        { ambiente: 'Laboratório de Informática 2', periodo: null },
+        {
+          ambiente: 'Laboratório de Informática 1',
+          turno: getShiftSlot('matutino'),
+        },
+        {
+          ambiente: 'Laboratório de Informática 2',
+          turno: getShiftSlot('matutino'),
+        },
       ],
     })
     await expect(
@@ -187,7 +198,7 @@ describe('ambiente ocupado', () => {
     await createReservation('multidisciplinar', multidisciplinarInput(), user)
     await createReservation(
       'multidisciplinar',
-      multidisciplinarInput({ turno: 'Matutino' }),
+      multidisciplinarInput({ turno: 'matutino' }),
       user,
     )
     await expect(
@@ -196,6 +207,38 @@ describe('ambiente ocupado', () => {
       status: 409,
     })
   })
+})
+
+it('pedido antigo, sem turno, segura o espaço o dia todo', async () => {
+  const { token } = await createReservation(
+    'laboratorio',
+    informaticaInput(),
+    user,
+  )
+  reservations.items[0].respostas = []
+  await expect(
+    createReservation(
+      'laboratorio',
+      informaticaInput({ turno: 'noturno' }),
+      user,
+    ),
+  ).rejects.toMatchObject({ status: 409 })
+  await review.changeReservationStatus(token, { status: 'CONFIRMADO' }, admin)
+  expect(reservations.items[0].labSlot).toBe(
+    'laboratorio|2026-03-10|Laboratório de Informática 1',
+  )
+})
+
+it('turno recriado com outro código não reserva duas vezes o mesmo horário', async () => {
+  await createReservation('laboratorio', informaticaInput(), user)
+  shifts.items[0] = { ...shifts.items[0], id: 'manha', endsAt: '11:00' }
+  await expect(
+    createReservation(
+      'laboratorio',
+      informaticaInput({ turno: 'manha' }),
+      user,
+    ),
+  ).rejects.toMatchObject({ status: 409 })
 })
 
 describe('envio repetido', () => {

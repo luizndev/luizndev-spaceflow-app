@@ -35,7 +35,7 @@ export async function sendReservation(page: Page) {
 
 export async function reserveEquipment(page: Page, room: string) {
   await page.goto('/solicitacoes/nova/equipamento')
-  await pickAvailableDate(page)
+  await pickSchedule(page)
   await page.getByLabel('Ambiente').fill(room)
   await chooseOption(page, 'Item', 'Notebook')
   await sendReservation(page)
@@ -52,6 +52,14 @@ export async function pickAvailableDate(page: Page, position = 0) {
   await expect(page.getByLabel('Data da reserva')).toHaveText(
     /\d{2}\/\d{2}\/\d{4}/,
   )
+}
+
+export const MORNING = 'Matutino (07:00 às 12:00)'
+export const NIGHT = 'Noturno (19:00 às 22:00)'
+
+export async function pickSchedule(page: Page, position = 0, shift = MORNING) {
+  await pickAvailableDate(page, position)
+  await chooseOption(page, 'Turno', shift)
 }
 
 export async function expectSuccess(page: Page, prefix: string) {

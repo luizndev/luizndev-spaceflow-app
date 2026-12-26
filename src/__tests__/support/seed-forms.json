@@ -8,7 +8,7 @@
       "cor": "primaria",
       "imagem": "informatica-1",
       "antecedenciaDias": 7,
-      "bloqueio": "dia",
+      "bloqueio": "turno",
       "forumPorEmail": false,
       "termos": "Aceito o termo de uso do espaço. Ao solicitar a reserva, não será possível adicionar softwares ou itens posteriormente.",
       "etapas": [
@@ -20,6 +20,13 @@
               "id": "data",
               "tipo": "data",
               "rotulo": "Data da reserva",
+              "obrigatorio": true
+            },
+            {
+              "id": "turno",
+              "tipo": "turno",
+              "papel": "periodo",
+              "rotulo": "Turno",
               "obrigatorio": true
             },
             {
@@ -36,8 +43,7 @@
               "obrigatorio": true,
               "placeholder": "Digite a quantidade de pessoas",
               "maximo": 1000,
-              "papel": "detalhe",
-              "largura": "inteira"
+              "papel": "detalhe"
             }
           ]
         },
@@ -288,30 +294,10 @@
             },
             {
               "id": "turno",
-              "tipo": "selecao",
+              "tipo": "turno",
               "rotulo": "Turno",
               "obrigatorio": true,
-              "placeholder": "Selecione um turno",
-              "papel": "periodo",
-              "opcoes": [
-                {
-                  "grupo": "Turnos",
-                  "itens": [
-                    {
-                      "valor": "Matutino",
-                      "rotulo": "Matutino"
-                    },
-                    {
-                      "valor": "Vespertino",
-                      "rotulo": "Vespertino"
-                    },
-                    {
-                      "valor": "Noturno",
-                      "rotulo": "Noturno"
-                    }
-                  ]
-                }
-              ]
+              "papel": "periodo"
             },
             {
               "id": "modalidade",
@@ -658,6 +644,13 @@
               "obrigatorio": true
             },
             {
+              "id": "turno",
+              "tipo": "turno",
+              "papel": "periodo",
+              "rotulo": "Turno",
+              "obrigatorio": true
+            },
+            {
               "id": "modalidade",
               "tipo": "texto",
               "rotulo": "Modalidade",
@@ -669,8 +662,7 @@
               "tipo": "texto",
               "rotulo": "Ambiente",
               "obrigatorio": true,
-              "placeholder": "Digite o ambiente que irá utilizar",
-              "largura": "inteira"
+              "placeholder": "Digite o ambiente que irá utilizar"
             }
           ]
         },

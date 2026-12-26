@@ -81,9 +81,19 @@ it.each<[string, Edit, RegExp]>([
     /depende/,
   ],
   [
-    'bloqueio por turno sem turno',
-    (definicao) => (definicao.bloqueio = 'turno'),
-    /turno/,
+    'turno opcional',
+    (_, { turno }) => (turno.obrigatorio = false),
+    /obrigatório de turno/,
+  ],
+  [
+    'turno escrito à mão',
+    (_, { turno }) => (turno.tipo = 'texto'),
+    /obrigatório de turno/,
+  ],
+  [
+    'outra pergunta como turno',
+    (_, { modalidade }) => (modalidade.papel = 'periodo'),
+    /Só a pergunta de turno/,
   ],
   [
     'hora de início em pergunta de texto',

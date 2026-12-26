@@ -5,6 +5,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing'
 import { ManagementDashboard } from '@/app/(Authenticated)/_components/management-dashboard'
+import { shiftAnswer } from '../../support/shifts'
 import { NavigationProvider } from '@/hooks/use-navigation'
 
 vi.mock('next/navigation', () => ({
@@ -14,7 +15,7 @@ vi.mock('next/navigation', () => ({
 const TODAY = '2026-03-10'
 const reservation = (
   token: string,
-  periodo: string,
+  shiftId: string,
   status: StatusLabel,
   ambiente: string,
 ): Reservation => ({
@@ -26,13 +27,11 @@ const reservation = (
   solicitadaEm: '2026-03-01',
   form: { id: 'salas', nome: 'Salas', cor: 'azul' },
   professor: { name: `Prof ${token}`, email: 'x@kroton.com.br' },
-  respostas: [
-    { id: 'turno', rotulo: 'Turno', valor: periodo, papel: 'periodo' },
-  ],
+  respostas: [shiftAnswer(shiftId)],
 })
 const items = [
-  reservation('LAB-1', 'Matutino', 'Confirmado', 'Sala 1'),
-  reservation('LAB-2', 'Vespertino', 'Aguardando Confirmação', 'Sala 2'),
+  reservation('LAB-1', 'matutino', 'Confirmado', 'Sala 1'),
+  reservation('LAB-2', 'vespertino', 'Aguardando Confirmação', 'Sala 2'),
 ]
 const overview: ManagementOverview = {
   today: TODAY,
