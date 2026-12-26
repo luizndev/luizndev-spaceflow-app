@@ -35,6 +35,7 @@ export interface UserRepository {
   findByMicrosoftId(microsoftId: string): Promise<UserAccount | null>
   findById(id: string): Promise<UserDetails | null>
   listAll(): Promise<ManagedUser[]>
+  listEditors(formId: string): Promise<Person[]>
   setAccess(id: string, access: UserAccess): Promise<unknown>
   findPhoto(userId: string): Promise<StoredFile | null>
   create(data: UserData): Promise<UserAccount>

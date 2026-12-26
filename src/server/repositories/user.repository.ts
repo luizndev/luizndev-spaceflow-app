@@ -44,6 +44,12 @@ export function createUserRepository(prisma: DatabaseClient): UserRepository {
         formIds: editableForms.map(({ formId }) => formId),
       }))
     },
+    listEditors: (formId) =>
+      prisma.user.findMany({
+        where: { role: 'EDITOR', editableForms: { some: { formId } } },
+        orderBy: { name: 'asc' },
+        select: { id: true, name: true, email: true },
+      }),
     setAccess: (id, { role, formIds }) =>
       prisma.user.update({
         where: { id },

@@ -1,4 +1,4 @@
-const CAMPUS_TIME_ZONE = 'America/Bahia'
+import { CAMPUS_TIME_ZONE } from '@/constants/campus.constants'
 const SATURDAY = 6
 const SUNDAY = 0
 

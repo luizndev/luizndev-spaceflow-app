@@ -1,6 +1,7 @@
 import type { UserAccess } from '@/types/user.types'
 import {
   CalendarDays,
+  CalendarPlus,
   ClipboardList,
   FileCog,
   LayoutDashboard,
@@ -105,6 +106,12 @@ export const NAV_GROUPS: NavGroup[] = [
         href: '/administracao/turnos',
         label: 'Turnos',
         Icon: SunMoon,
+        canSee: isAdmin,
+      },
+      {
+        href: '/administracao/convite',
+        label: 'Convite da agenda',
+        Icon: CalendarPlus,
         canSee: isAdmin,
       },
     ],

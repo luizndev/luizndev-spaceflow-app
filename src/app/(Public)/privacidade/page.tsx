@@ -86,7 +86,10 @@ export default function PrivacyPage() {
       'Equipe autorizada',
       'administradores e editores veem os pedidos dos formulários de que cuidam.',
     ],
-    ['Microsoft', 'confirma sua identidade no login.'],
+    [
+      'Microsoft',
+      'confirma sua identidade no login e guarda o convite das reservas confirmadas na agenda de quem pediu e de quem cuida do formulário.',
+    ],
     ['Resend', 'entrega os e-mails sobre os seus pedidos.'],
     [
       'Sistemas ligados por webhook',
@@ -198,6 +201,10 @@ export default function PrivacyPage() {
                     `${auditRetentionInDays} dias. Depois disso são apagados.`,
                   ],
                   ['Envios de webhook', '30 dias no nosso histórico.'],
+                  [
+                    'Convites da agenda',
+                    'os futuros são cancelados se você excluir a conta. Os que já passaram seguem as regras do Microsoft 365 da organização.',
+                  ],
                 ]}
               />
             </Section>

@@ -1,4 +1,6 @@
 import { deleteAnnouncementAction } from '@/actions/announcements/delete-announcement.action'
+import { resendInviteAction } from '@/actions/calendar/resend-invite.action'
+import { saveInviteAction } from '@/actions/calendar/save-invite.action'
 import { saveFormAction } from '@/actions/forms/save-form.action'
 import { deleteNoticeAction } from '@/actions/notices/delete-notice.action'
 import { saveNoticeAction } from '@/actions/notices/save-notice.action'
@@ -14,6 +16,7 @@ import { resendDeliveryAction } from '@/actions/webhooks/resend-delivery.action'
 import { saveWebhookAction } from '@/actions/webhooks/save-webhook.action'
 import { testWebhookAction } from '@/actions/webhooks/test-webhook.action'
 import type { ReservationForm } from '@/schemas/form-definition.schema'
+import type { InviteTemplate } from '@/schemas/invite.schema'
 import type { AnnouncementInput, NoticeInput } from '@/schemas/notice.schema'
 import type { ShiftInput } from '@/schemas/shift.schema'
 import type { WebhookInput } from '@/schemas/webhook.schema'
@@ -51,6 +54,11 @@ export const saveUserAccess = (id: string, access: UserAccess) =>
 export const saveShift = (id: SavedId, shift: ShiftInput) =>
   callAction(saveShiftAction(id ?? null, shift))
 export const deleteShift = (id: string) => callAction(deleteShiftAction(id))
+
+export const saveInvite = (invite: InviteTemplate) =>
+  callAction(saveInviteAction(invite))
+export const resendInvite = (token: string) =>
+  callAction(resendInviteAction(token))
 
 export const saveWebhook = (id: SavedId, webhook: WebhookInput) =>
   callAction(saveWebhookAction(id ?? null, webhook))

@@ -2,7 +2,7 @@ import type { Person } from '@/types/user.types'
 import type { Shift } from '@/types/shift.types'
 import type { Transaction } from '@/server/ports/repositories.port'
 import { type ShiftInput, shiftSchema } from '@/schemas/shift.schema'
-import { formatPeriod, formatShift, overlaps } from '@/modules/shifts/shifts'
+import { formatHours, formatShift, overlaps } from '@/modules/shifts/shifts'
 import {
   AppError,
   ConflictError,
@@ -26,15 +26,15 @@ function rejectConflicts(shift: ShiftInput, others: Shift[]) {
   const taken = active.find((other) => overlaps(other, shift))
   if (taken)
     throw new ValidationError({
-      startsAt: `Esse horário bate com o turno ${taken.name}, das ${formatPeriod(taken)}`,
+      startsAt: `Esse horário bate com o turno ${taken.name}, das ${formatHours(taken)}`,
     })
 }
 
 function describeChange(current: Shift, next: ShiftInput) {
   const changes = [
     current.name !== next.name && `Antes: ${current.name}`,
-    formatPeriod(current) !== formatPeriod(next) &&
-      `De ${formatPeriod(current)} para ${formatPeriod(next)}`,
+    formatHours(current) !== formatHours(next) &&
+      `De ${formatHours(current)} para ${formatHours(next)}`,
     current.isActive !== next.isActive &&
       (next.isActive ? 'Ativado' : 'Desativado'),
   ]

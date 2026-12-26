@@ -7,9 +7,9 @@ import type {
   TimeRange,
 } from '@/types/reservation.types'
 import { getAnswerByRole, getShift } from './reservation-answers'
+import { CAMPUS_TIME_ZONE } from '@/constants/campus.constants'
 import { STATUS_LABELS } from '@/constants/reservation-status.constants'
 
-const CAMPUS_TIME_ZONE = 'America/Bahia'
 const DAY_START = 7 * 60
 const DAY_END = 22 * 60 + 30
 const WHOLE_DAY: TimeRange = {

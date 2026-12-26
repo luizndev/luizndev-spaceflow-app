@@ -1,3 +1,5 @@
+import { CAMPUS_TIME_ZONE } from '@/constants/campus.constants'
+
 function splitIsoDate(isoDate: string) {
   const parts = isoDate.split('-')
   if (parts.length !== 3)
@@ -40,7 +42,7 @@ export function formatWeekdayAndDate(isoDate: string) {
 const DATE_TIME = new Intl.DateTimeFormat('pt-BR', {
   dateStyle: 'short',
   timeStyle: 'short',
-  timeZone: 'America/Bahia',
+  timeZone: CAMPUS_TIME_ZONE,
 })
 
 export const formatDateTime = (date: Date) => DATE_TIME.format(date)

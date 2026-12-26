@@ -15,6 +15,8 @@ interface Dependencies {
   audit: Pick<AuditRepository, 'listByActor' | 'deleteBefore'>
   transaction: Transaction
   auditRetentionInDays: number
+  cancelInvitesLater: (externalIds: string[]) => void
+  today: () => string
 }
 
 export function createPersonalDataUseCases({
@@ -23,6 +25,8 @@ export function createPersonalDataUseCases({
   audit,
   transaction,
   auditRetentionInDays,
+  cancelInvitesLater,
+  today,
 }: Dependencies) {
   return {
     async exportPersonalData(
@@ -68,23 +72,32 @@ export function createPersonalDataUseCases({
       }
     },
 
-    deleteAccount: (user: SessionUser) =>
-      transaction(async ({ users, webhooks, audit }) => {
-        if (isAdmin(user) && (await users.countAdmins()) === 1) {
-          throw new ConflictError(
-            'Você é o único administrador. Passe a administração para outra pessoa antes.',
+    async deleteAccount(user: SessionUser) {
+      const invites = await transaction(
+        async ({ users, webhooks, audit, calendarEvents }) => {
+          if (isAdmin(user) && (await users.countAdmins()) === 1) {
+            throw new ConflictError(
+              'Você é o único administrador. Passe a administração para outra pessoa antes.',
+            )
+          }
+          await webhooks.deleteDeliveriesAbout(user)
+          await audit.record({
+            actor: { id: user.id, name: DELETED_ACCOUNT, email: '' },
+            action: 'CONTA_EXCLUIDA',
+            target: DELETED_ACCOUNT,
+            ownerId: user.id,
+          })
+          await audit.anonymize(user, DELETED_ACCOUNT)
+          const upcoming = await calendarEvents.listUpcomingByUser(
+            user.id,
+            today(),
           )
-        }
-        await webhooks.deleteDeliveriesAbout(user)
-        await audit.record({
-          actor: { id: user.id, name: DELETED_ACCOUNT, email: '' },
-          action: 'CONTA_EXCLUIDA',
-          target: DELETED_ACCOUNT,
-          ownerId: user.id,
-        })
-        await audit.anonymize(user, DELETED_ACCOUNT)
-        await users.delete(user.id)
-      }),
+          await users.delete(user.id)
+          return upcoming
+        },
+      )
+      cancelInvitesLater(invites)
+    },
 
     deleteExpiredRecords: (now = Date.now()) =>
       audit.deleteBefore(new Date(now - auditRetentionInDays * DAY_IN_MS)),

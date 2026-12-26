@@ -19,6 +19,7 @@ export const AUDIT_ACTIONS = {
   TURNO_CRIADO: 'Criou um turno',
   TURNO_ALTERADO: 'Alterou um turno',
   TURNO_EXCLUIDO: 'Excluiu um turno',
+  CONVITE_ALTERADO: 'Alterou o convite da agenda',
   WEBHOOK_CRIADO: 'Criou um webhook',
   WEBHOOK_ALTERADO: 'Alterou um webhook',
   WEBHOOK_EXCLUIDO: 'Excluiu um webhook',

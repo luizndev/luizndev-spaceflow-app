@@ -16,8 +16,10 @@ import { type DatabaseClient, getPrisma } from '@/server/database/prisma'
 import { mailer } from '@/server/email/mailer'
 import { createMicrosoftClient } from '@/server/microsoft/microsoft-client'
 import { createReservationsPdf } from '@/server/pdf/reservations-pdf'
+import { createMicrosoftCalendar } from '@/server/microsoft/microsoft-calendar'
 import { createAnnouncementRepository } from '@/server/repositories/announcement.repository'
 import { createAuditRepository } from '@/server/repositories/audit.repository'
+import { createCalendarEventRepository } from '@/server/repositories/calendar-event.repository'
 import { createFormRepository } from '@/server/repositories/form.repository'
 import { createNoticeRepository } from '@/server/repositories/notice.repository'
 import { createPhotoRepository } from '@/server/repositories/photo.repository'
@@ -27,6 +29,7 @@ import { createUserRepository } from '@/server/repositories/user.repository'
 import { createWebhookRepository } from '@/server/repositories/webhook.repository'
 import { createAnnouncementUseCases } from '@/server/use-cases/admin/manage-announcements.use-case'
 import { createFormUseCases } from '@/server/use-cases/admin/manage-forms.use-case'
+import { createInviteUseCases } from '@/server/use-cases/admin/manage-invite.use-case'
 import { createNoticeUseCases } from '@/server/use-cases/admin/manage-notices.use-case'
 import { createPhotoUseCases } from '@/server/use-cases/admin/manage-photos.use-case'
 import { createShiftUseCases } from '@/server/use-cases/admin/manage-shifts.use-case'
@@ -35,6 +38,7 @@ import { createWebhookUseCases } from '@/server/use-cases/admin/manage-webhooks.
 import { createReadAnnouncements } from '@/server/use-cases/announcements/read-announcements.use-case'
 import { createLoginWithMicrosoft } from '@/server/use-cases/auth/login-with-microsoft.use-case'
 import { createCreateReservation } from '@/server/use-cases/reservations/create-reservation.use-case'
+import { createCalendarSync } from '@/server/use-cases/calendar/sync-calendar.use-case'
 import { createExportReservations } from '@/server/use-cases/reservations/export-reservations.use-case'
 import { createFindOpenForm } from '@/server/use-cases/reservations/find-open-form.use-case'
 import { createGetManagementOverview } from '@/server/use-cases/reservations/get-management-overview.use-case'
@@ -56,6 +60,7 @@ function createRepositories(
     forms: createFormRepository(prisma),
     notices: createNoticeRepository(prisma),
     shifts: createShiftRepository(prisma),
+    calendarEvents: createCalendarEventRepository(prisma),
     announcements: createAnnouncementRepository(prisma),
     photos: createPhotoRepository(prisma),
     webhooks,
@@ -102,6 +107,15 @@ function createContainer() {
     ...env.microsoft,
     redirectUri: `${env.appUrl}/api/auth/microsoft/callback`,
   })
+  const calendar = createMicrosoftCalendar({
+    ...env.microsoft,
+    ...env.calendar,
+  })
+  const calendarSync = createCalendarSync({
+    ...repositories,
+    calendar,
+    appUrl: env.appUrl,
+  })
   const dependencies = {
     ...repositories,
     findOpenForm: createFindOpenForm(repositories),
@@ -109,6 +123,12 @@ function createContainer() {
     dispatcher,
     mailer,
     microsoft,
+    calendar,
+    syncLater: (token: string) => after(() => calendarSync.syncCalendar(token)),
+    cancelInvitesLater: (externalIds: string[]) => {
+      if (externalIds.length > 0)
+        after(() => calendarSync.cancelInvites(externalIds))
+    },
     today: getToday,
   }
 
@@ -142,6 +162,8 @@ function createContainer() {
     ...createNoticeUseCases(dependencies),
     ...createPhotoUseCases(dependencies),
     ...createShiftUseCases(dependencies),
+    ...createInviteUseCases(dependencies),
+    ...calendarSync,
     ...createUserUseCases(dependencies),
     ...createWebhookUseCases(dependencies),
   }

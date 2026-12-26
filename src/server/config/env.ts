@@ -9,6 +9,8 @@ function required(name: string) {
   return value
 }
 
+const SHARED_TENANTS = ['organizations', 'common', 'consumers']
+
 function emailList(name: string) {
   return (process.env[name] ?? '')
     .split(',')
@@ -48,6 +50,20 @@ export const env = {
       graphUrl:
         process.env.MICROSOFT_GRAPH_URL || 'https://graph.microsoft.com',
     }
+  },
+  get calendar() {
+    const { clientId, clientSecret, tenant } = this.microsoft
+    const organizerEmail = process.env.CALENDAR_ORGANIZER_EMAIL || ''
+    const needed = {
+      MICROSOFT_CLIENT_ID: clientId,
+      MICROSOFT_CLIENT_SECRET: clientSecret,
+      MICROSOFT_TENANT_ID: !SHARED_TENANTS.includes(tenant),
+      CALENDAR_ORGANIZER_EMAIL: organizerEmail,
+    }
+    const missing = Object.entries(needed)
+      .filter(([, value]) => !value)
+      .map(([name]) => name)
+    return { organizerEmail, missing, isConfigured: missing.length === 0 }
   },
   get email() {
     return {

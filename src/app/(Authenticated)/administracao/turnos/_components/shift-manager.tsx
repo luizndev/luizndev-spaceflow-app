@@ -14,7 +14,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { useAdminAction } from '@/hooks/use-admin-action'
-import { formatPeriod } from '@/modules/shifts/shifts'
+import { formatHours } from '@/modules/shifts/shifts'
 import { deleteShift, saveShift } from '@/services/admin.service'
 import { RowActions } from '../../_components/row-actions'
 import { ShiftForm, toShiftValues } from './shift-form'
@@ -48,7 +48,7 @@ export function ShiftManager({ shifts }: { shifts: Shift[] }) {
             <TableRow key={shift.id}>
               <TableCell className="font-medium">{shift.name}</TableCell>
               <TableCell className="tabular-nums">
-                {formatPeriod(shift)}
+                {formatHours(shift)}
               </TableCell>
               <TableCell>
                 <Switch

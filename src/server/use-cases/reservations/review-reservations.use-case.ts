@@ -3,6 +3,7 @@ import type {
   ReservationForReview,
   ReservationRepository,
 } from '@/server/ports/reservation.repository.port'
+import type { Calendar } from '@/server/ports/calendar.port'
 import type {
   Repositories,
   Transaction,
@@ -29,12 +30,30 @@ const NOT_FOUND = 'Pedido não encontrado'
 interface Dependencies {
   reservations: Pick<ReservationRepository, 'listByForms'>
   transaction: Transaction
+  calendar: Pick<Calendar, 'isConfigured'>
+  syncLater: (token: string) => void
+  today: () => string
 }
 
 export function createReviewUseCases({
   reservations,
   transaction,
+  calendar,
+  syncLater,
+  today,
 }: Dependencies) {
+  async function queueInvite(
+    { calendarEvents }: Repositories,
+    { token, data }: ReservationForReview,
+    status: ReservationStatus,
+  ) {
+    if (status !== 'CONFIRMADO') return calendarEvents.requeue(token)
+    if (!calendar.isConfigured || data < today()) return false
+    if (!(await calendarEvents.getTemplate()).isActive) return false
+    await calendarEvents.queue(token)
+    return true
+  }
+
   async function getSlot(
     { reservations: repository }: Repositories,
     reservation: ReservationForReview,
@@ -73,40 +92,39 @@ export function createReviewUseCases({
     ) {
       const { status } = parseInput(reservationStatusSchema, input)
 
-      return transaction(async (repositories) => {
+      const hasInvite = await transaction(async (repositories) => {
         const reservation = await repositories.reservations.findForReview(token)
         if (!reservation || !canManageForm(user, reservation.formId))
           throw new AppError(404, NOT_FOUND)
 
-        if (reservation.status !== status) {
-          const labSlot = await getSlot(repositories, reservation, status)
-          const hasChanged = await repositories.reservations.changeStatus(
-            token,
-            {
-              from: reservation.status,
-              to: status,
-              labSlot,
-            },
+        if (reservation.status === status) return false
+
+        const labSlot = await getSlot(repositories, reservation, status)
+        const hasChanged = await repositories.reservations.changeStatus(token, {
+          from: reservation.status,
+          to: status,
+          labSlot,
+        })
+        if (!hasChanged)
+          throw new ConflictError(
+            'Outra pessoa acabou de mudar esse pedido. Atualize a página.',
           )
-          if (!hasChanged)
-            throw new ConflictError(
-              'Outra pessoa acabou de mudar esse pedido. Atualize a página.',
-            )
-          await repositories.audit.record({
-            actor: user,
-            action: 'PEDIDO_STATUS',
-            target: token,
-            details: `De ${STATUS_LABELS[reservation.status]} para ${STATUS_LABELS[status]}`,
-            ownerId: reservation.user.id,
-            data: toReservationEvent({
-              ...reservation,
-              status,
-              previousStatus: reservation.status,
-            }),
-          })
-        }
-        return { status: STATUS_LABELS[status] }
+        await repositories.audit.record({
+          actor: user,
+          action: 'PEDIDO_STATUS',
+          target: token,
+          details: `De ${STATUS_LABELS[reservation.status]} para ${STATUS_LABELS[status]}`,
+          ownerId: reservation.user.id,
+          data: toReservationEvent({
+            ...reservation,
+            status,
+            previousStatus: reservation.status,
+          }),
+        })
+        return queueInvite(repositories, reservation, status)
       })
+      if (hasInvite) syncLater(token)
+      return { status: STATUS_LABELS[status] }
     },
   }
 }

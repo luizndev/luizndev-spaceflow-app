@@ -9,11 +9,10 @@ import {
   noticeSchema,
   boardSchema,
 } from '@/schemas/notice.schema'
+import { CAMPUS_OFFSET } from '@/constants/campus.constants'
 import { getToday } from '@/modules/reservations/reservation-dates'
 import { AppError } from '@/server/errors/app-error'
 import { parseInput } from '@/server/validation/parse-input'
-
-const CAMPUS_OFFSET = '-03:00'
 
 function getPublishedAt(publishOn: string, current?: Date) {
   if (current && publishOn === getToday(current)) return current

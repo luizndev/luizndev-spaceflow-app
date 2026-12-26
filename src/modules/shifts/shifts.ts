@@ -4,10 +4,10 @@ import type { Shift } from '@/types/shift.types'
 
 type Period = Pick<ShiftSlot, 'startsAt' | 'endsAt'>
 
-export const formatPeriod = ({ startsAt, endsAt }: Period) =>
+export const formatHours = ({ startsAt, endsAt }: Period) =>
   `${startsAt} às ${endsAt}`
 export const formatShift = (shift: Omit<ShiftSlot, 'id'>) =>
-  `${shift.name} (${formatPeriod(shift)})`
+  `${shift.name} (${formatHours(shift)})`
 
 export const overlaps = (a: Period, b: Period) =>
   a.startsAt < b.endsAt && b.startsAt < a.endsAt

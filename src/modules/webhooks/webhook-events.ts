@@ -28,6 +28,7 @@ export const WEBHOOK_EVENTS: Record<AuditAction, string> = {
   TURNO_CRIADO: 'turno.criado',
   TURNO_ALTERADO: 'turno.alterado',
   TURNO_EXCLUIDO: 'turno.excluido',
+  CONVITE_ALTERADO: 'convite.alterado',
   WEBHOOK_CRIADO: 'webhook.criado',
   WEBHOOK_ALTERADO: 'webhook.alterado',
   WEBHOOK_EXCLUIDO: 'webhook.excluido',
@@ -43,6 +44,7 @@ const GROUP_LABELS: Record<string, string> = {
   mural: 'Mural de avisos',
   comunicado: 'Comunicados',
   turno: 'Configurações',
+  convite: 'Configurações',
   webhook: 'Webhooks',
 }
 
