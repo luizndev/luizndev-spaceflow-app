@@ -19,6 +19,7 @@ vi.mock('next/navigation', () => ({
 }))
 vi.mock('@/services/email.service', () => ({
   saveEmailTemplate: vi.fn(async () => ({ id: 'novo-id' })),
+  exportEmailHtml: vi.fn(async () => ({ html: '<p>{{firstName}}</p>' })),
   previewEmailTemplate: vi.fn(async () => ({
     subject: 'Assunto pronto',
     html: '<p>Oi</p>',
@@ -160,4 +161,30 @@ it('mostra a prévia, envia o teste e abre o template criado', async () => {
   await click('Salvar')
   expect(saveEmailTemplate).toHaveBeenCalledWith(null, expect.anything())
   expect(push).toHaveBeenCalledWith('/administracao/emails/novo-id')
+})
+
+it('edita o HTML, insere dado e volta para os blocos, com desfazer', async () => {
+  setup()
+  await click('HTML')
+  const code = await screen.findByRole('textbox', { name: 'HTML do e-mail' })
+  expect(code).toHaveTextContent('<p>{{firstName}}</p>')
+  expect(screen.queryByRole('button', { name: 'Adicionar Botão' })).toBeNull()
+  expect(screen.getByTitle('Resultado do HTML')).toHaveAttribute(
+    'srcdoc',
+    expect.stringContaining('<p>Ana</p>'),
+  )
+  await click('Inserir dado')
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Tabela com as respostas' }),
+  )
+  expect((await save()).html).toBe('{{answersTable}}<p>{{firstName}}</p>')
+
+  await click('Blocos')
+  await click('Voltar para os blocos')
+  expect(getBlocks().length).toBeGreaterThan(0)
+  expect((await save()).html).toBeNull()
+  await click('Desfazer')
+  expect(
+    await screen.findByRole('textbox', { name: 'HTML do e-mail' }),
+  ).toHaveTextContent('{{answersTable}}')
 })

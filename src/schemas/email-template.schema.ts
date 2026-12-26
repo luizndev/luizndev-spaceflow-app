@@ -9,6 +9,7 @@ import {
   type EmailTrigger,
 } from '@/constants/email-triggers.constants'
 import { isPhoto } from '@/modules/forms/form-photos'
+import { MAX_HTML_LENGTH } from '@/modules/emails/email-html'
 import { findTemplateProblems } from '@/modules/emails/template-problems'
 import { keysOf } from '@/utils/object'
 
@@ -209,6 +210,12 @@ export const emailTemplateSchema = z
     preheader: z.string().trim().max(200),
     isActive: z.boolean(),
     design: designSchema,
+    html: z
+      .string()
+      .trim()
+      .min(1, 'Escreva o HTML do e-mail')
+      .max(MAX_HTML_LENGTH, 'O HTML está grande demais')
+      .nullable(),
   })
   .superRefine((template, context) => {
     for (const { path, message } of findTemplateProblems(template))

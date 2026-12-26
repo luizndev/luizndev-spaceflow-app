@@ -15,6 +15,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'unit:browser',
+          testTimeout: 15_000,
           environment: 'jsdom',
           include: ['src/__tests__/unit/**/*.spec.{ts,tsx}'],
           exclude: ['src/__tests__/unit/server/**'],

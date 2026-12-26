@@ -79,15 +79,12 @@ export function createSendTriggeredEmails({
     person: EmailRecipient,
     { values, answers = [], cc }: EmailEvent,
   ) {
-    const { images, getImageUrl } = await loadImages(
-      template.design,
-      photos,
-      appUrl,
-    )
+    const { images, getImageUrl } = await loadImages(template, photos, appUrl)
     const { subject, html } = await renderTemplate(template, {
       values: { ...toPersonValues(person, appUrl), ...values },
       answers,
       getImageUrl,
+      appUrl,
     })
     await mailer.send({
       to: person.email,

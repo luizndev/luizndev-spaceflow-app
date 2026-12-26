@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { IconButton } from '@/components/ui/icon-button'
 import { Input } from '@/components/ui/input'
 import type { EmailEditorState } from '@/hooks/use-email-editor'
+import { ModeSwitch } from './mode-switch'
 import { DEVICES } from './preview-dialog'
 
 export function EditorBar({ editor }: { editor: EmailEditorState }) {
@@ -15,8 +16,10 @@ export function EditorBar({ editor }: { editor: EmailEditorState }) {
         placeholder="Nome do template"
         value={template.name}
         onChange={({ target }) => update({ name: target.value }, 'name')}
-        className="mr-2 h-9 w-full border-transparent px-2 font-semibold shadow-none hover:border-input sm:w-64"
+        className="mr-2 h-9 w-full border-transparent px-2 font-semibold shadow-none hover:border-input sm:w-40 xl:w-44 2xl:w-64"
       />
+      <ModeSwitch editor={editor} />
+      <span aria-hidden="true" className="mx-1 h-5 w-px bg-border" />
       <IconButton
         label="Desfazer"
         Icon={Undo2}

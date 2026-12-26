@@ -130,6 +130,10 @@ function AnswersPart({ block, renderer }: PartProps<'answers'>) {
     borderBottom: '1px solid #e5e6e8',
     verticalAlign: 'top',
   }
+  if (renderer.answersPlaceholder)
+    return (
+      <div style={getTextStyle(renderer)}>{renderer.answersPlaceholder}</div>
+    )
   return renderer.answers.map(({ label, value }, index) => (
     <Row key={index}>
       <Column style={{ ...cell, width: '42%', color: block.labelColor }}>

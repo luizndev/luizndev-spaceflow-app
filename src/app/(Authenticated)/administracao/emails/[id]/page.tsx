@@ -17,8 +17,17 @@ export default async function EditEmailTemplatePage({
     container.forms.listDefinitions(),
   ])
   if (!saved) notFound()
-  const { id, name, trigger, formIds, subject, preheader, isActive, design } =
-    saved
+  const {
+    id,
+    name,
+    trigger,
+    formIds,
+    subject,
+    preheader,
+    isActive,
+    design,
+    html,
+  } = saved
 
   return (
     <PageLayout
@@ -40,6 +49,7 @@ export default async function EditEmailTemplatePage({
           preheader,
           isActive,
           design,
+          html,
         }}
         forms={forms}
       />

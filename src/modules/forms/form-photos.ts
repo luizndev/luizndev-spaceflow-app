@@ -39,7 +39,12 @@ export function getPhotoUrl(photo?: string | null) {
     : `/ambientes/${photo || DEFAULT_PHOTO}.jpg`
 }
 
-export const PHOTO_TYPES = ['image/png', 'image/jpeg', 'image/webp']
+export const PHOTO_TYPES = [
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+  'image/gif',
+]
 export const MAX_PHOTO_SIZE_IN_BYTES = 5 * 1024 * 1024
 
 interface UploadedFile {
@@ -49,6 +54,6 @@ interface UploadedFile {
 
 export function getPhotoError({ contentType, size }: UploadedFile) {
   if (!contentType || !PHOTO_TYPES.includes(contentType))
-    return 'Use uma foto PNG, JPG ou WebP'
+    return 'Use uma foto PNG, JPG, GIF ou WebP'
   return size > MAX_PHOTO_SIZE_IN_BYTES ? 'A foto deve ter até 5 MB' : null
 }

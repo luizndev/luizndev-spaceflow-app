@@ -5,6 +5,7 @@ import {
 import { BLOCK_LABELS } from '@/constants/email-options.constants'
 import type { EmailBlock, EmailDesign } from '@/schemas/email-template.schema'
 import { findPlaceholders } from '@/utils/placeholders'
+import { findBlockedTags, isHtmlVariable } from './email-html'
 import { isVariableOf } from './email-variables'
 import { toText } from './rich-text'
 
@@ -33,6 +34,7 @@ interface CheckedTemplate {
   subject: string
   preheader: string
   design: EmailDesign
+  html: string | null
 }
 interface TemplateProblem {
   path: (string | number)[]
@@ -44,24 +46,32 @@ export function findTemplateProblems({
   subject,
   preheader,
   design,
+  html,
 }: CheckedTemplate): TemplateProblem[] {
-  const { label, hasReservation } = getTrigger(trigger)
+  const details = getTrigger(trigger)
+  const { label, hasReservation } = details
   const check = (
     path: TemplateProblem['path'],
     place: string,
     text: string,
+    isAllowed: (key: string) => boolean = () => false,
   ): TemplateProblem[] =>
     findPlaceholders(text)
-      .filter((key) => !isVariableOf(trigger, key))
+      .filter((key) => !isVariableOf(trigger, key) && !isAllowed(key))
       .map((key) => ({
         path,
         message: `${place}: o dado {{${key}}} não existe em "${label}"`,
       }))
 
-  return [
-    ...check(['subject'], 'Assunto', subject),
-    ...check(['preheader'], 'Prévia', preheader),
-    ...design.blocks.flatMap((block, index) => {
+  const checkHtml = (code: string): TemplateProblem[] => [
+    ...check(['html'], 'HTML', code, (key) => isHtmlVariable(key, details)),
+    ...findBlockedTags(code).map((tag) => ({
+      path: ['html'],
+      message: `HTML: tire o <${tag}>. Os programas de e-mail bloqueiam essa parte`,
+    })),
+  ]
+  const checkBlocks = (): TemplateProblem[] =>
+    design.blocks.flatMap((block, index) => {
       const path = ['design', 'blocks', index]
       const place = `Bloco ${index + 1} (${BLOCK_LABELS[block.type]})`
       const problems = getBlockTexts(block).flatMap((text) =>
@@ -73,6 +83,11 @@ export function findTemplateProblems({
             { path, message: `${place}: só funciona nos e-mails de reserva` },
           ]
         : problems
-    }),
+    })
+
+  return [
+    ...check(['subject'], 'Assunto', subject),
+    ...check(['preheader'], 'Prévia', preheader),
+    ...(html === null ? checkBlocks() : checkHtml(html)),
   ]
 }

@@ -6,6 +6,7 @@ import { fillEmailText } from '@/modules/emails/email-variables'
 export interface EmailRenderer {
   theme: EmailTheme
   answers: EmailAnswer[]
+  answersPlaceholder?: string
   fill: (text: string) => string
   getValue: (key: string) => string
   getImageUrl: (src: string) => string

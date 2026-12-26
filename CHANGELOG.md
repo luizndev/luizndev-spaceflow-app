@@ -5,12 +5,14 @@
 ### Novidades
 
 - Templates de e-mail com editor visual: blocos que se arrastam, fontes, tamanhos, cores, dados de cada gatilho, prévia e envio de teste
+- Edição direta do HTML de cada template, com cores no código, sugestão dos dados ao digitar `{{`, imagem, logo e GIF, e o resultado ao lado
 - E-mails de primeiro acesso, login, reserva confirmada, negada ou de volta para análise, pedido para avaliar, permissões alteradas e conta excluída
 - Perguntas do tipo Multi-select e Lista de itens no editor de formulários
 - O laboratório de informática aceita vários softwares; em "Outros", dá para pedir mais de um, cada um com licença e link
 
 ### Mudanças
 
+- Detalhe da reserva com a foto do espaço, ícones e destaque para data, turno e quem pediu
 - A régua do dia e os números do início se atualizam sozinhos a cada minuto, com as reservas novas
 - Ícones próprios em dois tons no menu, no caminho da página e no botão de tema
 - Permissões com uma coluna só de formulários e seleção de vários de uma vez, com busca

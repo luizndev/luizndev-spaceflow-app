@@ -286,6 +286,7 @@ export function createStarterTemplate(trigger: EmailTrigger): EmailTemplate {
     preheader: starter.preheader,
     isActive: true,
     design: { theme: { ...DEFAULT_THEME }, blocks: buildBlocks(starter) },
+    html: null,
   }
 }
 

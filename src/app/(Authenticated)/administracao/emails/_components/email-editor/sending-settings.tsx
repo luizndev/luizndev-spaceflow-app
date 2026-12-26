@@ -18,19 +18,18 @@ const TRIGGER_GROUPS = (['Reservas', 'Conta'] as const).map((group) => ({
 
 interface VariableListProps {
   groups: VariableGroup[]
+  hint: string
   onInsert?: (key: string) => void
 }
 
-function VariableList({ groups, onInsert }: VariableListProps) {
+function VariableList({ groups, hint, onInsert }: VariableListProps) {
   return (
     <section aria-labelledby="dados-do-gatilho" className="flex flex-col gap-4">
       <div>
         <h2 id="dados-do-gatilho" className="text-sm font-medium">
           Dados deste gatilho
         </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Arraste para um texto do e-mail ou para o assunto.
-        </p>
+        <p className="mt-1 text-sm text-muted-foreground">{hint}</p>
       </div>
       {groups.map(({ label, variables }) => (
         <div key={label}>
@@ -61,7 +60,24 @@ function VariableList({ groups, onInsert }: VariableListProps) {
 }
 
 export function SendingSettings({ editor }: { editor: EmailEditorState }) {
-  const { template, forms, variableGroups, textEditor, update } = editor
+  const {
+    template,
+    forms,
+    variableGroups,
+    codeGroups,
+    isHtml,
+    textEditor,
+    codeEditor,
+    update,
+  } = editor
+  const insertInText = (key: string) =>
+    textEditor
+      ?.chain()
+      .focus()
+      .insertContent({ type: 'variable', attrs: { key } })
+      .run()
+  const insertInCode = (key: string) => codeEditor?.insert(toPlaceholder(key))
+  const insert = isHtml ? insertInCode : insertInText
   const { description, recipient, hasReservation } = getTrigger(
     template.trigger,
   )
@@ -116,17 +132,13 @@ export function SendingSettings({ editor }: { editor: EmailEditorState }) {
       />
       <hr />
       <VariableList
-        groups={variableGroups}
-        onInsert={
-          textEditor
-            ? (key) =>
-                textEditor
-                  .chain()
-                  .focus()
-                  .insertContent({ type: 'variable', attrs: { key } })
-                  .run()
-            : undefined
+        groups={isHtml ? codeGroups : variableGroups}
+        hint={
+          isHtml
+            ? 'Clique para pôr no HTML, onde está o cursor, ou arraste.'
+            : 'Arraste para um texto do e-mail ou para o assunto.'
         }
+        onInsert={(isHtml ? codeEditor : textEditor) ? insert : undefined}
       />
     </div>
   )

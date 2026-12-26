@@ -28,6 +28,10 @@ const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
   'base64',
 )
+const GIF = Buffer.from(
+  'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+  'base64',
+)
 const VIDEO = {
   name: 'video.webm',
   mimeType: 'video/webm',
@@ -414,7 +418,7 @@ test('um formulário criado na tela já funciona para o professor', async ({
   )
   await admin.getByRole('button', { name: 'Trocar a foto do card' }).click()
   await admin
-    .getByLabel(/^Enviar sua foto/)
+    .getByLabel(/^Enviar sua imagem/)
     .setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: PNG })
   await expect(
     admin.getByRole('button', { name: 'Trocar a foto do card' }).locator('img'),
@@ -653,6 +657,40 @@ test('cria um template no editor e ele chega no lugar do padrão quando o pedido
   expect(html).toContain('24px')
   expect(html).toMatch(/<em|font-style:\s*italic/)
   expect(html).not.toContain('{{')
+
+  await admin.goto('/administracao/emails')
+  await admin.getByRole('link', { name, exact: true }).click()
+  await admin.getByRole('button', { name: 'HTML', exact: true }).click()
+  const code = admin.getByRole('textbox', { name: 'HTML do e-mail' })
+  await expect(code).toContainText('{{firstName}}')
+  await code.press('ControlOrMeta+a')
+  await code.pressSequentially('<h1>Oi, {{fir')
+  await admin.getByRole('option', { name: /firstName/ }).click()
+  await code.press('End')
+  await admin.getByRole('button', { name: 'Imagem ou GIF' }).click()
+  await admin
+    .getByLabel(/^Enviar sua imagem/)
+    .setInputFiles({ name: 'logo.gif', mimeType: 'image/gif', buffer: GIF })
+  await expect(code).toContainText('/api/fotos/')
+  const result = admin.frameLocator('iframe[title="Resultado do HTML"]')
+  await expect(result.getByRole('heading')).toContainText('Oi, Ana')
+  await admin.getByRole('button', { name: 'Salvar' }).click()
+  await expect(admin.getByText('Template salvo')).toBeVisible()
+  await admin.getByRole('button', { name: 'Enviar teste' }).click()
+  const findTest = async () =>
+    (await findEmails(ADMIN_EMAIL)).findLast(({ subject }) =>
+      subject.startsWith('[Teste] Chefe'),
+    )
+  await expect
+    .poll(async () => (await findTest())?.html)
+    .toMatch(/<h1>Oi, Chefe[^]*src="cid:/)
+  await admin.getByRole('button', { name: 'Blocos' }).click()
+  await admin.getByRole('button', { name: 'Voltar para os blocos' }).click()
+  await expect(
+    admin.getByRole('group', { name: 'Bloco 4: Texto' }),
+  ).toBeVisible()
+  await admin.getByRole('button', { name: 'Desfazer' }).click()
+  await expect(code).toContainText('Oi, {{firstName}}')
 
   await admin.goto('/administracao/emails')
   const card = admin.getByRole('article', { name, exact: true })

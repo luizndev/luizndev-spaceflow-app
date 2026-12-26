@@ -10,6 +10,7 @@ import {
 } from '@/schemas/email-template.schema'
 import { getImageAddress } from '@/modules/emails/email-images'
 import { loadImages } from '@/server/email/email-images'
+import { exportHtml } from '@/server/email/export-html'
 import { renderTemplate } from '@/server/email/render-template'
 import { AppError } from '@/server/errors/app-error'
 import type { EmailRecipient } from '@/server/ports/email-notifier.port'
@@ -34,6 +35,7 @@ const TEMPLATE_FIELDS = [
   'preheader',
   'isActive',
   'design',
+  'html',
 ] as const satisfies (keyof EmailTemplate)[]
 
 const withoutHistory = (template: EmailTemplate) =>
@@ -161,13 +163,13 @@ export function createEmailTemplateUseCases({
       })
     },
 
+    async exportEmailHtml(input: unknown) {
+      return { html: await exportHtml(readTemplate(input)) }
+    },
+
     async sendTestEmail(input: unknown, admin: EmailRecipient) {
       const template = readTemplate(input)
-      const { images, getImageUrl } = await loadImages(
-        template.design,
-        photos,
-        appUrl,
-      )
+      const { images, getImageUrl } = await loadImages(template, photos, appUrl)
       const { subject, html } = await renderTemplate(template, {
         values: {
           ...(await getValues(template)),
@@ -175,6 +177,7 @@ export function createEmailTemplateUseCases({
         },
         answers: SAMPLE_ANSWERS,
         getImageUrl,
+        appUrl,
       })
       try {
         await mailer.send({

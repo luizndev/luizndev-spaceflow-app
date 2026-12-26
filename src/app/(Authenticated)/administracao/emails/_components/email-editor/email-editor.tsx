@@ -20,16 +20,23 @@ import type { BlockType } from '@/constants/email-options.constants'
 import { type EmailPanel, useEmailEditor } from '@/hooks/use-email-editor'
 import type { TemplateForm } from '@/modules/emails/email-variables'
 import type { EmailTemplate } from '@/schemas/email-template.schema'
+import { cn } from '@/utils/cn'
 import { BlockPalette, BlockTile, NEW_BLOCK, TILE } from './block-palette'
 import { BlockSettings } from './block-settings'
 import { EditorBar } from './editor-bar'
 import { CANVAS_ID, type DropTarget, EmailCanvas } from './email-canvas'
+import { HtmlEditor } from './html-editor'
+import { HtmlResult } from './html-result'
 import { PreviewDialog } from './preview-dialog'
 import { SendingSettings } from './sending-settings'
 import { StyleSettings } from './style-settings'
 import { TextToolbar } from './text-toolbar'
 
-const PANELS: { value: EmailPanel; label: string }[] = [
+const HTML_PANELS: { value: EmailPanel; label: string }[] = [
+  { value: 'result', label: 'Resultado' },
+  { value: 'sending', label: 'Envio' },
+]
+const BLOCK_PANELS: { value: EmailPanel; label: string }[] = [
   { value: 'sending', label: 'Envio' },
   { value: 'block', label: 'Bloco' },
   { value: 'style', label: 'Visual' },
@@ -75,7 +82,7 @@ interface EmailEditorProps {
 
 export function EmailEditor(props: EmailEditorProps) {
   const editor = useEmailEditor(props)
-  const { design, problems, preview, panel } = editor
+  const { design, problems, preview, panel, isHtml } = editor
   const [draggedType, setDraggedType] = useState<BlockType | null>(null)
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null)
   const sensors = useSensors(
@@ -153,21 +160,34 @@ export function EmailEditor(props: EmailEditorProps) {
         onDragEnd={handleDragEnd}
         onDragCancel={stopDragging}
       >
-        <div className="grid items-start gap-4 lg:grid-cols-[5.5rem_minmax(0,1fr)_19rem]">
-          <BlockPalette editor={editor} />
-          <div className="flex min-w-0 flex-col gap-3">
-            <div className="sticky top-16 z-30">
-              <TextToolbar editor={editor} />
-            </div>
-            <EmailCanvas editor={editor} dropTarget={dropTarget} />
-          </div>
+        <div
+          className={cn(
+            'grid items-start gap-4',
+            isHtml
+              ? 'lg:grid-cols-2'
+              : 'lg:grid-cols-[5.5rem_minmax(0,1fr)_19rem]',
+          )}
+        >
+          {isHtml ? (
+            <HtmlEditor editor={editor} />
+          ) : (
+            <>
+              <BlockPalette editor={editor} />
+              <div className="flex min-w-0 flex-col gap-3">
+                <div className="sticky top-16 z-30">
+                  <TextToolbar editor={editor} />
+                </div>
+                <EmailCanvas editor={editor} dropTarget={dropTarget} />
+              </div>
+            </>
+          )}
           <Root
             value={panel}
             onValueChange={(value) => editor.setPanel(value as EmailPanel)}
             className="flex min-w-0 flex-col gap-5 rounded-xl border bg-card p-4 lg:sticky lg:top-20 lg:max-h-[calc(100svh-6rem)] lg:overflow-y-auto"
           >
             <List aria-label="Ajustes" className="flex rounded-lg bg-muted p-1">
-              {PANELS.map(({ value, label }) => (
+              {(isHtml ? HTML_PANELS : BLOCK_PANELS).map(({ value, label }) => (
                 <Trigger key={value} value={value} className={TAB}>
                   {label}
                 </Trigger>
@@ -175,6 +195,9 @@ export function EmailEditor(props: EmailEditorProps) {
             </List>
             <Content value="sending" className="outline-none">
               <SendingSettings editor={editor} />
+            </Content>
+            <Content value="result" className="outline-none">
+              <HtmlResult editor={editor} />
             </Content>
             <Content value="block" className="outline-none">
               <BlockSettings editor={editor} />

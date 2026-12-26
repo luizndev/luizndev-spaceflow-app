@@ -163,6 +163,30 @@ describe('enviar pelo gatilho', () => {
     expect(html).toContain('src="https://site.com/a.png"')
   })
 
+  it('manda o HTML escrito à mão, com os dados, a foto e a prévia', async () => {
+    const { mailer, send } = setup([
+      {
+        ...created,
+        preheader: 'Pedido {{code}}',
+        html: '<h1>{{firstName}}</h1><img src="/api/fotos/abc" /><a href="{{requestsLink}}">Ver</a>{{answersTable}}',
+      },
+    ])
+    await send({
+      trigger: 'reservation.created',
+      to: ana,
+      values: { ...values, room: '<b>Sala</b>' },
+      answers: [{ label: 'Software', value: 'Office' }],
+    })
+    const { html, images, subject } = mailer.sent[0]
+    expect(subject).toBe('Solicitação recebida - IT-1')
+    expect(images).toEqual([expect.objectContaining({ id: 'abc' })])
+    expect(html).toContain('<h1>Ana</h1><img src="cid:abc" />')
+    expect(html).toContain(`href="${APP_URL}/solicitacoes"`)
+    expect(html).toContain('Pedido IT-1</div>')
+    expect(html).toContain('Office</td>')
+    expect(html).not.toContain('Recebemos sua solicitação')
+  })
+
   it('aplica fonte, tamanho, cor, itálico, listas e links do texto', async () => {
     const { mailer, send } = setup([
       withBlocks(
@@ -288,6 +312,22 @@ describe('administrar templates', () => {
     expect(subject).toBe('Reserva confirmada - IT-42')
     expect(html).toContain('Laboratório de Informática 1')
     expect(app.mailer.sent).toHaveLength(0)
+  })
+
+  it('transforma os blocos em HTML com as chaves, e o HTML gera o mesmo e-mail', async () => {
+    const app = setupAdmin()
+    const template = createStarterTemplate('reservation.created')
+    const { html } = await app.exportEmailHtml(template)
+    for (const key of ['firstName', 'room', 'code', 'answersTable'])
+      expect(html).toContain(`{{${key}}}`)
+    expect(html).toContain('href="{{requestsLink}}"')
+    expect(html).not.toMatch(/<!--(html|\s*\/?\$?\s*)-->/)
+    expect(html.split('\n').length).toBeGreaterThan(40)
+
+    const preview = await app.previewEmailTemplate({ ...template, html })
+    expect(preview.html).toContain('Laboratório de Informática 1')
+    expect(preview.html).toContain('AutoCAD')
+    expect(preview.html).not.toContain('{{')
   })
 
   it('o teste vai para quem pediu, com o motivo se falhar', async () => {

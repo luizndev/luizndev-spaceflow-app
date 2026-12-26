@@ -91,8 +91,13 @@ tamanho, cores e alinhamento. **Visualizar** mostra o resultado com dados de exe
   substitui o geral naquele formulário.
 - **Fontes**: só as que já vêm instaladas nos computadores e celulares, porque a maioria dos leitores de e-mail ignora fontes da internet.
 - **Falhas**: tenta mais duas vezes (2 e 10 segundos depois) e mostra o motivo no card. O pedido não depende do e-mail.
+- **HTML**: o botão **HTML** no topo do editor transforma os blocos em código, que dá para mudar por inteiro ou trocar por
+  outro. As chaves são as mesmas, mais `{{answersTable}}` (tabela com as respostas). Imagens e GIFs enviados viram
+  anexo dentro do e-mail; os de fora usam o endereço `https://`. Vídeo não toca na maioria dos leitores: use um GIF ou
+  uma imagem com link. Voltar para os blocos descarta o HTML.
 - O desenho fica no banco em JSON, e o HTML sai do [React Email](https://react.email) (`render-template.tsx`). Links e
-  estilos são conferidos ao salvar, e nenhum HTML solto é aceito.
+  estilos são conferidos ao salvar. No modo HTML vale o código escrito: os dados entram escapados, a prévia não roda
+  scripts, e `<script>`, `<iframe>`, `<object>` e `<embed>` são recusados.
 
 ## Login com a Microsoft
 

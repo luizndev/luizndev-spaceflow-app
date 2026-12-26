@@ -25,7 +25,7 @@ export function buildContentSecurityPolicy({
       ...(isProduction ? [] : ["'unsafe-eval'"]),
     ],
     'style-src': ["'self'", "'unsafe-inline'"],
-    'img-src': ["'self'", 'data:', 'blob:', ...analytics],
+    'img-src': ["'self'", 'data:', 'blob:', 'https:'],
     'media-src': ["'self'", 'blob:'],
     'font-src': ["'self'"],
     'connect-src': ["'self'", ...(isProduction ? [] : ['ws:']), ...analytics],

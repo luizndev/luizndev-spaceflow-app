@@ -2,6 +2,8 @@ import type { Editor } from '@tiptap/react'
 import { useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import type { BlockType } from '@/constants/email-options.constants'
+import { getTrigger } from '@/constants/email-triggers.constants'
+import { withHtmlVariables } from '@/modules/emails/email-html'
 import { createBlock } from '@/modules/emails/email-blocks'
 import {
   duplicateBlock,
@@ -23,6 +25,7 @@ import {
   type EmailTheme,
 } from '@/schemas/email-template.schema'
 import {
+  exportEmailHtml,
   previewEmailTemplate,
   saveEmailTemplate,
   sendTestEmail,
@@ -33,11 +36,14 @@ import { useHistory } from './use-history'
 import { useLeaveWarning } from './use-leave-warning'
 import { useNavigation } from './use-navigation'
 
-export type EmailPanel = 'sending' | 'block' | 'style'
+export type EmailPanel = 'sending' | 'block' | 'style' | 'result'
 export type EmailDevice = 'desktop' | 'mobile'
 export interface EmailPreview {
   subject: string
   html: string
+}
+export interface CodeEditor {
+  insert: (text: string) => void
 }
 export interface ClickPoint {
   x: number
@@ -48,6 +54,11 @@ interface EmailEditorOptions {
   id: string | null
   template: EmailTemplate
   forms: TemplateForm[]
+}
+
+const getOpenPanel = (panel: EmailPanel, isHtml: boolean): EmailPanel => {
+  if (isHtml) return panel === 'sending' ? 'sending' : 'result'
+  return panel === 'result' ? 'sending' : panel
 }
 
 const getProblems = (template: EmailTemplate) => {
@@ -68,10 +79,12 @@ export function useEmailEditor({ id, template, forms }: EmailEditorOptions) {
   const [device, setDevice] = useState<EmailDevice>('desktop')
   const [problems, setProblems] = useState<string[]>([])
   const [textEditor, setTextEditor] = useState<Editor | null>(null)
+  const [codeEditor, setCodeEditor] = useState<CodeEditor | null>(null)
   const [preview, setPreview] = useState<EmailPreview | null>(null)
   const [isWorking, setIsWorking] = useState(false)
   const clickPoint = useRef<ClickPoint | null>(null)
   const isDirty = current !== saved
+  const isHtml = current.html !== null
   useLeaveWarning(isDirty)
 
   const variableGroups = useMemo(
@@ -81,6 +94,11 @@ export function useEmailEditor({ id, template, forms }: EmailEditorOptions) {
         forms.filter((form) => current.formIds.includes(form.id)),
       ),
     [current.trigger, current.formIds, forms],
+  )
+
+  const codeGroups = useMemo(
+    () => withHtmlVariables(variableGroups, getTrigger(current.trigger)),
+    [variableGroups, current.trigger],
   )
 
   const update = (changes: Partial<EmailTemplate>, key?: string) =>
@@ -129,6 +147,8 @@ export function useEmailEditor({ id, template, forms }: EmailEditorOptions) {
     design: current.design,
     forms,
     variableGroups,
+    codeGroups,
+    isHtml,
     isDirty,
     isBusy: isLoading || isWorking,
     problems,
@@ -136,12 +156,14 @@ export function useEmailEditor({ id, template, forms }: EmailEditorOptions) {
       current.design.blocks.find((block) => block.id === selectedId) ?? null,
     select,
     clickPoint,
-    panel,
+    panel: getOpenPanel(panel, isHtml),
     setPanel,
     device,
     setDevice,
     textEditor,
     setTextEditor,
+    codeEditor,
+    setCodeEditor,
     preview,
     closePreview: () => setPreview(null),
     update,
@@ -182,6 +204,19 @@ export function useEmailEditor({ id, template, forms }: EmailEditorOptions) {
     removeBlock(blockId: string) {
       updateDesign((design) => removeBlock(design, blockId))
       select(null)
+    },
+    openHtml: () =>
+      work(async () => {
+        const { html } = await exportEmailHtml(current)
+        select(null)
+        setPanel('result')
+        update({ html })
+      }),
+    async openBlocks() {
+      setProblems([])
+      setPanel('sending')
+      update({ html: null })
+      return true
     },
     showPreview: () =>
       work(async () => setPreview(await previewEmailTemplate(current))),

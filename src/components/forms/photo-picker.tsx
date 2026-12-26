@@ -1,6 +1,6 @@
 import { ImagePlus, LoaderCircle } from 'lucide-react'
 import Image from 'next/image'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { FileInput } from '@/components/ui/file-dropzone'
 import {
   Popover,
@@ -83,10 +83,10 @@ function UploadArea({ isUploading, onFile }: UploadAreaProps) {
       />
       <span>
         <span className="block font-medium">
-          {isUploading ? 'Enviando...' : 'Enviar sua foto'}
+          {isUploading ? 'Enviando...' : 'Enviar sua imagem'}
         </span>
         <span className="block text-xs text-muted-foreground">
-          Arraste ou clique. PNG, JPG ou WebP até 5 MB
+          Arraste ou clique. PNG, JPG, GIF ou WebP até 5 MB
         </span>
       </span>
       <FileInput
@@ -103,6 +103,7 @@ interface PhotoPickerProps {
   value?: string
   onChange: (photo: string) => void
   className?: string
+  trigger?: ReactNode
 }
 
 export function PhotoPicker({
@@ -110,6 +111,7 @@ export function PhotoPicker({
   value,
   onChange,
   className,
+  trigger,
 }: PhotoPickerProps) {
   const [isOpen, setIsOpen] = useState(false)
   const { photos, isUploading, load, upload } = useUploadedPhotos()
@@ -132,22 +134,24 @@ export function PhotoPicker({
   return (
     <Popover open={isOpen} onOpenChange={changeOpen}>
       <PopoverTrigger asChild>
-        <button
-          type="button"
-          aria-label={label}
-          className={cn(
-            'relative shrink-0 cursor-pointer overflow-hidden rounded-md border bg-muted outline-none transition-opacity hover:opacity-80 focus-visible:ring-[3px] focus-visible:ring-ring/50',
-            className,
-          )}
-        >
-          <Image
-            fill
-            sizes="240px"
-            src={getPhotoUrl(value)}
-            alt=""
-            className="object-cover"
-          />
-        </button>
+        {trigger ?? (
+          <button
+            type="button"
+            aria-label={label}
+            className={cn(
+              'relative shrink-0 cursor-pointer overflow-hidden rounded-md border bg-muted outline-none transition-opacity hover:opacity-80 focus-visible:ring-[3px] focus-visible:ring-ring/50',
+              className,
+            )}
+          >
+            <Image
+              fill
+              sizes="240px"
+              src={getPhotoUrl(value)}
+              alt=""
+              className="object-cover"
+            />
+          </button>
+        )}
       </PopoverTrigger>
       <PopoverContent
         align="start"

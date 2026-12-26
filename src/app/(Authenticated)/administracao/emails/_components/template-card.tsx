@@ -35,7 +35,8 @@ function getHistory({ sentCount, lastSentAt }: SavedEmailTemplate) {
 }
 
 export function TemplateCard({ template, formNames }: TemplateCardProps) {
-  const { id, name, trigger, formIds, isActive, design, lastError } = template
+  const { id, name, trigger, formIds, isActive, design, html, lastError } =
+    template
   const { label, recipient } = getTrigger(trigger)
   const { isLoading, run } = useAdminAction()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -48,7 +49,7 @@ export function TemplateCard({ template, formNames }: TemplateCardProps) {
       className="group relative flex flex-col rounded-xl border bg-card transition-[border-color,box-shadow] hover:border-primary/50 hover:shadow-md"
     >
       <div className={cn(!isActive && 'opacity-50 grayscale')}>
-        <EmailThumbnail design={design} />
+        <EmailThumbnail design={design} html={html} />
       </div>
       <span className="absolute left-5 top-52 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-xl border bg-card text-primary shadow-sm">
         <Mail aria-hidden="true" className="size-5" />

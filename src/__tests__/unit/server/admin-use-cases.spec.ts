@@ -406,7 +406,7 @@ describe('fotos', () => {
   })
 
   it.each([
-    ['GIF', new File(['GIF89a'], 'a.png')],
+    ['PDF', new File(['%PDF-1.7'], 'a.png')],
     ['HTML', new File(['<html>'], 'a.png')],
     ['nada', null],
   ])('recusa %s', async (_, file) => {

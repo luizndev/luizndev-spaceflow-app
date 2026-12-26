@@ -1,5 +1,6 @@
 import { deleteEmailTemplateAction } from '@/actions/emails/delete-email-template.action'
 import { duplicateEmailTemplateAction } from '@/actions/emails/duplicate-email-template.action'
+import { exportEmailHtmlAction } from '@/actions/emails/export-email-html.action'
 import { previewEmailTemplateAction } from '@/actions/emails/preview-email-template.action'
 import { saveEmailTemplateAction } from '@/actions/emails/save-email-template.action'
 import { sendTestEmailAction } from '@/actions/emails/send-test-email.action'
@@ -17,5 +18,7 @@ export const deleteEmailTemplate = (id: string) =>
   callAction(deleteEmailTemplateAction(id))
 export const previewEmailTemplate = (template: EmailTemplate) =>
   callAction(previewEmailTemplateAction(template))
+export const exportEmailHtml = (template: EmailTemplate) =>
+  callAction(exportEmailHtmlAction(template))
 export const sendTestEmail = (template: EmailTemplate) =>
   callAction(sendTestEmailAction(template))
