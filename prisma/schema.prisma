@@ -128,6 +128,14 @@ model Roteiro {
   reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
 }
 
+model Shift {
+  id       String  @id @default(cuid())
+  name     String
+  startsAt String
+  endsAt   String
+  isActive Boolean @default(true)
+}
+
 model PortalSettings {
   id            Int     @id @default(1)
   isBoardActive Boolean @default(true)
