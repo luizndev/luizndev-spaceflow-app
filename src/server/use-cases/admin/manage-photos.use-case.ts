@@ -1,7 +1,7 @@
-import type { Person } from '@/domain/auth/user.types'
+import type { Person } from '@/types/user.types'
 import type { PhotoRepository } from '@/server/ports/photo.repository.port'
 import type { Transaction } from '@/server/ports/repositories.port'
-import { getPhotoError, toUploadedPhoto } from '@/domain/forms/form-photos'
+import { getPhotoError, toUploadedPhoto } from '@/modules/forms/form-photos'
 import { ValidationError } from '@/server/errors/app-error'
 import { detectFileType } from '@/server/files/file-type'
 

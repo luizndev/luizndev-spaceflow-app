@@ -1,4 +1,5 @@
-import { postJson } from './http-client'
+import { markAnnouncementAsSeenAction } from '@/actions/announcements/mark-announcement-as-seen.action'
+import { callAction } from './call-action'
 
 export const markAsSeen = (id: string) =>
-  postJson(`/api/comunicados/${id}/visto`)
+  callAction(markAnnouncementAsSeenAction(id))

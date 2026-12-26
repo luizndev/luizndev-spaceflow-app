@@ -1,17 +1,11 @@
-import type { Person } from '@/domain/auth/user.types'
-import type {
-  Webhook,
-  WebhookSubscription,
-} from '@/domain/webhooks/webhook.types'
+import type { Person } from '@/types/user.types'
+import type { Webhook, WebhookSubscription } from '@/types/webhook.types'
 import type { Transaction } from '@/server/ports/repositories.port'
 import type { WebhookRepository } from '@/server/ports/webhook.repository.port'
 import type { WebhookDispatcher } from '@/server/ports/webhook-gateway.port'
 import { randomBytes } from 'node:crypto'
-import { TEST_EVENT } from '@/domain/webhooks/webhook-events'
-import {
-  type WebhookInput,
-  webhookSchema,
-} from '@/domain/webhooks/webhook.schema'
+import { TEST_EVENT } from '@/modules/webhooks/webhook-events'
+import { type WebhookInput, webhookSchema } from '@/schemas/webhook.schema'
 import { AppError } from '@/server/errors/app-error'
 import { parseInput } from '@/server/validation/parse-input'
 

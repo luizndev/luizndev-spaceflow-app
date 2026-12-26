@@ -4,7 +4,7 @@ import {
   buildPayload,
   isInterested,
   WEBHOOK_EVENTS,
-} from '@/domain/webhooks/webhook-events'
+} from '@/modules/webhooks/webhook-events'
 
 interface Dependencies {
   audit: AuditRepository

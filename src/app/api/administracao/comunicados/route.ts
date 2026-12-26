@@ -1,4 +1,4 @@
-import { MAX_MEDIA_SIZE_IN_BYTES } from '@/domain/notices/announcement-media'
+import { MAX_MEDIA_SIZE_IN_BYTES } from '@/modules/notices/announcement-media'
 import { requireApiAdmin } from '@/server/auth/session'
 import { container } from '@/server/container'
 import { handleRoute } from '@/server/http/handle-route'

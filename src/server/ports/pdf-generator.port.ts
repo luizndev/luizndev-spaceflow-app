@@ -1,4 +1,4 @@
-import type { Reservation } from '@/domain/reservations/reservation.types'
+import type { Reservation } from '@/types/reservation.types'
 
 export type PdfGenerator = (
   reservations: Reservation[],

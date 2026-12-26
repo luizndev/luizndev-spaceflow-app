@@ -1,20 +1,17 @@
-import type { UserAccess } from '@/domain/auth/user.types'
+import type { UserAccess } from '@/types/user.types'
 import type {
   DayGroup,
   ManagedForm,
   Reservation,
-} from '@/domain/reservations/reservation.types'
+} from '@/types/reservation.types'
 import type { FormRepository } from '@/server/ports/form.repository.port'
 import type { ReservationRepository } from '@/server/ports/reservation.repository.port'
 import { z } from 'zod'
-import { isAdmin } from '@/domain/auth/permissions'
-import {
-  type FormDefinition,
-  getFields,
-  getOptions,
-} from '@/domain/forms/form-definition'
-import { addDays } from '@/domain/reservations/reservation-dates'
-import { groupByDay } from '@/domain/reservations/reservation-agenda'
+import { isAdmin } from '@/modules/auth/permissions'
+import { type FormDefinition } from '@/schemas/form-definition.schema'
+import { getFields, getOptions } from '@/modules/forms/form-fields'
+import { addDays } from '@/modules/reservations/reservation-dates'
+import { groupByDay } from '@/modules/reservations/reservation-agenda'
 
 const MAX_UPCOMING = 100
 const MAX_DAYS = 4

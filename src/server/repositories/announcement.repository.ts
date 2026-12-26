@@ -1,10 +1,10 @@
-import type { Announcement } from '@/domain/notices/notice.types'
+import type { Announcement } from '@/types/notice.types'
 import type { DatabaseClient } from '@/server/database/prisma'
 import type {
   AnnouncementRecord,
   AnnouncementRepository,
 } from '@/server/ports/announcement.repository.port'
-import { getMediaKind } from '@/domain/notices/announcement-media'
+import { getMediaKind } from '@/modules/notices/announcement-media'
 
 const MEDIA_SUMMARY = {
   media: { select: { updatedAt: true, contentType: true } },

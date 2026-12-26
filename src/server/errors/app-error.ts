@@ -1,4 +1,4 @@
-import type { FieldErrors } from '@/domain/validation/field-errors'
+import type { FieldErrors } from '@/utils/field-errors'
 
 export class AppError extends Error {
   readonly status: number

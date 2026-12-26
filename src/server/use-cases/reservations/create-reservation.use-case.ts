@@ -1,5 +1,5 @@
-import type { Person } from '@/domain/auth/user.types'
-import { getErrorMessage } from '@/lib/errors'
+import type { Person } from '@/types/user.types'
+import { getErrorMessage } from '@/utils/errors'
 import type { FormRepository } from '@/server/ports/form.repository.port'
 import type { EmailMessage, Mailer } from '@/server/ports/mailer.port'
 import type { ReservationRepository } from '@/server/ports/reservation.repository.port'
@@ -7,15 +7,16 @@ import type {
   Repositories,
   Transaction,
 } from '@/server/ports/repositories.port'
-import { buildAnswers, createAnswersSchema } from '@/domain/forms/form-answers'
-import { findFileField } from '@/domain/forms/form-definition'
-import { toReservationEvent } from '@/domain/webhooks/reservation-event'
-import { getAnswerByRole } from '@/domain/reservations/reservation-answers'
+import { createAnswersSchema } from '@/schemas/form-answers.schema'
+import { buildAnswers } from '@/modules/forms/form-answers'
+import { findFileField } from '@/modules/forms/form-fields'
+import { toReservationEvent } from '@/modules/webhooks/reservation-event'
+import { getAnswerByRole } from '@/modules/reservations/reservation-answers'
 import {
   getRoomSlot,
   isRoomBusy,
   ROOM_TAKEN,
-} from '@/domain/reservations/room-lock'
+} from '@/modules/reservations/room-lock'
 import { reservationEmail } from '@/server/email/templates/reservation.template'
 import { AppError, ConflictError } from '@/server/errors/app-error'
 import { readAttachment } from '@/server/files/attachment'

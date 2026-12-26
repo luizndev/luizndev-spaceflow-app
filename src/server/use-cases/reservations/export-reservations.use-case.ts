@@ -1,14 +1,14 @@
-import type { SessionUser } from '@/domain/auth/user.types'
+import type { SessionUser } from '@/types/user.types'
 import type { PdfGenerator } from '@/server/ports/pdf-generator.port'
 import type {
   OwnedReservation,
   ReservationRepository,
 } from '@/server/ports/reservation.repository.port'
-import { canManageForm } from '@/domain/auth/permissions'
+import { canManageForm } from '@/modules/auth/permissions'
 import {
   getPdfName,
   MAX_EXPORTED,
-} from '@/domain/reservations/reservation-export'
+} from '@/modules/reservations/reservation-export'
 import { AppError } from '@/server/errors/app-error'
 
 type Reader = Pick<SessionUser, 'id' | 'name' | 'role' | 'formIds'>

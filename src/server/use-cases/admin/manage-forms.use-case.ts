@@ -1,7 +1,7 @@
-import type { Person } from '@/domain/auth/user.types'
-import { keysOf } from '@/lib/object'
+import type { Person } from '@/types/user.types'
+import { keysOf } from '@/utils/object'
 import type { Transaction } from '@/server/ports/repositories.port'
-import { formSchema } from '@/domain/forms/form-definition'
+import { formSchema } from '@/schemas/form-definition.schema'
 import { AppError } from '@/server/errors/app-error'
 import { parseInput } from '@/server/validation/parse-input'
 

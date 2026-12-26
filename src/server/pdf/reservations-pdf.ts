@@ -1,9 +1,9 @@
-import type { Reservation } from '@/domain/reservations/reservation.types'
+import type { Reservation } from '@/types/reservation.types'
 import type { PdfGenerator } from '@/server/ports/pdf-generator.port'
 import PDFDocument from 'pdfkit'
-import { getReservationRows } from '@/domain/reservations/reservation-rows'
-import { STATUS_LABELS } from '@/domain/reservations/reservation-status.constants'
-import { formatDateTime } from '@/lib/format'
+import { getReservationRows } from '@/modules/reservations/reservation-rows'
+import { STATUS_LABELS } from '@/constants/reservation-status.constants'
+import { formatDateTime } from '@/utils/format'
 
 type Document = typeof PDFDocument.prototype
 

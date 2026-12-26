@@ -1,13 +1,8 @@
-import type {
-  BusyRoom,
-  RoomBooking,
-} from '@/domain/reservations/reservation.types'
+import type { BusyRoom, RoomBooking } from '@/types/reservation.types'
 import type { ReservationRepository } from '@/server/ports/reservation.repository.port'
-import { z } from 'zod'
-import { getAnswerByRole } from '@/domain/reservations/reservation-answers'
+import { busyRoomsQuerySchema } from '@/schemas/reservation.schema'
+import { getAnswerByRole } from '@/modules/reservations/reservation-answers'
 import { parseInput } from '@/server/validation/parse-input'
-
-const querySchema = z.object({ data: z.iso.date('Data inválida') })
 
 export const toBusyRooms = (reservations: RoomBooking[]): BusyRoom[] =>
   reservations.map((reservation) => ({
@@ -21,7 +16,7 @@ interface Dependencies {
 
 export function createListBusyRooms({ reservations }: Dependencies) {
   return async (formId: string, input: unknown) => {
-    const { data } = parseInput(querySchema, input)
+    const { data } = parseInput(busyRoomsQuerySchema, input)
     return {
       ocupados: toBusyRooms(await reservations.listBusyRooms(formId, data)),
     }

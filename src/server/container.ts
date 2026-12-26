@@ -5,7 +5,7 @@ import type {
   Transaction,
 } from '@/server/ports/repositories.port'
 import { after } from 'next/server'
-import { getToday } from '@/domain/reservations/reservation-dates'
+import { getToday } from '@/modules/reservations/reservation-dates'
 import {
   withCachedReads,
   withWriteTracking,

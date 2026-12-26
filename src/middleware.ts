@@ -6,8 +6,12 @@ import { buildContentSecurityPolicy } from '@/server/security/content-security-p
 const PUBLIC_PATHS = ['/login', '/privacidade']
 const TWO_YEARS_IN_SECONDS = 2 * 365 * 24 * 60 * 60
 
+const isServerAction = (request: NextRequest) =>
+  request.method === 'POST' && request.headers.has('next-action')
+
 const canOpen = async (request: NextRequest) =>
   PUBLIC_PATHS.includes(request.nextUrl.pathname) ||
+  isServerAction(request) ||
   Boolean(await readSessionToken(request.cookies.get(SESSION_COOKIE)?.value))
 
 function redirectToLogin(request: NextRequest) {

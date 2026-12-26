@@ -1,5 +1,8 @@
 import type { NamedFile } from '@/server/ports/stored-file.port'
-import { getAttachmentKind, WRONG_ATTACHMENT } from '@/domain/files/attachments'
+import {
+  getAttachmentKind,
+  WRONG_ATTACHMENT,
+} from '@/modules/files/attachments'
 import { ValidationError } from '@/server/errors/app-error'
 import { detectFileType } from './file-type'
 

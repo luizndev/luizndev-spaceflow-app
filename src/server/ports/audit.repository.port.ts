@@ -1,6 +1,6 @@
-import type { Person } from '@/domain/auth/user.types'
-import type { AuditLogEntry } from '@/domain/audit/audit.types'
-import type { AuditEvent } from '@/domain/webhooks/webhook.types'
+import type { Person } from '@/types/user.types'
+import type { AuditLogEntry } from '@/types/audit.types'
+import type { AuditEvent } from '@/types/webhook.types'
 
 export interface AuditRecord extends AuditEvent {
   ownerId?: string

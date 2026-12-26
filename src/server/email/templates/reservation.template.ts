@@ -1,7 +1,7 @@
-import type { FormDefinition } from '@/domain/forms/form-definition'
-import type { Answer } from '@/domain/reservations/reservation.types'
+import type { FormDefinition } from '@/schemas/form-definition.schema'
+import type { Answer } from '@/types/reservation.types'
 import type { EmailMessage } from '@/server/ports/mailer.port'
-import { formatData } from '@/lib/format'
+import { formatData } from '@/utils/format'
 import { emailLayout } from './email-layout.template'
 import { escapeHtml } from './escape-html'
 

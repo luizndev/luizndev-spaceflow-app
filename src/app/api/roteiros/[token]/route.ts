@@ -1,4 +1,4 @@
-import { canManageForm } from '@/domain/auth/permissions'
+import { canManageForm } from '@/modules/auth/permissions'
 import { requireApiUser } from '@/server/auth/session'
 import { container } from '@/server/container'
 import { AppError } from '@/server/errors/app-error'

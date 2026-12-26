@@ -1,5 +1,5 @@
-import type { DeliveryStatus } from '@/domain/webhooks/webhook.schema'
-import type { WebhookPayload } from '@/domain/webhooks/webhook.types'
+import type { DeliveryStatus } from '@/schemas/webhook.schema'
+import type { WebhookPayload } from '@/types/webhook.types'
 
 export interface WebhookTarget {
   url: string

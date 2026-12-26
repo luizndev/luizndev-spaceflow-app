@@ -1,4 +1,4 @@
-import type { KeyOf } from '@/lib/object'
+import type { KeyOf } from '@/utils/object'
 import type { Cache, CacheTopic } from '@/server/ports/cache.port'
 import type { Repositories } from '@/server/ports/repositories.port'
 

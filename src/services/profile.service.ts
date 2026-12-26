@@ -1,5 +1,6 @@
-import { sendJson } from './http-client'
+import { deleteAccountAction } from '@/actions/profile/delete-account.action'
+import { callAction } from './call-action'
 
 export const PERSONAL_DATA_URL = '/api/perfil/dados'
 
-export const deleteAccount = () => sendJson('DELETE', '/api/perfil')
+export const deleteAccount = () => callAction(deleteAccountAction())

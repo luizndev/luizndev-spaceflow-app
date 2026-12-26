@@ -1,6 +1,6 @@
 import type { FormRepository } from '@/server/ports/form.repository.port'
 import type { ReservationRepository } from '@/server/ports/reservation.repository.port'
-import { buildStatistics } from '@/domain/reservations/reservation-statistics'
+import { buildStatistics } from '@/modules/reservations/reservation-statistics'
 
 interface Dependencies {
   reservations: Pick<ReservationRepository, 'listByUser'>

@@ -1,4 +1,4 @@
-import type { SessionUser, UserAccess } from '@/domain/auth/user.types'
+import type { SessionUser, UserAccess } from '@/types/user.types'
 import type {
   ReservationForReview,
   ReservationRepository,
@@ -7,25 +7,23 @@ import type {
   Repositories,
   Transaction,
 } from '@/server/ports/repositories.port'
-import { z } from 'zod'
-import { canManageForm, isAdmin } from '@/domain/auth/permissions'
-import { getAnswerByRole } from '@/domain/reservations/reservation-answers'
+import { reservationStatusSchema } from '@/schemas/reservation.schema'
+import { canManageForm, isAdmin } from '@/modules/auth/permissions'
+import { getAnswerByRole } from '@/modules/reservations/reservation-answers'
 import {
   type ReservationStatus,
   STATUS_LABELS,
-  STATUSES,
-} from '@/domain/reservations/reservation-status.constants'
+} from '@/constants/reservation-status.constants'
 import {
   getRoomSlot,
   isRoomBusy,
   ROOM_TAKEN_ON_REVIEW,
-} from '@/domain/reservations/room-lock'
-import { toReservationEvent } from '@/domain/webhooks/reservation-event'
+} from '@/modules/reservations/room-lock'
+import { toReservationEvent } from '@/modules/webhooks/reservation-event'
 import { AppError, ConflictError } from '@/server/errors/app-error'
 import { parseInput } from '@/server/validation/parse-input'
 import { toBusyRooms } from './list-busy-rooms.use-case'
 
-const statusSchema = z.object({ status: z.enum(STATUSES, 'Status inválido') })
 const NOT_FOUND = 'Pedido não encontrado'
 
 interface Dependencies {
@@ -70,7 +68,7 @@ export function createReviewUseCases({
       input: unknown,
       user: SessionUser,
     ) {
-      const { status } = parseInput(statusSchema, input)
+      const { status } = parseInput(reservationStatusSchema, input)
 
       return transaction(async (repositories) => {
         const reservation = await repositories.reservations.findForReview(token)

@@ -1,4 +1,7 @@
-export function isTrustedOrigin(request: Request, appUrl: string) {
+export function isTrustedOrigin(
+  request: Pick<Request, 'headers'>,
+  appUrl: string,
+) {
   const site = request.headers.get('sec-fetch-site')
   if (site && !['same-origin', 'none'].includes(site)) return false
 

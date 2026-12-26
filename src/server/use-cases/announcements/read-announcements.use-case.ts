@@ -1,9 +1,9 @@
-import type { SessionUser } from '@/domain/auth/user.types'
-import type { AnnouncementSchedule } from '@/domain/notices/notice.types'
+import type { SessionUser } from '@/types/user.types'
+import type { AnnouncementSchedule } from '@/types/notice.types'
 import type { AnnouncementRepository } from '@/server/ports/announcement.repository.port'
-import { isAdmin } from '@/domain/auth/permissions'
-import { getAnnouncementStatus } from '@/domain/notices/announcement-period'
-import { getAudiences } from '@/domain/notices/notice.schema'
+import { isAdmin } from '@/modules/auth/permissions'
+import { getAnnouncementStatus } from '@/modules/notices/announcement-period'
+import { getAudiences } from '@/schemas/notice.schema'
 import { AppError } from '@/server/errors/app-error'
 
 type Reader = Pick<SessionUser, 'id' | 'role'>

@@ -1,4 +1,4 @@
-import type { ReservationForm } from '@/domain/forms/form-definition'
+import type { ReservationForm } from '@/schemas/form-definition.schema'
 
 export interface FormListItem extends ReservationForm {
   _count: { reservations: number }

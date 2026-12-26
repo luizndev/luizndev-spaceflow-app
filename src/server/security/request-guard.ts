@@ -12,6 +12,8 @@ import {
   withFallback,
 } from './rate-limiter'
 
+export type IncomingRequest = Pick<Request, 'method' | 'headers'>
+
 const READ_METHODS = ['GET', 'HEAD', 'OPTIONS']
 
 const createRedisCounter = (
@@ -34,27 +36,30 @@ function getRateLimiter() {
   ))
 }
 
-export function getClientAddress(request: Request) {
+export function getClientAddress(request: IncomingRequest) {
   const forwarded = request.headers.get('x-forwarded-for')?.split(',') ?? []
   return forwarded.at(-1)?.trim() || 'desconhecido'
 }
 
-function readCookie(request: Request, name: string) {
+function readCookie(request: IncomingRequest, name: string) {
   const cookies = request.headers.get('cookie')?.split(/;\s*/) ?? []
   return cookies
     .find((cookie) => cookie.startsWith(`${name}=`))
     ?.slice(name.length + 1)
 }
 
-async function identifyClient(request: Request) {
+async function identifyClient(request: IncomingRequest) {
   const userId = await readSessionToken(readCookie(request, SESSION_COOKIE))
   return userId ? `pessoa:${userId}` : `ip:${getClientAddress(request)}`
 }
 
-export const limitLogin = (request: Request) =>
+export const limitLogin = (request: IncomingRequest) =>
   getRateLimiter().consume('login', `ip:${getClientAddress(request)}`)
 
-export async function guardRequest(request: Request, limit?: RateLimitName) {
+export async function guardRequest(
+  request: IncomingRequest,
+  limit?: RateLimitName,
+) {
   const isRead = READ_METHODS.includes(request.method)
   if (!isRead && !isTrustedOrigin(request, env.appUrl))
     throw new AppError(403, 'Origem não permitida')

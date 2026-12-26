@@ -9,7 +9,7 @@ import type {
   UserProfile,
   UserRepository,
 } from '@/server/ports/user.repository.port'
-import { isInstitutionalAccount } from '@/domain/auth/institutional-account'
+import { isInstitutionalAccount } from '@/modules/auth/institutional-account'
 import { AppError, ConflictError } from '@/server/errors/app-error'
 
 function toUserData(profile: MicrosoftProfile): UserProfile {

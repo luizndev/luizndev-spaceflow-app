@@ -1,5 +1,5 @@
-import { isAdmin } from '@/domain/auth/permissions'
-import type { SessionUser } from '@/domain/auth/user.types'
+import { isAdmin } from '@/modules/auth/permissions'
+import type { SessionUser } from '@/types/user.types'
 import { ConflictError } from '@/server/errors/app-error'
 import type { AuditRepository } from '@/server/ports/audit.repository.port'
 import type { Transaction } from '@/server/ports/repositories.port'

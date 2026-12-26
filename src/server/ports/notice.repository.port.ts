@@ -1,5 +1,5 @@
-import type { NoticeInput } from '@/domain/notices/notice.schema'
-import type { Notice } from '@/domain/notices/notice.types'
+import type { NoticeInput } from '@/schemas/notice.schema'
+import type { Notice } from '@/types/notice.types'
 
 export interface NoticeRecord extends Omit<
   NoticeInput,

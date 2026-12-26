@@ -2,7 +2,7 @@ import type { Prisma } from '@prisma/client'
 import type {
   FormDefinition,
   ReservationForm,
-} from '@/domain/forms/form-definition'
+} from '@/schemas/form-definition.schema'
 import { fromJson, toJson } from '@/server/database/json'
 import type { DatabaseClient } from '@/server/database/prisma'
 import { isUniqueViolation } from '@/server/database/unique-violation'

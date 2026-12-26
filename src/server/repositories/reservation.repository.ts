@@ -1,25 +1,21 @@
 import type { Prisma } from '@prisma/client'
-import type { FormDefinition } from '@/domain/forms/form-definition'
-import type {
-  Answer,
-  Requester,
-  Reservation,
-} from '@/domain/reservations/reservation.types'
+import type { FormDefinition } from '@/schemas/form-definition.schema'
+import type { Answer, Requester, Reservation } from '@/types/reservation.types'
 import { fromJson, toJson } from '@/server/database/json'
 import type { DatabaseClient } from '@/server/database/prisma'
 import type {
   FormScope,
   ReservationRepository,
 } from '@/server/ports/reservation.repository.port'
-import { getToday } from '@/domain/reservations/reservation-dates'
+import { getToday } from '@/modules/reservations/reservation-dates'
 import {
   ROOM_TAKEN,
   ROOM_TAKEN_ON_REVIEW,
-} from '@/domain/reservations/room-lock'
+} from '@/modules/reservations/room-lock'
 import {
   type ReservationStatus,
   STATUS_LABELS,
-} from '@/domain/reservations/reservation-status.constants'
+} from '@/constants/reservation-status.constants'
 import { isUniqueViolation } from '@/server/database/unique-violation'
 import { ConflictError } from '@/server/errors/app-error'
 

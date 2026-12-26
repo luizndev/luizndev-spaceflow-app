@@ -1,11 +1,11 @@
-import type { Person } from '@/domain/auth/user.types'
-import type { FormDefinition } from '@/domain/forms/form-definition'
-import type { ReservationStatus } from '@/domain/reservations/reservation-status.constants'
+import type { Person } from '@/types/user.types'
+import type { FormDefinition } from '@/schemas/form-definition.schema'
+import type { ReservationStatus } from '@/constants/reservation-status.constants'
 import type {
   Answer,
   Reservation,
   RoomBooking,
-} from '@/domain/reservations/reservation.types'
+} from '@/types/reservation.types'
 import type { NamedFile } from './stored-file.port'
 
 export type FormScope = string[] | null

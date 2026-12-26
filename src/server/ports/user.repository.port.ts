@@ -1,5 +1,5 @@
-import type { Role } from '@/domain/auth/permissions'
-import type { ManagedUser, Person, UserAccess } from '@/domain/auth/user.types'
+import type { Role } from '@/constants/roles.constants'
+import type { ManagedUser, Person, UserAccess } from '@/types/user.types'
 import type { StoredFile } from './stored-file.port'
 
 export interface UserProfile {

@@ -1,16 +1,18 @@
-import type { Person } from '@/domain/auth/user.types'
+import type { Person } from '@/types/user.types'
 import type {
   NoticeRecord,
   NoticeRepository,
 } from '@/server/ports/notice.repository.port'
 import type { Transaction } from '@/server/ports/repositories.port'
-import { z } from 'zod'
-import { type NoticeInput, noticeSchema } from '@/domain/notices/notice.schema'
-import { getToday } from '@/domain/reservations/reservation-dates'
+import {
+  type NoticeInput,
+  noticeSchema,
+  boardSchema,
+} from '@/schemas/notice.schema'
+import { getToday } from '@/modules/reservations/reservation-dates'
 import { AppError } from '@/server/errors/app-error'
 import { parseInput } from '@/server/validation/parse-input'
 
-const boardSchema = z.object({ isActive: z.boolean() })
 const CAMPUS_OFFSET = '-03:00'
 
 function getPublishedAt(publishOn: string, current?: Date) {

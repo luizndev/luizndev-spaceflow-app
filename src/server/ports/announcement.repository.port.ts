@@ -1,5 +1,5 @@
-import type { Audience } from '@/domain/notices/notice.schema'
-import type { Announcement } from '@/domain/notices/notice.types'
+import type { Audience } from '@/schemas/notice.schema'
+import type { Announcement } from '@/types/notice.types'
 import type { StoredFile } from './stored-file.port'
 
 export type AnnouncementRecord = Omit<Announcement, 'media' | 'viewCount'>

@@ -1,6 +1,6 @@
 import { after } from 'next/server'
 import { AppError } from '@/server/errors/app-error'
-import type { LoginErrorCode } from '@/domain/auth/login-errors.constants'
+import type { LoginErrorCode } from '@/constants/login-errors.constants'
 import { finishLoginAttempt } from '@/server/auth/login-attempt'
 import { redirectTo, redirectToLoginError } from '@/server/auth/login-redirect'
 import { startSession } from '@/server/auth/session'
@@ -26,7 +26,7 @@ export async function GET(request: Request) {
     })
     await startSession(user.id)
     after(() => container.deleteExpiredRecords())
-    return redirectTo('/dashboard')
+    return redirectTo('/')
   } catch (error) {
     const code =
       error instanceof AppError ? ERROR_CODES[error.status] : undefined

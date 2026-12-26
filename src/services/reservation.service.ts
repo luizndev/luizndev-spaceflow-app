@@ -1,46 +1,25 @@
-import type { FormValues } from '@/domain/forms/form-answers'
-import type {
-  ReservationStatus,
-  StatusLabel,
-} from '@/domain/reservations/reservation-status.constants'
-import type { BusyRoom } from '@/domain/reservations/reservation.types'
-import { getPdfPath } from '@/domain/reservations/reservation-export'
-import { getFile, getJson, sendDataAndFile, sendJson } from './http-client'
+import { changeReservationStatusAction } from '@/actions/reservations/change-reservation-status.action'
+import { createReservationAction } from '@/actions/reservations/create-reservation.action'
+import { listBusyRoomsAction } from '@/actions/reservations/list-busy-rooms.action'
+import type { ReservationStatus } from '@/constants/reservation-status.constants'
+import type { FormValues } from '@/modules/forms/form-answers'
+import { getPdfPath } from '@/modules/reservations/reservation-export'
+import { callAction } from './call-action'
+import { getFile } from './http-client'
 
-export function createReservation(
+export const createReservation = (
   formId: string,
   values: FormValues,
   idempotencyKey: string,
-) {
-  const file = Object.values(values).find((value) => value instanceof File)
-  const data = Object.fromEntries(
-    Object.entries(values).filter(([, value]) => value !== file),
-  )
-  return sendDataAndFile<{ token: string }>(
-    'POST',
-    `/api/reservas/${formId}`,
-    data,
-    file,
-    { 'Idempotency-Key': idempotencyKey },
-  )
-}
+) => callAction(createReservationAction(formId, values, idempotencyKey))
 
-export async function fetchBusyRooms(formId: string, data: string) {
-  return (
-    await getJson<{ ocupados: BusyRoom[] }>(
-      `/api/reservas/${formId}/ocupados`,
-      { data },
-    )
-  ).ocupados
-}
+export const fetchBusyRooms = (formId: string, date: string) =>
+  callAction(listBusyRoomsAction(formId, date))
 
 export const changeReservationStatus = (
   token: string,
   status: ReservationStatus,
-) =>
-  sendJson<{ status: StatusLabel }>('PATCH', `/api/pedidos/${token}`, {
-    status,
-  })
+) => callAction(changeReservationStatusAction(token, status))
 
 export const fetchReservationsPdf = (tokens: string[]) =>
   getFile(getPdfPath(tokens))

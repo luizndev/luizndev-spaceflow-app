@@ -1,8 +1,8 @@
-import type { SessionUser } from '@/domain/auth/user.types'
+import type { SessionUser } from '@/types/user.types'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { cache } from 'react'
-import { canReview, isAdmin } from '@/domain/auth/permissions'
+import { canReview, isAdmin } from '@/modules/auth/permissions'
 import { env } from '@/server/config/env'
 import { container } from '@/server/container'
 import { AppError } from '@/server/errors/app-error'
@@ -63,7 +63,7 @@ export async function requireApiUser() {
 
 async function requirePageAccess(hasAccess: (user: SessionUser) => boolean) {
   const user = await requirePageUser()
-  return hasAccess(user) ? user : redirect('/dashboard')
+  return hasAccess(user) ? user : redirect('/')
 }
 
 export const requirePageAdmin = () => requirePageAccess(isAdmin)

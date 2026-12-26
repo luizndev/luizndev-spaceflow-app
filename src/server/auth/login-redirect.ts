@@ -1,4 +1,4 @@
-import type { LoginErrorCode } from '@/domain/auth/login-errors.constants'
+import type { LoginErrorCode } from '@/constants/login-errors.constants'
 import { env } from '@/server/config/env'
 
 export function redirectTo(location: string) {

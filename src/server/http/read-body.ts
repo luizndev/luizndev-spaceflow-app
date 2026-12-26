@@ -1,18 +1,6 @@
 import { AppError } from '@/server/errors/app-error'
 
-const MAX_JSON_SIZE_IN_BYTES = 1024 * 1024
 const FORM_FIELDS_MARGIN_IN_BYTES = 256 * 1024
-
-export async function readJson(request: Request): Promise<unknown> {
-  if (Number(request.headers.get('content-length')) > MAX_JSON_SIZE_IN_BYTES) {
-    throw new AppError(413, 'Requisição grande demais')
-  }
-  try {
-    return await request.json()
-  } catch {
-    throw new AppError(400, 'Requisição inválida')
-  }
-}
 
 interface DataAndFile {
   data: Record<string, unknown>

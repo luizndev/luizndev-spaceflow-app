@@ -1,4 +1,4 @@
-import type { FieldErrors } from '@/domain/validation/field-errors'
+import type { FieldErrors } from '@/utils/field-errors'
 
 export class ApiError extends Error {
   readonly fields: FieldErrors
@@ -15,7 +15,7 @@ interface ErrorBody {
   fields?: FieldErrors
 }
 
-const CONNECTION_ERROR =
+export const CONNECTION_ERROR =
   'Não foi possível conectar ao servidor. Tente novamente.'
 
 async function send(path: string, options?: RequestInit) {

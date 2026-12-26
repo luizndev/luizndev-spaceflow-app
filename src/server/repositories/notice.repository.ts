@@ -1,8 +1,8 @@
 import type { Notice as NoticeRow, Prisma } from '@prisma/client'
-import type { Notice } from '@/domain/notices/notice.types'
+import type { Notice } from '@/types/notice.types'
 import type { DatabaseClient } from '@/server/database/prisma'
 import type { NoticeRepository } from '@/server/ports/notice.repository.port'
-import { getToday } from '@/domain/reservations/reservation-dates'
+import { getToday } from '@/modules/reservations/reservation-dates'
 
 const ORDER: Prisma.NoticeOrderByWithRelationInput[] = [
   { isUrgent: 'desc' },

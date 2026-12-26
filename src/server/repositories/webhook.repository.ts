@@ -1,4 +1,4 @@
-import type { WebhookPayload } from '@/domain/webhooks/webhook.types'
+import type { WebhookPayload } from '@/types/webhook.types'
 import { fromJson, toJson } from '@/server/database/json'
 import type { DatabaseClient } from '@/server/database/prisma'
 import type { WebhookRepository } from '@/server/ports/webhook.repository.port'

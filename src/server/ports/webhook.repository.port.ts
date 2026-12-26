@@ -1,10 +1,10 @@
-import type { Person } from '@/domain/auth/user.types'
+import type { Person } from '@/types/user.types'
 import type {
   Webhook,
   WebhookDelivery,
   WebhookListItem,
   WebhookPayload,
-} from '@/domain/webhooks/webhook.types'
+} from '@/types/webhook.types'
 
 export type WebhookData = Omit<Webhook, 'id' | 'createdAt'>
 

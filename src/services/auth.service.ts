@@ -1,3 +1,4 @@
-import { postJson } from './http-client'
+import { logoutAction } from '@/actions/auth/logout.action'
+import { callAction } from './call-action'
 
-export const logout = () => postJson('/api/auth/logout')
+export const logout = () => callAction(logoutAction())

@@ -1,24 +1,24 @@
-import type { Person } from '@/domain/auth/user.types'
-import type { AnnouncementSchedule } from '@/domain/notices/notice.types'
+import type { Person } from '@/types/user.types'
+import type { AnnouncementSchedule } from '@/types/notice.types'
 import type { AnnouncementRepository } from '@/server/ports/announcement.repository.port'
 import type {
   Repositories,
   Transaction,
 } from '@/server/ports/repositories.port'
 import type { StoredFile } from '@/server/ports/stored-file.port'
-import { getMediaError } from '@/domain/notices/announcement-media'
+import { getMediaError } from '@/modules/notices/announcement-media'
 import {
   findConflicts,
   getReplacement,
-} from '@/domain/notices/announcement-period'
+} from '@/modules/notices/announcement-period'
 import {
   announcementSchema,
   AUDIENCES,
   type ConflictChoice,
-} from '@/domain/notices/notice.schema'
+} from '@/schemas/notice.schema'
 import { AppError, ValidationError } from '@/server/errors/app-error'
 import { detectFileType } from '@/server/files/file-type'
-import { formatPeriod } from '@/lib/format'
+import { formatPeriod } from '@/utils/format'
 import { parseInput } from '@/server/validation/parse-input'
 
 async function readMedia(file: File | null): Promise<StoredFile | undefined> {
