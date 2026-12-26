@@ -9,7 +9,7 @@ import {
   createFakeCalendar,
   createFakeCalendarEvents,
   createFakeForms,
-  createFakeMailer,
+  createFakeNotifier,
   createFakeReservations,
   createFakeShifts,
   createFakeTransaction,
@@ -47,7 +47,7 @@ let forms: ReturnType<typeof createFakeForms>
 let shifts: ReturnType<typeof createFakeShifts>
 let reservations: ReturnType<typeof createFakeReservations>
 let audit: ReturnType<typeof createFakeAudit>
-let mailer: ReturnType<typeof createFakeMailer>
+let notifier: ReturnType<typeof createFakeNotifier>
 let createReservation: ReturnType<typeof createCreateReservation>
 let review: ReturnType<typeof createReviewUseCases>
 let calendar: ReturnType<typeof createFakeCalendar>
@@ -61,7 +61,7 @@ beforeEach(() => {
   shifts = createFakeShifts()
   reservations = createFakeReservations(forms)
   audit = createFakeAudit()
-  mailer = createFakeMailer()
+  notifier = createFakeNotifier()
   calendar = createFakeCalendar()
   calendarEvents = createFakeCalendarEvents()
   syncLater = vi.fn()
@@ -75,7 +75,7 @@ beforeEach(() => {
     findOpenForm: createFindOpenForm({ forms, shifts }),
     reservations,
     transaction,
-    mailer,
+    notifyByEmail: notifier.notifyByEmail,
     copyEmails: ['ti@kroton.com.br'],
     today: () => TODAY,
   })
@@ -84,6 +84,7 @@ beforeEach(() => {
     transaction,
     calendar,
     syncLater,
+    notifyByEmail: notifier.notifyByEmail,
     today: () => today,
   })
   listBusyRooms = createListBusyRooms({ reservations })
@@ -121,28 +122,37 @@ describe('fazer um pedido', () => {
     expect(tokens).toEqual(['EQP-1', 'LAB-1', 'EQP-2'])
   })
 
-  it('avisa a pessoa com as respostas escapadas', async () => {
-    await createReservation(
-      'equipamento',
-      equipamentoInput({ room: '<b>Sala</b>', observacao: '<i>x</i>' }),
-      user,
-    )
-    expect(mailer.sent[0]).toMatchObject({
-      to: user.email,
-      cc: ['ti@kroton.com.br'],
-      subject: 'Confirmação de Reserva - EQP-1',
-    })
-    expect(mailer.sent[0].html).toContain('&lt;b&gt;Sala&lt;/b&gt;')
-    expect(mailer.sent[0].html).toContain('&lt;i&gt;x&lt;/i&gt;')
-    expect(mailer.sent[0].html).toContain('10/03/2026')
+  it('avisa quem pediu, com cópia no fórum, e quem avalia', async () => {
+    await createReservation('equipamento', equipamentoInput(), user)
+    expect(notifier.events).toEqual([
+      expect.objectContaining({
+        trigger: 'reservation.created',
+        to: user,
+        cc: ['ti@kroton.com.br'],
+        formId: 'equipamento',
+        values: expect.objectContaining({
+          code: 'EQP-1',
+          date: '10/03/2026',
+          status: 'Aguardando Confirmação',
+          requester: 'Ana Souza',
+        }),
+      }),
+      expect.objectContaining({
+        trigger: 'reservation.review_requested',
+        to: { editorsOf: 'equipamento' },
+      }),
+    ])
   })
 
-  it('sem fórum, ninguém recebe cópia', async () => {
+  it('sem fórum, ninguém recebe cópia, e o turno vai no e-mail', async () => {
     await createReservation('laboratorio', informaticaInput(), user)
-    expect(mailer.sent[0]).toMatchObject({
-      subject: 'Solicitação recebida - IT-1',
+    expect(notifier.events[0]).not.toHaveProperty('cc')
+    expect(notifier.events[0].values).toMatchObject({
+      shift: 'Matutino',
+      start: '07:00',
+      end: '12:00',
+      'answers.shift': expect.stringContaining('Matutino'),
     })
-    expect(mailer.sent[0]).not.toHaveProperty('cc')
   })
 
   it('guarda o roteiro e recusa arquivo que só finge ser PDF', async () => {
@@ -171,16 +181,6 @@ describe('fazer um pedido', () => {
     await expect(
       createReservation('inventado', {}, user),
     ).rejects.toMatchObject({ status: 404 })
-  })
-
-  it('mantém a reserva quando o e-mail falha', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {})
-    mailer.send = async () => {
-      throw new Error('serviço fora')
-    }
-    await expect(
-      createReservation('equipamento', equipamentoInput(), user),
-    ).resolves.toEqual({ token: 'EQP-1' })
   })
 })
 
@@ -275,7 +275,11 @@ describe('envio repetido', () => {
       createReservation('equipamento', equipamentoInput(), user, KEY),
     ).resolves.toEqual(first)
     expect(reservations.items).toHaveLength(1)
-    expect(mailer.sent).toHaveLength(1)
+    expect(
+      notifier.events.filter(
+        ({ trigger }) => trigger === 'reservation.created',
+      ),
+    ).toHaveLength(1)
     expect(audit.records).toHaveLength(1)
   })
 
@@ -363,6 +367,31 @@ describe('administrar pedidos', () => {
       review.changeReservationStatus('IT-1', { status: 'X' }, editor),
     ).rejects.toMatchObject({
       status: 400,
+    })
+  })
+
+  it('cada decisão avisa quem pediu, uma vez só', async () => {
+    notifier.events.length = 0
+    for (const status of [
+      'CONFIRMADO',
+      'CONFIRMADO',
+      'NEGADO',
+      'AGUARDANDO_CONFIRMACAO',
+    ])
+      await review.changeReservationStatus('IT-1', { status }, editor)
+    expect(notifier.events.map(({ trigger }) => trigger)).toEqual([
+      'reservation.confirmed',
+      'reservation.denied',
+      'reservation.reopened',
+    ])
+    expect(notifier.events[1]).toMatchObject({
+      to: { email: 'ana@kroton.com.br' },
+      formId: 'laboratorio',
+      values: {
+        status: 'Negado',
+        previousStatus: 'Confirmado',
+        reviewer: 'Edu',
+      },
     })
   })
 

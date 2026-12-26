@@ -11,6 +11,9 @@ import type {
   FormListItem,
   FormRepository,
 } from '@/server/ports/form.repository.port'
+import type { EmailTemplate } from '@/schemas/email-template.schema'
+import type { EmailEvent } from '@/server/ports/email-notifier.port'
+import type { EmailTemplateRepository } from '@/server/ports/email-template.repository.port'
 import type { EmailMessage, Mailer } from '@/server/ports/mailer.port'
 import type {
   Repositories,
@@ -246,10 +249,60 @@ export function createFakeWebhooks(initial: Partial<Webhook>[] = []) {
   )
 }
 
+export function createFakeNotifier() {
+  const events: EmailEvent[] = []
+  return {
+    events,
+    notifyByEmail: (event: EmailEvent) => void events.push(event),
+  }
+}
+
+export function createFakeEmailTemplates(initial: EmailTemplate[] = []) {
+  const items = initial.map((template, index) => ({
+    id: `email-${index + 1}`,
+    sentCount: 0,
+    lastSentAt: null as Date | null,
+    lastError: '',
+    updatedAt: new Date(),
+    ...template,
+  }))
+  return createFake<EmailTemplateRepository>()(
+    { items },
+    {
+      listActive: async (trigger) =>
+        items.filter((item) => item.trigger === trigger && item.isActive),
+      findById: async (id) => items.find((item) => item.id === id) ?? null,
+      create: async (template) => {
+        const id = `email-${items.length + 1}`
+        items.push({
+          id,
+          sentCount: 0,
+          lastSentAt: null,
+          lastError: '',
+          updatedAt: new Date(),
+          ...template,
+        })
+        return { id }
+      },
+      update: async (id, template) => assignById(items, id, template),
+      delete: async (id) =>
+        void items.splice(
+          items.findIndex((item) => item.id === id),
+          1,
+        ),
+      markSent: async (id) => {
+        const item = items.find((candidate) => candidate.id === id)
+        if (item) item.sentCount += 1
+      },
+      markFailed: async (id, lastError) => assignById(items, id, { lastError }),
+    },
+  )
+}
+
 export function createFakeMailer() {
   const sent: EmailMessage[] = []
   return createFake<Mailer>()(
-    { sent },
+    { sent, isConfigured: true },
     { send: async (message) => void sent.push(message) },
   )
 }

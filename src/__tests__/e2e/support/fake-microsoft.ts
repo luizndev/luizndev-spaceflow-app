@@ -28,6 +28,7 @@ interface CalendarEvent {
 }
 const APP_TOKEN = 'token-do-aplicativo'
 const events: CalendarEvent[] = []
+const emails: object[] = []
 
 const readText = async (request: IncomingMessage) => {
   const chunks: Buffer[] = []
@@ -103,6 +104,14 @@ function sendProfile(request: IncomingMessage, response: ServerResponse) {
   })
 }
 
+async function receiveEmail(
+  request: IncomingMessage,
+  response: ServerResponse,
+) {
+  emails.push(JSON.parse(await readText(request)))
+  return json(response, { id: randomUUID() })
+}
+
 async function changeCalendar(
   request: IncomingMessage,
   response: ServerResponse,
@@ -142,6 +151,10 @@ createServer(async (request, response) => {
     return response.writeHead(200, { 'Content-Type': 'image/png' }).end(PIXEL)
   }
   if (pathname === '/eventos') return json(response, events)
+  if (pathname === '/emails')
+    return request.method === 'POST'
+      ? receiveEmail(request, response)
+      : json(response, emails)
   const calendar =
     /^\/v1\.0\/users\/([^/]+)\/events(?:\/([^/]+)\/cancel)?$/.exec(pathname)
   if (calendar) return changeCalendar(request, response, calendar.slice(1))

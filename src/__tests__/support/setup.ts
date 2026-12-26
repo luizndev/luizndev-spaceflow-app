@@ -16,4 +16,6 @@ if (typeof window !== 'undefined') {
     }) as unknown as MediaQueryList
   Element.prototype.hasPointerCapture ??= () => false
   Element.prototype.scrollIntoView ??= () => {}
+  Range.prototype.getClientRects ??= () => [] as unknown as DOMRectList
+  Range.prototype.getBoundingClientRect ??= () => new DOMRect()
 }

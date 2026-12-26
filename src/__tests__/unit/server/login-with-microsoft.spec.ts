@@ -5,7 +5,11 @@ import type {
   MicrosoftProfile,
 } from '@/server/ports/identity-provider.port'
 import { createLoginWithMicrosoft } from '@/server/use-cases/auth/login-with-microsoft.use-case'
-import { createFakeAudit, createFakeUsers } from '../../support/fakes'
+import {
+  createFakeAudit,
+  createFakeNotifier,
+  createFakeUsers,
+} from '../../support/fakes'
 
 const profile = (
   changes: Partial<MicrosoftProfile> = {},
@@ -35,13 +39,15 @@ function setup({ users = [], me = profile(), picture = photo }: Setup = {}) {
     fetchPhoto: async () => picture,
   })
   const audit = createFakeAudit()
+  const { events, notifyByEmail } = createFakeNotifier()
   const login = createLoginWithMicrosoft({
     microsoft,
     users: repository,
     audit,
+    notifyByEmail,
     adminEmails: ['chefe@kroton.com.br'],
   })
-  return { repository, audit, login }
+  return { repository, audit, events, login }
 }
 
 it('cria a conta com nome, e-mail, foto e dados do perfil', async () => {
@@ -56,6 +62,17 @@ it('cria a conta com nome, e-mail, foto e dados do perfil', async () => {
       photo,
     }),
   ])
+})
+
+it('dá as boas-vindas no primeiro acesso e avisa dos próximos', async () => {
+  const { events, login } = setup()
+  await login(session)
+  await login(session)
+  expect(events.map(({ trigger }) => trigger)).toEqual([
+    'user.first_login',
+    'user.login',
+  ])
+  expect(events[0].to).toMatchObject({ email: 'ana.souza@kroton.com.br' })
 })
 
 it('atualiza os dados a cada login sem duplicar a conta', async () => {

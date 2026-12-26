@@ -21,6 +21,7 @@ import { createReadAnnouncements } from '@/server/use-cases/announcements/read-a
 import {
   createFakeAudit,
   createFakeForms,
+  createFakeNotifier,
   createFakeTransaction,
   createFakeUsers,
 } from '../../support/fakes'
@@ -40,6 +41,7 @@ beforeEach(() => {
 
 describe('usuários', () => {
   let users: ReturnType<typeof createFakeUsers>
+  let notifier: ReturnType<typeof createFakeNotifier>
   let setUserAccess: ReturnType<typeof createUserUseCases>['setUserAccess']
   beforeEach(() => {
     users = createFakeUsers([
@@ -51,7 +53,11 @@ describe('usuários', () => {
       forms: createFakeForms(),
       audit,
     })
-    ;({ setUserAccess } = createUserUseCases({ transaction }))
+    notifier = createFakeNotifier()
+    ;({ setUserAccess } = createUserUseCases({
+      transaction,
+      notifyByEmail: notifier.notifyByEmail,
+    }))
   })
 
   it('torna editora só dos formulários escolhidos', async () => {
@@ -69,6 +75,13 @@ describe('usuários', () => {
       target: 'Ana',
       details: 'Papel: Editor (equipamento)',
     })
+    expect(notifier.events).toEqual([
+      expect.objectContaining({
+        trigger: 'user.access_changed',
+        to: expect.objectContaining({ name: 'Ana', role: 'EDITOR' }),
+        values: { managedForms: 'Itens', changedBy: 'Adm' },
+      }),
+    ])
   })
 
   it('quem deixa de ser editor perde os formulários', async () => {

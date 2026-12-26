@@ -69,6 +69,8 @@ test('professor não vê nem alcança a administração', async ({ page }) => {
     'mural',
     'turnos',
     'convite',
+    'emails',
+    'emails/novo',
     'comunicados',
     'usuarios',
     'webhooks',
@@ -316,7 +318,7 @@ test('vídeo toca sozinho e repete, e o comunicado do mesmo período pode ser su
         }
         body.append('data', JSON.stringify(data))
         body.append(
-          'arquivo',
+          'file',
           new Blob([
             new Uint8Array([0x1a, 0x45, 0xdf, 0xa3]),
             new Uint8Array(size * 1024 * 1024 - 4),
@@ -570,6 +572,105 @@ test('confirmar a reserva cria o evento na agenda com o texto personalizado, e n
   await admin.getByRole('button', { name: 'Usar o texto padrão' }).click()
   await admin.getByRole('button', { name: 'Salvar' }).click()
   await expect(admin.getByText('Convite salvo')).toBeVisible()
+})
+
+interface Email {
+  to: string
+  subject: string
+  html: string
+}
+
+test('cria um template no editor e ele chega no lugar do padrão quando o pedido é confirmado', async ({
+  browser,
+}) => {
+  test.slow()
+  const admin = await openAdmin(browser)
+  const { page: teacher, email } = await openAs(browser, 'Ana')
+  const findEmails = async (address: string) => {
+    const response = await admin.request.get('http://localhost:3201/emails')
+    return ((await response.json()) as Email[]).filter(
+      ({ to }) => to === address,
+    )
+  }
+  const findSubjects = async () =>
+    (await findEmails(email)).map(({ subject }) => subject)
+  await expect.poll(findSubjects).toContain('Boas-vindas ao SpaceFlow, Ana')
+
+  await menu(admin, 'Templates de e-mail').click()
+  await expect(
+    admin.getByRole('article', { name: 'Reserva confirmada' }),
+  ).toBeVisible()
+  await admin.getByRole('link', { name: 'Novo template' }).click()
+  await admin.getByRole('button', { name: /^Reserva confirmada/ }).click()
+  const name = `Itens confirmados ${Date.now()}`
+  await admin.getByLabel('Nome do template').fill(name)
+  await admin.getByLabel('Só nestes formulários', { exact: true }).click()
+  await admin.getByRole('checkbox', { name: 'Itens' }).click()
+  await admin.keyboard.press('Escape')
+  await admin
+    .getByRole('textbox', { name: 'Assunto' })
+    .fill('{{firstName}}, retire o item do pedido {{code}}')
+
+  await admin.getByRole('group', { name: 'Bloco 4: Texto' }).click()
+  const text = admin.getByRole('textbox', { name: 'Texto do bloco' })
+  await text.press('ControlOrMeta+a')
+  await text.pressSequentially('Leve o crachá, ')
+  await admin.getByRole('button', { name: 'Inserir dado', exact: true }).click()
+  await admin
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Primeiro nome' })
+    .click()
+  await text.press('ControlOrMeta+a')
+  await admin.getByRole('button', { name: 'Itálico' }).click()
+  await chooseOption(admin, 'Fonte', 'Georgia')
+  await chooseOption(admin, 'Tamanho da letra', '24')
+
+  await admin.getByRole('button', { name: 'Visualizar' }).click()
+  await expect(
+    admin.frameLocator('iframe').getByText('Leve o crachá,'),
+  ).toBeVisible()
+  await admin.keyboard.press('Escape')
+  await admin.getByRole('button', { name: 'Enviar teste' }).click()
+  await expect(
+    admin.getByText(`Teste enviado para ${ADMIN_EMAIL}`),
+  ).toBeVisible()
+  await admin.getByRole('button', { name: 'Salvar' }).click()
+  await expect(admin).toHaveURL(/\/administracao\/emails\/(?!novo)[^/]+$/)
+
+  const token = await reserveEquipment(teacher, 'Sala do e-mail')
+  await expect.poll(findSubjects).toContain(`Confirmação de Reserva - ${token}`)
+  await admin.goto(`/administracao/reservas?search=${token}`)
+  await admin.getByRole('button', { name: `Ver o pedido ${token}` }).click()
+  await admin.getByRole('button', { name: 'Confirmar' }).click()
+  const subject = `Ana, retire o item do pedido ${token}`
+  await expect.poll(findSubjects).toContain(subject)
+  expect(await findSubjects()).not.toContain(`Reserva confirmada - ${token}`)
+  const { html } = (await findEmails(email)).find(
+    (message) => message.subject === subject,
+  )!
+  expect(html).toContain('Leve o crachá,')
+  expect(html).toContain('Georgia')
+  expect(html).toContain('24px')
+  expect(html).toMatch(/<em|font-style:\s*italic/)
+  expect(html).not.toContain('{{')
+
+  await admin.goto('/administracao/emails')
+  const card = admin.getByRole('article', { name, exact: true })
+  await expect(card).toContainText('1 envio')
+  await card.getByRole('switch', { name: `Enviar ${name}` }).click()
+  await expect(admin.getByText('Template desligado')).toBeVisible()
+  const removeTemplate = async (title: string) => {
+    await admin.getByRole('button', { name: `Mais ações de ${title}` }).click()
+    await admin.getByRole('menuitem', { name: 'Excluir' }).click()
+    await admin.getByRole('button', { name: 'Excluir', exact: true }).click()
+    await expect(
+      admin.getByRole('article', { name: title, exact: true }),
+    ).toHaveCount(0)
+  }
+  await card.getByRole('button', { name: `Mais ações de ${name}` }).click()
+  await admin.getByRole('menuitem', { name: 'Duplicar' }).click()
+  await removeTemplate(`Cópia de ${name}`)
+  await removeTemplate(name)
 })
 
 interface Received {
