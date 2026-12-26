@@ -60,6 +60,66 @@ it('múltipla escolha guarda uma, e caixas guardam várias na ordem do formulár
   expect(value).toEqual(['Som', 'Palco'])
 })
 
+it('multi-select marca um, vários ou todos, com busca e grupos', async () => {
+  setup(
+    {
+      type: 'multiselecao',
+      options: [
+        ...options,
+        { group: 'Extras', items: [{ value: 'cafe', label: 'Café' }] },
+      ],
+    },
+    [],
+  )
+  await userEvent.click(screen.getByLabelText('Campo'))
+  expect(screen.getByRole('group', { name: 'Extras' })).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Café' }))
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Som' }))
+  expect(value).toEqual(['Som', 'cafe'])
+  await userEvent.click(
+    screen.getByRole('checkbox', { name: 'Selecionar todos' }),
+  )
+  expect(value).toEqual(expect.arrayContaining(['Som', 'Luz', 'Palco', 'cafe']))
+  await userEvent.type(screen.getByLabelText('Pesquisar opção'), 'extras')
+  await userEvent.click(
+    screen.getByRole('checkbox', { name: 'Selecionar os encontrados' }),
+  )
+  expect(value).not.toContain('cafe')
+  expect(value).toContain('Som')
+})
+
+it('lista de itens adiciona, preenche e remove', async () => {
+  setup(
+    {
+      type: 'itens',
+      itemName: 'software',
+      columns: [
+        { id: 'name', label: 'Nome', type: 'texto' },
+        {
+          id: 'license',
+          label: 'Licença',
+          type: 'selecao',
+          choices: ['Pago', 'Gratuito'],
+        },
+      ],
+    },
+    [],
+  )
+  await userEvent.type(screen.getByLabelText('Nome'), 'Blender')
+  expect(value).toEqual([{ name: 'Blender', license: '' }])
+  expect(
+    screen.queryByRole('button', { name: /^Remover/ }),
+  ).not.toBeInTheDocument()
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Adicionar software' }),
+  )
+  await userEvent.type(screen.getAllByLabelText('Nome')[1], 'Maya')
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Remover software 1' }),
+  )
+  expect(value).toEqual([{ name: 'Maya', license: '' }])
+})
+
 it('escala e estrelas guardam a nota, e parágrafo é uma área de texto', async () => {
   const { unmount } = setup({ type: 'escala', max: 3 })
   await userEvent.click(screen.getByRole('radio', { name: '3' }))

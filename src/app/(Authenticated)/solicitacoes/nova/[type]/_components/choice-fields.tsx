@@ -20,14 +20,14 @@ export interface ChoiceInputProps {
 
 const RING = 'has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50'
 
-interface FieldSetProps {
+export interface FieldSetProps {
   id: string
   label: string
   error?: string
   children: ReactNode
 }
 
-function FieldSet({ id, label, error, children }: FieldSetProps) {
+export function FieldSet({ id, label, error, children }: FieldSetProps) {
   return (
     <fieldset
       id={id}
@@ -109,7 +109,9 @@ export function CheckboxInput({
   field,
   common: { value, onChange, ...common },
 }: ChoiceInputProps) {
-  const selected = Array.isArray(value) ? value : []
+  const selected = Array.isArray(value)
+    ? value.filter((item) => typeof item === 'string')
+    : []
   const toggle = (value: string) =>
     onChange(
       getOptions(field)

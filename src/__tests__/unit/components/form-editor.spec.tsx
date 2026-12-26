@@ -109,3 +109,45 @@ it('a explicação do endereço fica no ícone de ajuda', async () => {
     '/solicitacoes/nova/equipamento',
   )
 })
+
+it('cria uma lista de itens com campos de texto e de opções', async () => {
+  setup()
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Nova pergunta no fim' }),
+  )
+  await userEvent.type(
+    screen.getByRole('textbox', { name: 'Pergunta' }),
+    'Quais softwares?',
+  )
+  await userEvent.click(
+    screen.getByRole('button', { name: /^Tipo da pergunta/ }),
+  )
+  await userEvent.click(
+    screen.getByRole('menuitem', { name: 'Lista de itens' }),
+  )
+  const itemName = screen.getByRole('textbox', { name: 'Nome de cada item' })
+  await userEvent.clear(itemName)
+  await userEvent.type(itemName, 'software')
+  await userEvent.click(screen.getByRole('button', { name: 'Adicionar campo' }))
+  const second = within(
+    screen.getByRole('listitem', { name: 'Campo 2 do item' }),
+  )
+  await userEvent.click(second.getByRole('combobox', { name: 'Tipo' }))
+  await userEvent.click(screen.getByRole('option', { name: 'Lista suspensa' }))
+  const choices = second.getByRole('textbox', {
+    name: 'Opções, uma por linha',
+  })
+  await userEvent.clear(choices)
+  await userEvent.type(choices, 'Pago{Enter}Gratuito{Enter}Pago')
+  await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+
+  expect(getSaved().at(-1)).toMatchObject({
+    id: 'quaisSoftwares',
+    type: 'itens',
+    itemName: 'software',
+    columns: [
+      { label: 'Campo 1', type: 'texto' },
+      { label: 'Campo 2', type: 'selecao', choices: ['Pago', 'Gratuito'] },
+    ],
+  })
+})

@@ -29,7 +29,7 @@ describe('reserva', () => {
     startRequest(MORNING)
     cy.field('Modalidade').type('Presencial')
     cy.field('Participantes').type('30')
-    cy.choose('Software', 'Office')
+    cy.chooseMany('Software', ['Office', 'XAMPP'])
     cy.choose('Item', 'Nenhum')
     getRoom().click({ force: true })
     cy.contains(`Selecionado: ${ROOM}`).should('exist')

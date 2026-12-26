@@ -5,6 +5,7 @@ import {
   type FormField,
   formSchema,
   type FormStep,
+  type ItemColumn,
   type OptionGroup,
   type ReservationForm,
 } from '@/schemas/form-definition.schema'
@@ -69,9 +70,9 @@ const toWords = (text: string): string[] =>
 export const toSlug = (text: string) => toWords(text).join('-')
 
 export function toFieldId(text: string, usedIds: string[]) {
-  const [first = 'campo', ...others] = toWords(text)
+  const [first = 'field', ...others] = toWords(text)
   const base =
-    `${/^\d/.test(first) ? 'campo' : ''}${first}${others.map((word) => word[0].toUpperCase() + word.slice(1)).join('')}`.slice(
+    `${/^\d/.test(first) ? 'field' : ''}${first}${others.map((word) => word[0].toUpperCase() + word.slice(1)).join('')}`.slice(
       0,
       36,
     )
@@ -81,7 +82,7 @@ export function toFieldId(text: string, usedIds: string[]) {
   return id
 }
 
-const NEW_FIELD_ID = /^campo\d*$/
+const NEW_FIELD_ID = /^field\d*$/
 
 export function nameNewFields(definition: FormDefinition): FormDefinition {
   const usedIds = getFields(definition).map(({ id }) => id)
@@ -219,7 +220,7 @@ const mapFields = (
 ) => mapSteps(definition, (step) => ({ ...step, fields: change(step.fields) }))
 const createId = (definition: FormDefinition) =>
   toFieldId(
-    'campo',
+    'field',
     getFields(definition).map(({ id }) => id),
   )
 
@@ -322,7 +323,21 @@ export function moveField(
   )
 }
 
+export const newColumn = (columns: ItemColumn[]): ItemColumn => ({
+  id: toFieldId(
+    'field',
+    columns.map(({ id }) => id),
+  ),
+  label: getFreeName(
+    'Campo',
+    columns.map(({ label }) => label),
+  ),
+  type: 'texto',
+})
+
 const TYPE_SETTINGS = {
+  itemName: undefined,
+  columns: undefined,
   options: undefined,
   max: undefined,
   minLabel: undefined,
@@ -341,6 +356,10 @@ export function changeFieldType(field: FormField, type: FieldType): FormField {
       options: field.options ?? [
         { group: 'Opções', items: [newOption('Opção 1')] },
       ],
+    }),
+    ...(type === 'itens' && {
+      itemName: 'Item',
+      columns: field.columns ?? [newColumn([])],
     }),
     required: isNotice ? undefined : (field.required ?? false),
     role:

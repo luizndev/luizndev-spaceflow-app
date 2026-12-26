@@ -13,14 +13,20 @@ import { Popover, PopoverContent, PopoverTrigger } from './popover'
 const OPTION =
   'flex cursor-pointer items-center gap-2.5 rounded-sm px-2 py-1.5 text-sm hover:bg-accent has-focus-visible:bg-accent'
 
+interface MultiSelectGroup {
+  label: string
+  options: { value: string; label: string }[]
+}
+
 interface MultiSelectProps {
   id: string
-  options: { value: string; label: string }[]
+  groups: MultiSelectGroup[]
   value: string[]
   onChange: (value: string[]) => void
   placeholder: string
   allLabel: string
   searchLabel: string
+  isInvalid?: boolean
 }
 
 function summarize(labels: string[]) {
@@ -30,23 +36,38 @@ function summarize(labels: string[]) {
 
 export function MultiSelect({
   id,
-  options,
+  groups,
   value,
   onChange,
   placeholder,
   allLabel,
   searchLabel,
+  isInvalid = false,
 }: MultiSelectProps) {
   const [query, setQuery] = useState('')
+  const options = groups.flatMap((group) => group.options)
   const chosen = options.filter((option) => value.includes(option.value))
-  const found = options.filter(({ label }) => matchesWords([label], query))
+  const foundGroups = groups
+    .map((group) => ({
+      ...group,
+      options: group.options.filter(({ label }) =>
+        matchesWords([label, group.label], query),
+      ),
+    }))
+    .filter((group) => group.options.length > 0)
+  const found = foundGroups.flatMap((group) => group.options)
   const foundChosen = found.filter((option) => value.includes(option.value))
   const isAllFound = found.length > 0 && foundChosen.length === found.length
   const isAll = options.length > 0 && chosen.length === options.length
 
   const toggle = (toggled: string[], isChecked: boolean) => {
-    const others = value.filter((item) => !toggled.includes(item))
-    onChange(isChecked ? [...others, ...toggled] : others)
+    onChange(
+      options
+        .map((option) => option.value)
+        .filter((item) =>
+          toggled.includes(item) ? isChecked : value.includes(item),
+        ),
+    )
   }
 
   return (
@@ -56,9 +77,11 @@ export function MultiSelect({
           type="button"
           variant="outline"
           id={id}
+          aria-invalid={isInvalid}
           className={cn(
             'w-full min-w-0 justify-between border-input px-3 text-sm font-normal tracking-normal',
             chosen.length === 0 && 'text-muted-foreground',
+            isInvalid && 'border-red-500 text-red-500',
           )}
         >
           <span className="truncate">
@@ -109,21 +132,34 @@ export function MultiSelect({
                   : 'Selecionar todos'}
               </label>
             </div>
-            <ul className="max-h-60 min-h-0 overflow-y-auto overscroll-contain p-1">
-              {found.map((option) => (
-                <li key={option.value}>
-                  <label className={OPTION}>
-                    <Checkbox
-                      checked={value.includes(option.value)}
-                      onCheckedChange={(isChecked) =>
-                        toggle([option.value], isChecked === true)
-                      }
-                    />
-                    <span className="min-w-0 break-words">{option.label}</span>
-                  </label>
-                </li>
+            <div className="max-h-60 min-h-0 overflow-y-auto overscroll-contain p-1">
+              {foundGroups.map((group) => (
+                <div
+                  key={group.label}
+                  role={groups.length > 1 ? 'group' : undefined}
+                  aria-label={groups.length > 1 ? group.label : undefined}
+                >
+                  {groups.length > 1 && (
+                    <p className="px-2 pb-1 pt-2 text-xs text-muted-foreground">
+                      {group.label}
+                    </p>
+                  )}
+                  {group.options.map((option) => (
+                    <label key={option.value} className={OPTION}>
+                      <Checkbox
+                        checked={value.includes(option.value)}
+                        onCheckedChange={(isChecked) =>
+                          toggle([option.value], isChecked === true)
+                        }
+                      />
+                      <span className="min-w-0 break-words">
+                        {option.label}
+                      </span>
+                    </label>
+                  ))}
+                </div>
               ))}
-            </ul>
+            </div>
           </>
         )}
       </PopoverContent>

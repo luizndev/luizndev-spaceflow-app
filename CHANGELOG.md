@@ -2,6 +2,11 @@
 
 ## Não lançado
 
+### Novidades
+
+- Perguntas do tipo Multi-select e Lista de itens no editor de formulários
+- O laboratório de informática aceita vários softwares; em "Outros", dá para pedir mais de um, cada um com licença e link
+
 ### Mudanças
 
 - A régua do dia e os números do início se atualizam sozinhos a cada minuto, com as reservas novas

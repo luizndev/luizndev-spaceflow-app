@@ -35,7 +35,7 @@ describe('laboratório de informática', () => {
       shift: 'matutino',
       modalidade: 'Presencial',
       alunos: '30',
-      software: 'Office',
+      software: ['Office'],
       equipamento: 'Nenhum',
       observacao: '',
       room: 'Laboratório de Informática 1',
@@ -65,7 +65,7 @@ describe('laboratório de informática', () => {
     ['zero alunos', { alunos: '0' }, 'alunos'],
     ['alunos demais', { alunos: '1001' }, 'alunos'],
     ['alunos quebrados', { alunos: '1.5' }, 'alunos'],
-    ['software fora da lista', { software: 'Doom' }, 'software'],
+    ['software fora da lista', { software: ['Doom'] }, 'software'],
     ['laboratório inventado', { room: 'Sala secreta' }, 'room'],
     [
       'laboratório fechado no dia',
@@ -81,23 +81,90 @@ describe('laboratório de informática', () => {
     ).toEqual([field])
   })
 
-  it('software Outros pede os dados da instalação e 10 dias', () => {
-    const input = informaticaInput({ software: 'Outros' })
-    expect(Object.keys(errorsOf('laboratorio', input)).sort()).toEqual([
-      'date',
-      'licenca',
-      'link',
-      'softwareOutros',
+  it('aceita vários softwares, na ordem do formulário, e recusa um texto solto', () => {
+    const chosen = informaticaInput({
+      software: ['Office', 'Algetec', 'Office'],
+    })
+    expect(validate('laboratorio', chosen).data?.software).toEqual([
+      'Office',
+      'Algetec',
     ])
-    const complete = {
-      ...input,
-      date: '2026-03-12',
-      softwareOutros: 'Blender',
-      licenca: 'gratuito',
+    expect(
+      errorsOf('laboratorio', informaticaInput({ software: 'Office' })),
+    ).toHaveProperty('software')
+  })
+
+  describe('software Outros', () => {
+    const blender = {
+      name: 'Blender',
+      license: 'Gratuito',
       link: 'blender.org',
-      room: 'Laboratório de Informática 2',
     }
-    expect(validate('laboratorio', complete).success).toBe(true)
+    const withOthers = (outrosSoftwares: unknown) =>
+      informaticaInput({
+        date: '2026-03-12',
+        room: 'Laboratório de Informática 2',
+        software: ['Office', 'Outros'],
+        outrosSoftwares,
+      })
+    const errorWith = (items: unknown) =>
+      errorsOf('laboratorio', withOthers(items)).outrosSoftwares
+
+    it('pede a lista e 10 dias de antecedência', () => {
+      const input = informaticaInput({ software: ['Office', 'Outros'] })
+      expect(Object.keys(errorsOf('laboratorio', input)).sort()).toEqual([
+        'date',
+        'outrosSoftwares',
+      ])
+    })
+
+    it('guarda mais de um, completa o endereço e escreve um por linha', () => {
+      const maya = {
+        name: 'Maya',
+        license: 'Pago',
+        link: 'https://autodesk.com/maya',
+        extra: 'fora',
+      }
+      const { data } = validate('laboratorio', withOthers([blender, maya]))
+      expect(data?.outrosSoftwares).toEqual([
+        { ...blender, link: 'https://blender.org' },
+        { name: 'Maya', license: 'Pago', link: 'https://autodesk.com/maya' },
+      ])
+      expect(
+        buildAnswers(getOpenForm('laboratorio').definition, data!).find(
+          ({ id }) => id === 'outrosSoftwares',
+        )?.value,
+      ).toBe(
+        'Blender · Gratuito · https://blender.org\nMaya · Pago · https://autodesk.com/maya',
+      )
+    })
+
+    it.each([
+      ['vazia', [], 'Adicione pelo menos um item'],
+      ['que não é lista', 'Blender', 'Adicione pelo menos um item'],
+      [
+        'com o segundo incompleto',
+        [blender, { name: 'Maya' }],
+        'software 2, Pago ou gratuito: preencha',
+      ],
+      [
+        'com licença inventada',
+        [{ ...blender, license: 'Pirata' }],
+        'software 1, Pago ou gratuito: escolha uma opção',
+      ],
+      [
+        'com link que executa código',
+        [{ ...blender, link: 'javascript:alert(1)' }],
+        'software 1, Link de download: use um link válido, como https://site.com',
+      ],
+      [
+        'comprida demais',
+        Array.from({ length: 21 }, () => blender),
+        'Use até 20 itens',
+      ],
+    ])('recusa lista %s', (_, items, message) => {
+      expect(errorWith(items)).toBe(message)
+    })
   })
 })
 
@@ -126,7 +193,9 @@ it('equipamento aceita modalidade vazia', () => {
 it('o prazo é o da opção mais exigente, só enquanto ela está visível', () => {
   const { definition } = getSeedForm('laboratorio')
   expect(getMinimumDays(definition, {})).toBe(7)
-  expect(getMinimumDays(definition, { software: 'Outros' })).toBe(10)
+  expect(getMinimumDays(definition, { software: ['Office', 'Outros'] })).toBe(
+    10,
+  )
 })
 
 it('os laboratórios mudam com o dia da semana', () => {
@@ -146,13 +215,13 @@ it('as respostas guardam o rótulo e o texto da opção, sem data, ambiente e va
   const { definition } = getOpenForm('laboratorio')
   const { data } = validate(
     'laboratorio',
-    informaticaInput({ software: 'ImageScope' }),
+    informaticaInput({ software: ['ImageScope', 'Office'] }),
   )
   expect(buildAnswers(definition, data!)).toEqual([
     shiftAnswer('matutino'),
     { id: 'modalidade', label: 'Modalidade', value: 'Presencial' },
     { id: 'alunos', label: 'Participantes', value: '30', role: 'detalhe' },
-    { id: 'software', label: 'Software', value: 'Laminário Digital' },
+    { id: 'software', label: 'Software', value: 'Laminário Digital, Office' },
     { id: 'equipamento', label: 'Item', value: 'Nenhum' },
   ])
 })

@@ -111,8 +111,8 @@ test('baixa os próprios dados e exclui a conta', async ({ page }) => {
   const data = JSON.parse(
     await readFile(await (await downloading).path(), 'utf8'),
   )
-  expect(data.conta.email).toBe(email)
-  expect(data.pedidos[0].token).toBe(token)
+  expect(data.account.email).toBe(email)
+  expect(data.reservations[0].token).toBe(token)
 
   await page.getByRole('button', { name: 'Excluir minha conta' }).click()
   await page.getByRole('button', { name: 'Excluir a conta' }).click()

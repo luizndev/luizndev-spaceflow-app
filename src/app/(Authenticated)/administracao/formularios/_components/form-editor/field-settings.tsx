@@ -14,7 +14,13 @@ import {
 import { toNumber, toSelectGroups } from './form-groups'
 
 const NONE = 'nenhum'
-const HAS_PLACEHOLDER: FieldType[] = ['texto', 'paragrafo', 'numero', 'selecao']
+const HAS_PLACEHOLDER: FieldType[] = [
+  'texto',
+  'paragrafo',
+  'numero',
+  'selecao',
+  'multiselecao',
+]
 const WIDTHS = toSelectGroups<NonNullable<FormField['width']>>('Largura', [
   ['metade', 'Metade da linha'],
   ['inteira', 'Linha inteira'],

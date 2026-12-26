@@ -8,6 +8,7 @@ declare global {
       login(email: string): Chainable<void>
       field(label: string): Chainable<JQuery<HTMLElement>>
       choose(label: string, option: string): Chainable<void>
+      chooseMany(label: string, options: string[]): Chainable<void>
       pickDate(position?: number): Chainable<void>
       openPage(name: string): Chainable<void>
       sendRequest(): Chainable<string>
@@ -46,6 +47,13 @@ Cypress.Commands.add('choose', (label, option) => {
   cy.field(label).click()
   cy.contains('[role=option]', option).click()
   cy.field(label).should('contain.text', option)
+})
+
+Cypress.Commands.add('chooseMany', (label, options) => {
+  cy.field(label).click()
+  options.forEach((option) => cy.contains('label', option).click())
+  cy.get('body').type('{esc}')
+  cy.field(label).should('contain.text', options[0])
 })
 
 Cypress.Commands.add('pickDate', (position = 0) => {

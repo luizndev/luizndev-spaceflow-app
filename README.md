@@ -132,9 +132,12 @@ saem desse JSON. Edite em **Reservas > Formulários**, clicando em cada pergunta
 
 O campo `shift` recebe as opções de **Configurações > Turnos**, então não tem `options` no JSON.
 
-Tipos: `texto`, `paragrafo`, `numero`, `escolha`, `caixas`, `selecao`, `laboratorio` (espaço com foto), `arquivo`,
+Tipos: `texto`, `paragrafo`, `numero`, `escolha`, `caixas`, `selecao`, `multiselecao`, `laboratorio` (espaço com foto), `itens`, `arquivo`,
 `escala`, `classificacao`, `dia`, `horario`, `aviso`, `data` (a data da reserva) e `turno`. `arquivo` aceita PDF, imagem,
 Word, Excel e PowerPoint de até 4 MB; o conteúdo é conferido no servidor.
+
+`multiselecao` é a lista suspensa que aceita uma, várias ou todas as opções. `itens` é uma lista que a pessoa aumenta: cada item
+tem os campos de `columns` (texto, link ou opções), e `itemName` dá o nome ao botão, como em "Adicionar software".
 
 Todo formulário tem os campos `date`, `shift` e `room`. As chaves são em inglês; os valores, em português. O formato completo está em
 `src/schemas/form-definition.schema.ts`. Cada pedido guarda as respostas com o rótulo da época, então

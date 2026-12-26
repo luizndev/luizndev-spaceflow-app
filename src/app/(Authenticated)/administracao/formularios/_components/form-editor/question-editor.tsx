@@ -13,6 +13,7 @@ import {
 } from '@/modules/forms/form-editing'
 import { HAS_OPTIONS, ROOM_TYPES } from '@/constants/form-options.constants'
 import { cn } from '@/utils/cn'
+import { ColumnsEditor } from './columns-editor'
 import { FieldAnswerPreview } from './field-preview'
 import { FieldSettings, hasScale, ScaleSettings } from './field-settings'
 import { IconButton } from './icon-button'
@@ -35,6 +36,8 @@ function Answer({ field, onChange }: AnswerProps) {
     )
   if (hasScale(field))
     return <ScaleSettings field={field} onChange={onChange} />
+  if (field.type === 'itens')
+    return <ColumnsEditor field={field} onChange={onChange} />
   return <FieldAnswerPreview field={field} />
 }
 

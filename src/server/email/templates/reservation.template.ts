@@ -42,7 +42,10 @@ export function reservationEmail({
   const hasForum = form.definition.emailForum
   const subject = hasForum ? 'Confirmação de Reserva' : 'Solicitação recebida'
   const answers = reservation.answers
-    .map(({ label, value }) => `<p>${escapeHtml(label)}: ${strong(value)}</p>`)
+    .map(
+      ({ label, value }) =>
+        `<p>${escapeHtml(label)}: ${strong(value).replaceAll('\n', '<br>')}</p>`,
+    )
     .join('')
 
   return {

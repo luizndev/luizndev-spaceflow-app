@@ -1,12 +1,14 @@
 import { keysOf } from '@/utils/object'
 import { z } from 'zod'
 import {
+  COLUMN_TYPES,
   FIELD_ROLES,
   FIELD_TYPES,
   FORM_COLORS,
   HAS_OPTIONS,
   HAS_SCALE,
   LOCKS,
+  MAX_COLUMNS,
   MAX_SCALE,
   ROOM_TYPES,
   TIME_ROLES,
@@ -43,13 +45,23 @@ const option = z.object({
   shift: shiftSlotSchema.optional(),
 })
 
+const fieldId = z
+  .string()
+  .regex(
+    /^[a-zA-Z][a-zA-Z0-9]{0,39}$/,
+    'O código do campo usa só letras e números, sem espaço',
+  )
+
+const column = z.object({
+  id: fieldId,
+  label: text('o nome do campo do item', 80),
+  type: z.enum(keysOf(COLUMN_TYPES), 'Escolha o tipo do campo do item'),
+  placeholder: optionalText,
+  choices: z.array(text('a opção', 80)).max(20).optional(),
+})
+
 const field = z.object({
-  id: z
-    .string()
-    .regex(
-      /^[a-zA-Z][a-zA-Z0-9]{0,39}$/,
-      'O código do campo usa só letras e números, sem espaço',
-    ),
+  id: fieldId,
   type: z.enum(keysOf(FIELD_TYPES), 'Escolha o tipo do campo'),
   label: text('a pergunta'),
   placeholder: optionalText,
@@ -69,6 +81,8 @@ const field = z.object({
     )
     .max(20)
     .optional(),
+  itemName: z.string().trim().max(40).optional(),
+  columns: z.array(column).max(MAX_COLUMNS).optional(),
 })
 
 const step = z.object({
@@ -81,9 +95,22 @@ export type FieldOption = z.infer<typeof option>
 
 export type FormField = z.infer<typeof field>
 
+export type ItemColumn = z.infer<typeof column>
+
 export type OptionGroup = NonNullable<FormField['options']>[number]
 
 export type FormStep = z.infer<typeof step>
+
+function findColumnProblem({ label, columns = [] }: FormField) {
+  if (columns.length === 0)
+    return `Adicione os campos de cada item em "${label}"`
+  if (hasRepeated(columns.map(({ id }) => id)))
+    return `Há campos com o mesmo código em "${label}"`
+  const empty = columns.find(
+    ({ type, choices = [] }) => type === 'selecao' && choices.length === 0,
+  )
+  return empty ? `Adicione opções em "${empty.label}"` : null
+}
 
 const hasRepeated = (values: string[]) => new Set(values).size !== values.length
 
@@ -149,6 +176,10 @@ function findProblem(definition: Definition): string | null {
       if (hasRepeated(values)) return `Há opções repetidas em "${item.label}"`
       if (hasRepeated((item.options ?? []).map(({ group }) => group)))
         return `Há grupos repetidos em "${item.label}"`
+    }
+    if (item.type === 'itens') {
+      const problem = findColumnProblem(item)
+      if (problem) return problem
     }
     const { showWhen } = item
     if (showWhen) {

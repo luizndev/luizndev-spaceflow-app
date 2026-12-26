@@ -58,7 +58,15 @@ export function UserAccessForm({ user, forms, onClose }: UserAccessFormProps) {
         <Field id="formIds" label="Formulários que pode ver" className={WIDE}>
           <MultiSelect
             id="formIds"
-            options={forms.map(({ id, name }) => ({ value: id, label: name }))}
+            groups={[
+              {
+                label: 'Formulários',
+                options: forms.map(({ id, name }) => ({
+                  value: id,
+                  label: name,
+                })),
+              },
+            ]}
             value={values.formIds}
             onChange={(formIds) => setValues({ formIds })}
             placeholder="Selecione os formulários"

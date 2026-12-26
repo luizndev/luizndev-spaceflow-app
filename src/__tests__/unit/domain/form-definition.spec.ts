@@ -55,6 +55,21 @@ it.each<[string, Edit, RegExp]>([
     /"room"/,
   ],
   [
+    'lista de itens sem campos',
+    (_, { outrosSoftwares }) => (outrosSoftwares.columns = []),
+    /Adicione os campos/,
+  ],
+  [
+    'campos do item repetidos',
+    (_, { outrosSoftwares }) => (outrosSoftwares.columns![1].id = 'name'),
+    /mesmo código/,
+  ],
+  [
+    'campo do item sem opções',
+    (_, { outrosSoftwares }) => (outrosSoftwares.columns![1].choices = []),
+    /Adicione opções em "Pago ou gratuito"/,
+  ],
+  [
     'lista sem opções',
     (_, { software }) => (software.options = []),
     /Adicione opções/,
@@ -66,7 +81,7 @@ it.each<[string, Edit, RegExp]>([
   ],
   [
     'condição para opção que não existe',
-    (_, { link }) => (link.showWhen!.value = 'X'),
+    (_, { outrosSoftwares }) => (outrosSoftwares.showWhen!.value = 'X'),
     /depende/,
   ],
   [
@@ -146,11 +161,11 @@ it('dá nome aos campos novos e mantém a condição que depende deles', () => {
   const steps = [
     {
       fields: [
-        { id: 'campo', label: 'Precisa de apoio?' },
+        { id: 'field', label: 'Precisa de apoio?' },
         {
-          id: 'campo2',
+          id: 'field2',
           label: 'Qual apoio',
-          showWhen: { field: 'campo', value: 'Sim' },
+          showWhen: { field: 'field', value: 'Sim' },
         },
       ],
     },

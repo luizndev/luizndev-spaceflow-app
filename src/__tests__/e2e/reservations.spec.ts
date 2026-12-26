@@ -2,6 +2,7 @@ import type { ActionResult } from '@/types/action.types'
 import { seedEquipmentReservations } from './support/database'
 import { expect, type Page, test } from '@playwright/test'
 import {
+  chooseMany,
   chooseOption,
   expectSuccess,
   login,
@@ -29,7 +30,7 @@ async function fillInformatica(
   await page.getByLabel('Modalidade').fill('Presencial')
   await page.getByLabel('Participantes').fill('30')
   if (lab) await page.getByText(lab, { exact: true }).click()
-  await chooseOption(page, 'Software', 'Office')
+  await chooseMany(page, 'Software', ['Office', 'XAMPP'])
   await chooseOption(page, 'Item', 'Nenhum')
 }
 
@@ -77,9 +78,7 @@ test('reserva informática, aparece nas telas e bloqueia o laboratório para out
   await page.getByLabel('Pesquisa').fill('informatica aguardando')
   await chooseOption(page, 'Espaço ou local', booking.lab)
   await expect(page.getByText('2 ativos')).toBeVisible()
-  await expect(page).toHaveURL(
-    /\?search=informatica(\+|%20)aguardando&ambiente=/,
-  )
+  await expect(page).toHaveURL(/\?search=informatica(\+|%20)aguardando&room=/)
   await page.reload()
   await expect(page.getByText('2 ativos')).toBeVisible()
   await openFilters(page)
@@ -329,7 +328,7 @@ test('a tabela ordena, pagina e mostra as respostas do pedido', async ({
   await expect(rooms.first()).toHaveText('Sala 1')
   await page.getByRole('button', { name: 'Próxima página' }).click()
   await expect(rooms).toHaveText(['Sala 11', 'Sala 12'])
-  await expect(page).toHaveURL(/pagina=2/)
+  await expect(page).toHaveURL(/page=2/)
   await openFilters(page)
   await page.getByLabel('Pesquisa').fill('norte')
   await expect(rooms).toHaveText(['Sala 3 Norte'])
@@ -389,7 +388,7 @@ test('a busca filtra os tipos de reserva e fica no endereço', async ({
   await page.keyboard.press('Control+k')
   await page.keyboard.type('projetor')
   await expect(cards).toHaveText(['Itens'])
-  await expect(page).toHaveURL(/busca=projetor/)
+  await expect(page).toHaveURL(/search=projetor/)
 
   await page.reload()
   await expect(cards).toHaveText(['Itens'])

@@ -4,6 +4,7 @@ import { Circle, type LucideIcon, Square } from 'lucide-react'
 const ICONS: Partial<Record<FieldType, LucideIcon>> = {
   escolha: Circle,
   caixas: Square,
+  multiselecao: Square,
 }
 
 interface OptionMarkerProps {

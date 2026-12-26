@@ -75,13 +75,20 @@ beforeEach(() => {
 })
 afterEach(() => vi.useRealTimers())
 
+async function pickSoftware(...names: string[]) {
+  await userEvent.click(screen.getByLabelText('Software'))
+  for (const name of names)
+    await userEvent.click(screen.getByRole('checkbox', { name }))
+  await userEvent.keyboard('{Escape}')
+}
+
 async function fillForm() {
   await pickDate('2026-03-10')
   await choose('Turno', /Matutino/)
   await userEvent.type(screen.getByLabelText('Modalidade'), 'Presencial')
   await userEvent.type(screen.getByLabelText('Participantes'), '30')
   await userEvent.click(lab('Laboratório de Informática 1'))
-  await choose('Software', 'Office')
+  await pickSoftware('Office')
   await choose('Item', 'Nenhum')
 }
 
@@ -127,7 +134,7 @@ it('marca cada etapa quando os campos obrigatórios dela ficam certos', async ()
   expect(steps()).toEqual([false, false, false])
   await fillForm()
   expect(steps()).toEqual([true, true, true])
-  await choose('Software', 'Outros')
+  await pickSoftware('Outros')
   expect(steps()).toEqual([false, false, false])
 })
 
@@ -178,8 +185,8 @@ it('mostra o laboratório já reservado e não deixa escolher, no carrossel e na
 
 it('ao escolher Outros pede os dados do software, sobe o prazo e limpa a data próxima demais', async () => {
   await pickDate('2026-03-10')
-  await choose('Software', 'Outros')
-  expect(screen.getByLabelText('Especificar')).toBeInTheDocument()
+  await pickSoftware('Outros')
+  expect(screen.getByLabelText('Nome do software')).toBeInTheDocument()
   expect(screen.getByLabelText('Data da reserva')).toHaveAttribute(
     'data-minimum',
     '10',

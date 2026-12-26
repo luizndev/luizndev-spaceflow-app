@@ -1,15 +1,26 @@
 import { z } from 'zod'
 import { getFileError } from '@/modules/files/attachments'
 import { getDateError } from '@/modules/reservations/reservation-dates'
-import type { FormDefinition, FormField } from './form-definition.schema'
+import type {
+  FormDefinition,
+  FormField,
+  ItemColumn,
+} from './form-definition.schema'
 import {
+  createItem,
   getAvailableGroups,
   getMinimumDays,
   getScaleSize,
   getVisibleFields,
+  type ItemValue,
 } from '@/modules/forms/form-answers'
 import { findFieldByRole, getOptions } from '@/modules/forms/form-fields'
-import type { FieldRole, FieldType } from '@/constants/form-options.constants'
+import {
+  type FieldRole,
+  type FieldType,
+  HAS_MANY_ANSWERS,
+  MAX_ITEMS,
+} from '@/constants/form-options.constants'
 
 const MAX_TEXT_LENGTH = 500
 
@@ -17,10 +28,12 @@ const MAX_PARAGRAPH_LENGTH = 2000
 
 const DEFAULT_MAX_NUMBER = 1000
 
+const MAX_LINK_LENGTH = 2000
+
 export interface ValidAnswers {
   date: string
   room: string
-  [fieldId: string]: string | string[] | File
+  [fieldId: string]: string | string[] | ItemValue[] | File
 }
 
 interface DateContext {
@@ -88,11 +101,68 @@ const CHECKS: Partial<Record<FieldType, Check>> = {
 }
 
 function cleanValue({ type }: FormField, value: unknown): string | string[] {
-  if (type === 'caixas')
+  if (HAS_MANY_ANSWERS.includes(type))
     return Array.isArray(value)
       ? [...new Set(value.filter((item) => typeof item === 'string'))]
       : []
   return ['string', 'number'].includes(typeof value) ? String(value).trim() : ''
+}
+
+const BARE_ADDRESS = /^[\w-]+(\.[\w-]+)+([/?#:]|$)/
+
+const toLink = (value: string) =>
+  BARE_ADDRESS.test(value) ? `https://${value}` : value
+
+const isLink = (value: string) =>
+  z
+    .url({ protocol: /^https?$/, hostname: z.regexes.domain })
+    .safeParse(toLink(value)).success
+
+const COLUMN_CHECKS: Record<
+  ItemColumn['type'],
+  (value: string, column: ItemColumn) => string | null
+> = {
+  texto: (value) =>
+    value.length > MAX_TEXT_LENGTH
+      ? `use até ${MAX_TEXT_LENGTH} caracteres`
+      : null,
+  link: (value) =>
+    value.length <= MAX_LINK_LENGTH && isLink(value)
+      ? null
+      : 'use um link válido, como https://site.com',
+  selecao: (value, { choices = [] }) =>
+    choices.includes(value) ? null : 'escolha uma opção',
+}
+
+export const getColumnError = (column: ItemColumn, value: string) =>
+  value ? COLUMN_CHECKS[column.type](value, column) : 'preencha'
+
+function cleanItems({ columns = [] }: FormField, value: unknown): ItemValue[] {
+  if (!Array.isArray(value)) return []
+  return value
+    .filter((item) => typeof item === 'object' && item !== null)
+    .map((item: Record<string, unknown>) => ({
+      ...createItem({ columns }),
+      ...Object.fromEntries(
+        columns
+          .filter(({ id }) => typeof item[id] === 'string')
+          .map(({ id, type }) => {
+            const cell = String(item[id]).trim()
+            return [id, type === 'link' ? toLink(cell) : cell]
+          }),
+      ),
+    }))
+}
+
+function checkItems({ columns = [], itemName }: FormField, items: ItemValue[]) {
+  if (items.length > MAX_ITEMS) return `Use até ${MAX_ITEMS} itens`
+  for (const [index, item] of items.entries())
+    for (const column of columns) {
+      const error = getColumnError(column, item[column.id])
+      if (error)
+        return `${itemName || 'Item'} ${index + 1}, ${column.label}: ${error}`
+    }
+  return null
 }
 
 const checkValue = (
@@ -113,7 +183,7 @@ export function createAnswersSchema(definition: FormDefinition, today: string) {
       today,
       minimumDays: getMinimumDays(definition, input),
     })
-    const values: Record<string, string | string[] | File> = {}
+    const values: Record<string, ValidAnswers[string]> = {}
 
     getVisibleFields(definition, input).forEach((field) => {
       const { id, type, required } = field
@@ -123,6 +193,17 @@ export function createAnswersSchema(definition: FormDefinition, today: string) {
         const error = getFileError(file)
         if (error) reject(id, error)
         else values[id] = file as File
+        return
+      }
+
+      if (type === 'itens') {
+        const items = cleanItems(field, input[id])
+        const error =
+          items.length === 0
+            ? required && 'Adicione pelo menos um item'
+            : checkItems(field, items)
+        if (error) reject(id, error)
+        else values[id] = items
         return
       }
 

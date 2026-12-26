@@ -26,6 +26,13 @@ export async function chooseOption(page: Page, label: string, option: string) {
   await page.getByRole('option', { name: option, exact: true }).click()
 }
 
+export async function chooseMany(page: Page, label: string, options: string[]) {
+  await page.getByLabel(label, { exact: true }).click()
+  for (const option of options)
+    await page.getByRole('checkbox', { name: option, exact: true }).click()
+  await page.keyboard.press('Escape')
+}
+
 export async function sendReservation(page: Page) {
   await page.getByRole('button', { name: 'Próximo', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Resumo do pedido' })

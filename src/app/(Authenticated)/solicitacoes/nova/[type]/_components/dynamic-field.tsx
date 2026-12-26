@@ -26,9 +26,11 @@ import {
 import { DatePicker } from './date-picker'
 import {
   InputField,
+  MultiSelectField,
   SelectField,
   TextAreaField,
 } from '@/components/forms/form-field'
+import { ItemsInput } from './items-input'
 import { LabPicker } from './lab-picker'
 
 const WIDE = 'md:col-span-2'
@@ -119,6 +121,21 @@ function OptionsInput({ field, form, definition, common }: FieldInputProps) {
   )
 }
 
+function MultiOptionsInput({ field, common }: FieldInputProps) {
+  return (
+    <MultiSelectField
+      {...common}
+      value={
+        Array.isArray(common.value)
+          ? common.value.filter((item) => typeof item === 'string')
+          : []
+      }
+      placeholder={field.placeholder || 'Selecione'}
+      groups={toGroups(field.options ?? [], () => ({}))}
+    />
+  )
+}
+
 function LabInput({ field, form, definition, common }: FieldInputProps) {
   const date = toText(form.values.date)
   const isLocked = definition.lock !== 'nenhum'
@@ -185,6 +202,8 @@ const INPUTS: Record<FieldType, ComponentType<FieldInputProps>> = {
   escolha: RadioInput,
   caixas: CheckboxInput,
   selecao: OptionsInput,
+  multiselecao: MultiOptionsInput,
+  itens: ItemsInput,
   turno: OptionsInput,
   laboratorio: LabInput,
   arquivo: FileInput,

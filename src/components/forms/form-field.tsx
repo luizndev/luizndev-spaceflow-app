@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react'
 import { HelpTip } from '@/components/ui/help-tip'
 import { Input } from '@/components/ui/input'
+import { MultiSelect } from '@/components/ui/multi-select'
 import {
   Select,
   SelectContent,
@@ -219,6 +220,39 @@ export function SelectField<Value extends string>({
           ))}
         </SelectContent>
       </Select>
+    </Field>
+  )
+}
+
+interface MultiSelectFieldProps extends FieldLabelProps {
+  placeholder: string
+  groups: SelectOptionGroup[]
+  value: string[]
+  onChange: (value: string[]) => void
+}
+
+export function MultiSelectField({
+  id,
+  label,
+  help,
+  error,
+  placeholder,
+  groups,
+  value,
+  onChange,
+}: MultiSelectFieldProps) {
+  return (
+    <Field id={id} label={label} help={help} error={error}>
+      <MultiSelect
+        id={id}
+        groups={groups}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        allLabel="Todos"
+        searchLabel="Pesquisar opção"
+        isInvalid={Boolean(error)}
+      />
     </Field>
   )
 }

@@ -5,8 +5,10 @@ export const FIELD_TYPES = {
   escolha: 'Múltipla escolha',
   caixas: 'Caixas de seleção',
   selecao: 'Lista suspensa',
+  multiselecao: 'Multi-select',
   laboratorio: 'Espaço com foto',
   arquivo: 'Envio de arquivo',
+  itens: 'Lista de itens',
   escala: 'Escala linear',
   classificacao: 'Classificação',
   dia: 'Data',
@@ -19,8 +21,8 @@ export type FieldType = keyof typeof FIELD_TYPES
 
 export const TYPE_GROUPS: FieldType[][] = [
   ['texto', 'paragrafo', 'numero'],
-  ['escolha', 'caixas', 'selecao', 'laboratorio'],
-  ['arquivo'],
+  ['escolha', 'caixas', 'selecao', 'multiselecao', 'laboratorio'],
+  ['itens', 'arquivo'],
   ['escala', 'classificacao'],
   ['dia', 'horario'],
   ['aviso'],
@@ -31,11 +33,22 @@ export const HAS_OPTIONS: FieldType[] = [
   'escolha',
   'caixas',
   'selecao',
+  'multiselecao',
   'laboratorio',
 ]
+export const HAS_MANY_ANSWERS: FieldType[] = ['caixas', 'multiselecao']
 export const HAS_SCALE: FieldType[] = ['escala', 'classificacao']
 export const DEFAULT_SCALE = 5
 export const MAX_SCALE = 10
+
+export const COLUMN_TYPES = {
+  texto: 'Texto',
+  link: 'Link',
+  selecao: 'Lista suspensa',
+}
+export type ColumnType = keyof typeof COLUMN_TYPES
+export const MAX_COLUMNS = 6
+export const MAX_ITEMS = 20
 
 export const FIELD_ROLES = {
   titulo: 'Título na agenda',

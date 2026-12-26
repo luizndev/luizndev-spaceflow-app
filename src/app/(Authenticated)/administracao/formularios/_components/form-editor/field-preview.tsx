@@ -78,6 +78,21 @@ function Options({ field }: FieldProps) {
   )
 }
 
+const Columns = ({ field: { columns = [], itemName } }: FieldProps) => (
+  <div className="flex flex-col gap-3">
+    <p className="flex flex-wrap gap-2">
+      {columns.map(({ id, label }) => (
+        <span key={id} className="rounded-md border px-2.5 py-1 text-xs">
+          {label || 'Campo sem nome'}
+        </span>
+      ))}
+    </p>
+    <p className="text-xs">
+      A pessoa adiciona quantos {itemName ? `“${itemName}”` : 'itens'} precisar
+    </p>
+  </div>
+)
+
 const getSteps = (field: FormField) =>
   Array.from({ length: getScaleSize(field) }, (_, index) => index + 1)
 
@@ -120,6 +135,8 @@ const PREVIEWS: Partial<Record<FieldType, ComponentType<FieldProps>>> = {
   escolha: Options,
   caixas: Options,
   selecao: Options,
+  multiselecao: Options,
+  itens: Columns,
   laboratorio: Options,
   arquivo: () => (
     <Line

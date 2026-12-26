@@ -53,10 +53,10 @@
           "fields": [
             {
               "id": "software",
-              "type": "selecao",
+              "type": "multiselecao",
               "label": "Software",
               "required": true,
-              "placeholder": "Selecione um software",
+              "placeholder": "Selecione um ou mais softwares",
               "options": [
                 {
                   "group": "Saúde",
@@ -127,7 +127,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "width": "inteira"
             },
             {
               "id": "equipamento",
@@ -170,34 +171,32 @@
               }
             },
             {
-              "id": "softwareOutros",
-              "type": "texto",
-              "label": "Especificar",
-              "required": true,
-              "placeholder": "Digite o nome do software",
-              "showWhen": {
-                "field": "software",
-                "value": "Outros"
-              }
-            },
-            {
-              "id": "licenca",
-              "type": "texto",
-              "label": "Esse software é pago ou gratuito?",
-              "required": true,
-              "placeholder": "Digite pago ou gratuito",
-              "showWhen": {
-                "field": "software",
-                "value": "Outros"
-              }
-            },
-            {
-              "id": "link",
-              "type": "texto",
-              "label": "Link de download",
-              "required": true,
-              "placeholder": "Digite o link",
+              "id": "outrosSoftwares",
+              "type": "itens",
+              "label": "Quais softwares precisam ser instalados?",
               "width": "inteira",
+              "columns": [
+                {
+                  "id": "name",
+                  "type": "texto",
+                  "label": "Nome do software",
+                  "placeholder": "Digite o nome do software"
+                },
+                {
+                  "id": "license",
+                  "type": "selecao",
+                  "label": "Pago ou gratuito",
+                  "choices": ["Gratuito", "Pago"]
+                },
+                {
+                  "id": "link",
+                  "type": "link",
+                  "label": "Link de download",
+                  "placeholder": "https://"
+                }
+              ],
+              "itemName": "software",
+              "required": true,
               "showWhen": {
                 "field": "software",
                 "value": "Outros"

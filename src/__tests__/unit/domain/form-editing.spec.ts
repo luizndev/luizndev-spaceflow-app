@@ -36,14 +36,14 @@ const ids = ({ steps }: Pick<FormDefinition, 'steps'>) =>
 
 describe('perguntas', () => {
   it('cria no fim da etapa ou logo depois de outra, e devolve o código novo', () => {
-    expect(addField(definition, { stepIndex: 1 }).id).toBe('campo')
+    expect(addField(definition, { stepIndex: 1 }).id).toBe('field')
     expect(ids(addField(definition, { stepIndex: 1 }).definition)).toEqual([
       'date a b',
-      'c campo',
+      'c field',
       '',
     ])
     expect(ids(addField(definition, { fieldId: 'a' }).definition)).toEqual([
-      'date a campo b',
+      'date a field b',
       'c',
       '',
     ])
@@ -54,9 +54,9 @@ describe('perguntas', () => {
 
   it('duplica com código próprio, altera e exclui', () => {
     const copy = duplicateField(definition, 'a')!
-    expect(ids(copy.definition)[0]).toBe('date a campo b')
+    expect(ids(copy.definition)[0]).toBe('date a field b')
     expect(getFields(copy.definition)[2]).toMatchObject({
-      id: 'campo',
+      id: 'field',
       label: 'a',
     })
     expect(
@@ -97,13 +97,13 @@ describe('etapas', () => {
   it('nasce depois da atual com uma pergunta', () => {
     expect(ids(addStep(definition, 0).definition)).toEqual([
       'date a b',
-      'campo',
+      'field',
       'c',
       '',
     ])
   })
 
-  it('junta com a anterior e só exclui quando não tem campo do sistema', () => {
+  it('junta com a anterior e só exclui quando não tem field do sistema', () => {
     expect(ids(mergeStepWithPrevious(definition, 1))).toEqual([
       'date a b c',
       '',

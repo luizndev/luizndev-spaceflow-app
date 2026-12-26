@@ -6,7 +6,7 @@ export const informaticaInput = (changes?: Record<string, unknown>) => ({
   modalidade: 'Presencial',
   alunos: '30',
   room: 'Laboratório de Informática 1',
-  software: 'Office',
+  software: ['Office'],
   equipamento: 'Nenhum',
   observacao: '',
   terms: true,

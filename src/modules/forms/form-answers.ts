@@ -13,7 +13,11 @@ import { getWeekday } from '@/modules/reservations/reservation-dates'
 import { formatData } from '@/utils/format'
 import type { Answer } from '@/types/reservation.types'
 
-export type FieldValue = string | string[] | boolean | File | null
+export type ItemValue = Record<string, string>
+
+export type FieldValue = string | string[] | ItemValue[] | boolean | File | null
+
+type FilledValue = string | string[] | ItemValue[] | File
 
 export type FormValues = Record<string, FieldValue>
 
@@ -76,7 +80,21 @@ export function getAvailableGroups(
 export const EMPTY_VALUES: Partial<Record<FieldType, FieldValue>> = {
   arquivo: null,
   caixas: [],
+  multiselecao: [],
+  itens: [],
 }
+
+export const createItem = ({ columns = [] }: Pick<FormField, 'columns'>) =>
+  Object.fromEntries(columns.map(({ id }) => [id, '']))
+
+const isItem = (value: unknown): value is ItemValue =>
+  typeof value === 'object' && value !== null
+
+const getItemText = ({ columns = [] }: FormField, item: ItemValue) =>
+  columns
+    .map(({ id }) => item[id])
+    .filter(Boolean)
+    .join(' · ')
 
 export const getInitialValues = (definition: FormDefinition): FormValues =>
   Object.fromEntries([
@@ -89,21 +107,27 @@ export const getInitialValues = (definition: FormDefinition): FormValues =>
     ['terms', false],
   ])
 
-export function getAnswerText(
-  field: FormField,
-  value: string | string[] | File,
-) {
+export function getAnswerText(field: FormField, value: FilledValue) {
   const getLabel = (chosen: string) =>
     getOptions(field).find(({ value }) => value === chosen)?.label ?? chosen
   if (value instanceof File) return value.name
-  if (Array.isArray(value)) return value.map(getLabel).join(', ')
+  if (Array.isArray(value))
+    return field.type === 'itens'
+      ? value
+          .filter(isItem)
+          .map((item) => getItemText(field, item))
+          .join('\n')
+      : value
+          .filter((item) => typeof item === 'string')
+          .map(getLabel)
+          .join(', ')
   if (field.type === 'dia') return formatData(value)
   if (HAS_SCALE.includes(field.type))
     return `${value} de ${getScaleSize(field)}`
   return getLabel(value)
 }
 
-export const hasAnswer = (value: unknown): value is string | string[] | File =>
+export const hasAnswer = (value: unknown): value is FilledValue =>
   value instanceof File ||
   ((typeof value === 'string' || Array.isArray(value)) && value.length > 0)
 
