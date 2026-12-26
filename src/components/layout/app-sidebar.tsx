@@ -1,6 +1,6 @@
 'use client'
 
-import type { SessionUser } from '@/domain/auth/user.types'
+import type { SessionUser } from '@/types/user.types'
 import { AppLink } from '@/components/ui/app-link'
 import { usePathname } from 'next/navigation'
 import {
@@ -17,7 +17,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { Brand } from './brand'
-import { NAV_GROUPS } from './nav-links.constants'
+import { isCurrentPage, NAV_GROUPS } from '@/constants/nav-links.constants'
 import { SidebarHandle } from './sidebar-handle'
 import { UserMenu } from './user-menu'
 
@@ -34,7 +34,7 @@ export function AppSidebar({ user }: { user: SessionUser }) {
     <Sidebar variant="floating" collapsible="icon">
       <SidebarHeader className="items-start px-4 py-4 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-2">
         <AppLink
-          href="/dashboard"
+          href="/"
           onClick={closeOnMobile}
           aria-label="SpaceFlow, início"
         >
@@ -54,12 +54,12 @@ export function AppSidebar({ user }: { user: SessionUser }) {
                       asChild
                       size="md"
                       tooltip={label}
-                      isActive={pathname.startsWith(href)}
+                      isActive={isCurrentPage(pathname, href)}
                     >
                       <AppLink href={href} onClick={closeOnMobile}>
                         <Icon
                           className={
-                            pathname.startsWith(href)
+                            isCurrentPage(pathname, href)
                               ? 'text-primary'
                               : undefined
                           }
