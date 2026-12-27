@@ -89,7 +89,7 @@ test('troca o tema com a bolha crescendo e lembra a escolha', async ({
 test('recusa conta que não é institucional', async ({ page }) => {
   await enterMicrosoftAccount(page, 'ana@outraempresa.com')
   await expect(
-    page.getByText(/Use a conta da sua organização \(@kroton/),
+    page.getByText(/Use a conta da sua organização \(@empresa/),
   ).toBeVisible()
   await page.goto('/')
   await expect(page).toHaveURL(/\/login$/)

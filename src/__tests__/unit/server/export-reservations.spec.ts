@@ -26,7 +26,7 @@ const reservation = (
     room: 'Laboratório 1',
     date: '2027-01-20',
     requestedAt: '2026-12-25',
-    requester: { name: 'Ana Souza', email: 'ana@kroton.com.br' },
+    requester: { name: 'Ana Souza', email: 'ana@empresa.com.br' },
     answers,
   })
 const items = [

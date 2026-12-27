@@ -11,10 +11,10 @@ function required(name: string) {
 
 const SHARED_TENANTS = ['organizations', 'common', 'consumers']
 
-function emailList(name: string) {
+function readList(name: string) {
   return (process.env[name] ?? '')
     .split(',')
-    .map((address) => address.trim())
+    .map((item) => item.trim())
     .filter(Boolean)
 }
 
@@ -40,16 +40,22 @@ export const env = {
   get microsoft() {
     const clientId = process.env.MICROSOFT_CLIENT_ID ?? ''
     const clientSecret = process.env.MICROSOFT_CLIENT_SECRET ?? ''
+    const hasDomains = this.loginDomains.length > 0
     return {
       clientId,
       clientSecret,
-      isConfigured: Boolean(clientId && clientSecret),
+      isConfigured: Boolean(clientId && clientSecret && hasDomains),
       tenant: process.env.MICROSOFT_TENANT_ID || 'organizations',
       loginUrl:
         process.env.MICROSOFT_LOGIN_URL || 'https://login.microsoftonline.com',
       graphUrl:
         process.env.MICROSOFT_GRAPH_URL || 'https://graph.microsoft.com',
     }
+  },
+  get loginDomains() {
+    return readList('LOGIN_DOMAINS').map((domain) =>
+      domain.replace(/^@/, '').toLowerCase(),
+    )
   },
   get calendar() {
     const { clientId, clientSecret, tenant } = this.microsoft
@@ -72,10 +78,10 @@ export const env = {
     }
   },
   get reservationCopyEmails() {
-    return emailList('RESERVATION_COPY_EMAILS')
+    return readList('RESERVATION_COPY_EMAILS')
   },
   get adminEmails() {
-    return emailList('ADMIN_EMAILS').map((address) => address.toLowerCase())
+    return readList('ADMIN_EMAILS').map((address) => address.toLowerCase())
   },
   get redisUrl() {
     return process.env.REDIS_URL || null

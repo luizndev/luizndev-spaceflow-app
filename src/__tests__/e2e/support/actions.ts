@@ -12,7 +12,7 @@ export async function enterMicrosoftAccount(page: Page, account: string) {
 export async function login(
   page: Page,
   name = 'Ana',
-  email = `${name.toLowerCase()}.${crypto.randomUUID().slice(0, 8)}@kroton.com.br`,
+  email = `${name.toLowerCase()}.${crypto.randomUUID().slice(0, 8)}@empresa.com.br`,
 ) {
   await enterMicrosoftAccount(page, email)
   await expect(

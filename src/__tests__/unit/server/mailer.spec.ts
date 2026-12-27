@@ -7,7 +7,7 @@ vi.mock('resend', () => ({
   },
 }))
 
-const message = { to: 'ana@kroton.com.br', subject: 'Oi', html: '<p>Olá</p>' }
+const message = { to: 'ana@empresa.com.br', subject: 'Oi', html: '<p>Olá</p>' }
 
 beforeEach(() =>
   send.mockReset().mockResolvedValue({ data: { id: '1' }, error: null }),

@@ -557,7 +557,7 @@ test('confirmar a reserva cria o evento na agenda com o texto personalizado, e n
   }
   await decide('Confirmar')
   await expect.poll(findEvent).toMatchObject({
-    organizer: 'agenda@kroton.com.br',
+    organizer: 'agenda@empresa.com.br',
     isCancelled: false,
     start: { dateTime: expect.stringMatching(/T10:00:00$/) },
     end: { dateTime: expect.stringMatching(/T15:00:00$/) },

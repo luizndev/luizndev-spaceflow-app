@@ -30,7 +30,7 @@ import { getSeedForm } from '../../support/forms'
 const admin = partial<SessionUser>({
   id: 'adm',
   name: 'Adm',
-  email: 'adm@kroton.com.br',
+  email: 'adm@empresa.com.br',
   role: 'ADMIN',
 })
 let audit: ReturnType<typeof createFakeAudit>

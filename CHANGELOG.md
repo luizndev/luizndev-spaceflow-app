@@ -12,6 +12,7 @@
 
 ### Mudanças
 
+- Os domínios que podem entrar ficam em `LOGIN_DOMAINS`, no `.env`. Quem já usa o portal precisa definir antes de atualizar
 - Detalhe da reserva com a foto do espaço, ícones e destaque para data, turno e quem pediu
 - A régua do dia e os números do início se atualizam sozinhos a cada minuto, com as reservas novas
 - Ícones próprios em dois tons no menu, no caminho da página e no botão de tema

@@ -14,8 +14,8 @@ import {
 const profile = (
   changes: Partial<MicrosoftProfile> = {},
 ): MicrosoftProfile => ({
-  userPrincipalName: 'ana@kroton.com.br',
-  mail: 'Ana.Souza@kroton.com.br',
+  userPrincipalName: 'ana@empresa.com.br',
+  mail: 'Ana.Souza@empresa.com.br',
   displayName: 'Ana Souza',
   givenName: 'Ana',
   jobTitle: 'Docente',
@@ -45,7 +45,8 @@ function setup({ users = [], me = profile(), picture = photo }: Setup = {}) {
     users: repository,
     audit,
     notifyByEmail,
-    adminEmails: ['chefe@kroton.com.br'],
+    adminEmails: ['chefe@empresa.com.br'],
+    loginDomains: ['empresa.com.br'],
   })
   return { repository, audit, events, login }
 }
@@ -57,7 +58,7 @@ it('cria a conta com nome, e-mail, foto e dados do perfil', async () => {
     expect.objectContaining({
       microsoftId: 't1:o1',
       name: 'Ana Souza',
-      email: 'ana.souza@kroton.com.br',
+      email: 'ana.souza@empresa.com.br',
       jobTitle: 'Docente',
       photo,
     }),
@@ -72,7 +73,7 @@ it('dá as boas-vindas no primeiro acesso e avisa dos próximos', async () => {
     'user.first_login',
     'user.login',
   ])
-  expect(events[0].to).toMatchObject({ email: 'ana.souza@kroton.com.br' })
+  expect(events[0].to).toMatchObject({ email: 'ana.souza@empresa.com.br' })
 })
 
 it('atualiza os dados a cada login sem duplicar a conta', async () => {
@@ -82,7 +83,7 @@ it('atualiza os dados a cada login sem duplicar a conta', async () => {
         id: 'ana',
         microsoftId: 't1:o1',
         name: 'Antigo',
-        email: 'antigo@kroton.com.br',
+        email: 'antigo@empresa.com.br',
         role: 'ADMIN',
       },
     ],
@@ -103,7 +104,7 @@ it('vincula a conta criada antes, quando havia senha, pelo e-mail', async () => 
         id: 'ana',
         microsoftId: null,
         name: 'Ana',
-        email: 'ana.souza@kroton.com.br',
+        email: 'ana.souza@empresa.com.br',
       },
     ],
   })
@@ -121,7 +122,7 @@ it('não entrega a conta de outra identidade Microsoft com o mesmo e-mail', asyn
         id: 'x',
         microsoftId: 't1:outro',
         name: 'X',
-        email: 'ana.souza@kroton.com.br',
+        email: 'ana.souza@empresa.com.br',
       },
     ],
   })
@@ -143,21 +144,21 @@ it('funciona sem foto e sem e-mail no perfil', async () => {
   })
   await login(session)
   expect(repository.users[0]).toMatchObject({
-    email: 'ana@kroton.com.br',
+    email: 'ana@empresa.com.br',
     photo: null,
   })
 })
 
 it('quem está em ADMIN_EMAILS entra como administrador, pela conta e não pelo e-mail declarado', async () => {
   const boss = setup({
-    me: profile({ userPrincipalName: 'Chefe@kroton.com.br' }),
+    me: profile({ userPrincipalName: 'Chefe@empresa.com.br' }),
   })
   await expect(boss.login(session)).resolves.toMatchObject({ role: 'ADMIN' })
   expect(boss.audit.records).toEqual([
     expect.objectContaining({ action: 'LOGIN' }),
   ])
 
-  const impostor = setup({ me: profile({ mail: 'chefe@kroton.com.br' }) })
+  const impostor = setup({ me: profile({ mail: 'chefe@empresa.com.br' }) })
   await expect(impostor.login(session)).resolves.toMatchObject({
     role: 'PROFESSOR',
   })

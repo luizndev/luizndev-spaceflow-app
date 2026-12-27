@@ -7,7 +7,10 @@ import { ThemeToggle } from '@/components/layout/theme-toggle'
 import { Button } from '@/components/ui/button'
 import { LOGIN_ERRORS } from '@/constants/login-errors.constants'
 import { isKeyOf } from '@/utils/object'
+import { env } from '@/server/config/env'
 import { container } from '@/server/container'
+
+const LIST_FORMAT = new Intl.ListFormat('pt-BR', { type: 'disjunction' })
 
 interface LoginPageProps {
   searchParams: Promise<{ error?: string }>
@@ -18,9 +21,12 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     searchParams,
     container.forms.listActive(),
   ])
+  const domains = LIST_FORMAT.format(
+    env.loginDomains.map((domain) => `@${domain}`),
+  )
   const error =
     errorCode && isKeyOf(LOGIN_ERRORS, errorCode)
-      ? LOGIN_ERRORS[errorCode]
+      ? LOGIN_ERRORS[errorCode].replace('{domains}', domains)
       : null
 
   return (

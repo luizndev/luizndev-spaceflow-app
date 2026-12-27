@@ -27,7 +27,7 @@ const reservation = (
   hasFile: false,
   requestedAt: '2026-03-01',
   form: { id: 'salas', name: 'Salas', color: 'azul' },
-  requester: { name: `Prof ${token}`, email: 'x@kroton.com.br' },
+  requester: { name: `Prof ${token}`, email: 'x@empresa.com.br' },
   answers: [shiftAnswer(shiftId)],
 })
 const items = [

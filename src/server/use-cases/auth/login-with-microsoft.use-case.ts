@@ -34,6 +34,7 @@ interface Dependencies {
   audit: Pick<AuditRepository, 'record'>
   notifyByEmail: NotifyByEmail
   adminEmails: string[]
+  loginDomains: string[]
 }
 
 export function createLoginWithMicrosoft({
@@ -42,6 +43,7 @@ export function createLoginWithMicrosoft({
   audit,
   notifyByEmail,
   adminEmails,
+  loginDomains,
 }: Dependencies) {
   async function findAccount(microsoftId: string, email: string) {
     const linked = await users.findByMicrosoftId(microsoftId)
@@ -61,7 +63,7 @@ export function createLoginWithMicrosoft({
       microsoft.fetchPhoto(accessToken),
     ])
 
-    if (!isInstitutionalAccount(profile.userPrincipalName)) {
+    if (!isInstitutionalAccount(profile.userPrincipalName, loginDomains)) {
       throw new AppError(403, 'Conta não institucional')
     }
 

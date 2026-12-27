@@ -41,8 +41,13 @@ describe('sincronizar um pedido com a agenda', () => {
       calendarEvents,
       reservations,
       users: createFakeUsers([
-        { id: 'edu', name: 'Edu', email: 'edu@kroton.com.br', ...editor },
-        { id: 'ana', name: 'Ana Souza', email: 'ANA@kroton.com.br', ...editor },
+        { id: 'edu', name: 'Edu', email: 'edu@empresa.com.br', ...editor },
+        {
+          id: 'ana',
+          name: 'Ana Souza',
+          email: 'ANA@empresa.com.br',
+          ...editor,
+        },
         partial<UserAccount>({ id: 'adm', name: 'Adm', role: 'ADMIN' }),
       ]),
       appUrl: 'https://spaceflow.test',
@@ -75,10 +80,10 @@ describe('sincronizar um pedido com a agenda', () => {
       location: 'Sala <1>',
       startsAt: '2026-03-10T22:00:00',
       endsAt: '2026-03-11T01:00:00',
-      required: [{ email: 'ana@kroton.com.br' }],
+      required: [{ email: 'ana@empresa.com.br' }],
     })
     expect(invite.optional.map(({ email }) => email)).toEqual([
-      'edu@kroton.com.br',
+      'edu@empresa.com.br',
     ])
     expect(invite.html).toContain('Sala &lt;1&gt;<br>')
     expect(invite.html).toContain('das 19:00 às 22:00 (Noturno)')
@@ -178,8 +183,8 @@ describe('Microsoft Graph', () => {
     location: 'Sala 1',
     startsAt: '2026-03-10T10:00:00',
     endsAt: '2026-03-10T15:00:00',
-    required: [{ name: 'Ana', email: 'ana@kroton.com.br' }],
-    optional: [{ name: 'Edu', email: 'edu@kroton.com.br' }],
+    required: [{ name: 'Ana', email: 'ana@empresa.com.br' }],
+    optional: [{ name: 'Edu', email: 'edu@empresa.com.br' }],
   }
   function setup(status = 201, tokenStatus = 200) {
     let time = 0
@@ -195,10 +200,10 @@ describe('Microsoft Graph', () => {
     })
     const calendar = createMicrosoftCalendar({
       isConfigured: true,
-      organizerEmail: 'agenda@kroton.com.br',
+      organizerEmail: 'agenda@empresa.com.br',
       clientId: 'app',
       clientSecret: 'segredo',
-      tenant: 'kroton.com.br',
+      tenant: 'empresa.com.br',
       loginUrl: 'https://login.test',
       graphUrl: 'https://graph.test',
       fetch,
@@ -211,7 +216,9 @@ describe('Microsoft Graph', () => {
     const { calendar, calls } = setup()
     await expect(calendar.create(invite, 'convite-1')).resolves.toBe('evento/1')
     const [login, creation] = calls
-    expect(login.url).toBe('https://login.test/kroton.com.br/oauth2/v2.0/token')
+    expect(login.url).toBe(
+      'https://login.test/empresa.com.br/oauth2/v2.0/token',
+    )
     expect(Object.fromEntries(login.options.body as URLSearchParams)).toEqual({
       client_id: 'app',
       client_secret: 'segredo',
@@ -219,7 +226,7 @@ describe('Microsoft Graph', () => {
       scope: 'https://graph.test/.default',
     })
     expect(creation.url).toBe(
-      'https://graph.test/v1.0/users/agenda%40kroton.com.br/events',
+      'https://graph.test/v1.0/users/agenda%40empresa.com.br/events',
     )
     expect(creation.options.headers).toMatchObject({
       Authorization: 'Bearer chave',
@@ -228,8 +235,8 @@ describe('Microsoft Graph', () => {
       subject: '[SpaceFlow] Sala 1',
       start: { dateTime: '2026-03-10T10:00:00', timeZone: 'UTC' },
       attendees: [
-        { type: 'required', emailAddress: { address: 'ana@kroton.com.br' } },
-        { type: 'optional', emailAddress: { address: 'edu@kroton.com.br' } },
+        { type: 'required', emailAddress: { address: 'ana@empresa.com.br' } },
+        { type: 'optional', emailAddress: { address: 'edu@empresa.com.br' } },
       ],
       transactionId: 'convite-1',
     })
