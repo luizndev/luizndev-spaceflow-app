@@ -11,7 +11,7 @@ export async function createPerson(
   const id = randomUUID()
   const user = await container.users.create({
     name: `${name} ${id.slice(0, 8)}`,
-    email: `${id}@kroton.com.br`,
+    email: `${id}@empresa.com.br`,
     givenName: name,
     jobTitle: 'Docente',
     microsoftId: id,

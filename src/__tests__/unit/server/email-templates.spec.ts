@@ -30,21 +30,21 @@ const ana = {
   id: 'ana',
   name: 'Ana Souza',
   givenName: 'Ana',
-  email: 'ana@kroton.com.br',
+  email: 'ana@empresa.com.br',
   jobTitle: 'Docente',
   role: 'PROFESSOR' as const,
 }
 const edu = {
   id: 'edu',
   name: 'Edu Lima',
-  email: 'edu@kroton.com.br',
+  email: 'edu@empresa.com.br',
   role: 'EDITOR' as const,
   formIds: ['laboratorio'],
 }
 const admin = partial<SessionUser>({
   id: 'adm',
   name: 'Adm',
-  email: 'adm@kroton.com.br',
+  email: 'adm@empresa.com.br',
   role: 'ADMIN',
 })
 const values = {
@@ -92,12 +92,12 @@ describe('enviar pelo gatilho', () => {
       to: { id: 'ana', name: 'Ana Souza', email: ana.email },
       values: { ...values, room: '<b>Sala</b>' },
       answers: [{ label: 'Software', value: 'Office\n<i>Blender</i>' }],
-      cc: ['ti@kroton.com.br'],
+      cc: ['ti@empresa.com.br'],
     })
     expect(mailer.sent).toHaveLength(1)
     expect(mailer.sent[0]).toMatchObject({
       to: ana.email,
-      cc: ['ti@kroton.com.br'],
+      cc: ['ti@empresa.com.br'],
       subject: 'Solicitação recebida - IT-1',
       idempotencyKey: expect.any(String),
     })

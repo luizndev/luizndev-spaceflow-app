@@ -152,6 +152,7 @@ function createContainer() {
     loginWithMicrosoft: createLoginWithMicrosoft({
       ...dependencies,
       adminEmails: env.adminEmails,
+      loginDomains: env.loginDomains,
     }),
     getUserStatistics: createGetUserStatistics(dependencies),
     getManagementOverview: createGetManagementOverview(dependencies),

@@ -11,7 +11,7 @@ Precisa de Node 24+ e Docker.
 
 ```bash
 npm ci
-cp .env.example .env    # preencha SESSION_SECRET e MICROSOFT_*
+cp .env.example .env    # preencha SESSION_SECRET, MICROSOFT_* e LOGIN_DOMAINS
 npm run db:up           # sobe o PostgreSQL na porta 55432
 npm run db:deploy       # cria as tabelas
 npm run dev             # http://localhost:3000
@@ -25,7 +25,8 @@ npm run dev             # http://localhost:3000
 | `DATABASE_URL`                  | PostgreSQL                                                                                           |
 | `REDIS_URL`                     | Cache e limite de requisições. Vazio: usa só o banco e a memória                                     |
 | `SESSION_SECRET`                | Assina a sessão. Gere com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
-| `MICROSOFT_CLIENT_ID` e outras  | Login com a Microsoft (abaixo). `MICROSOFT_TENANT_ID` vazio aceita qualquer organização              |
+| `MICROSOFT_CLIENT_ID` e outras  | Login com a Microsoft (abaixo). `MICROSOFT_TENANT_ID` vazio não fixa o login em um diretório         |
+| `LOGIN_DOMAINS`                 | Domínios de e-mail que podem entrar, separados por vírgula. Vazio: ninguém entra                     |
 | `ADMIN_EMAILS`                  | Primeiros administradores, separados por vírgula. Vale no próximo login                              |
 | `CALENDAR_ORGANIZER_EMAIL`      | Caixa de correio que manda os convites da agenda (abaixo). Vazio: sem convites                       |
 | `RESEND_API_KEY`, `EMAIL_FROM`  | Envio de e-mails                                                                                     |
@@ -43,12 +44,13 @@ A imagem fica em `ghcr.io/luizndev/portal-reservas`. Na VPS ou na sua máquina, 
 `docker-compose.production.yml` e um `.env` ao lado dele:
 
 ```bash
-POSTGRES_PASSWORD=      # só letras e números
+POSTGRES_PASSWORD=      # opcional (padrão: spaceflow); só letras e números, defina antes da primeira subida
 SESSION_SECRET=
 APP_URL=https://espacos.exemplo.com
 DOMAIN=espacos.exemplo.com
 MICROSOFT_CLIENT_ID=
 MICROSOFT_CLIENT_SECRET=
+LOGIN_DOMAINS=empresa.com.br
 ADMIN_EMAILS=
 ```
 
@@ -109,6 +111,8 @@ tamanho, cores e alinhamento. **Visualizar** mostra o resultado com dados de exe
 3. Copie o **ID do aplicativo** para `MICROSOFT_CLIENT_ID` e o **ID do diretório** para `MICROSOFT_TENANT_ID`.
 4. Em **Certificados e segredos**, crie um segredo e copie o **Valor** para `MICROSOFT_CLIENT_SECRET`.
 5. Em **Permissões de API**, mantenha `User.Read` (Microsoft Graph, delegada).
+6. Em `LOGIN_DOMAINS`, escreva os domínios que podem entrar, como `empresa.com.br,filial.com.br`. Vale o domínio exato da conta
+   Microsoft: um subdomínio precisa entrar na lista.
 
 A cada login, o perfil e a foto são atualizados no banco.
 
@@ -190,7 +194,7 @@ ocupam o dia todo.
 
 | Regra                                                                   | Onde                                |
 | ----------------------------------------------------------------------- | ----------------------------------- |
-| Login só com conta Microsoft `@kroton.com.br` ou `@cogna.com.br`        | `src/modules/auth`                  |
+| Login só com conta Microsoft dos domínios em `LOGIN_DOMAINS`            | `src/modules/auth`                  |
 | Sem reservas em fins de semana e feriados nacionais fixos               | `reservation-dates.ts`              |
 | Prazo, dias de funcionamento e campos obrigatórios de cada formulário   | `Form`                              |
 | Todo formulário pergunta o turno, e os turnos ativos não se cruzam      | `manage-shifts.use-case.ts`         |

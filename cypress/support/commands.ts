@@ -1,6 +1,6 @@
 const MICROSOFT = 'http://localhost:3201'
-export const ADMIN = 'chefe@kroton.com.br'
-export const TEACHER = 'ana.cypress@kroton.com.br'
+export const ADMIN = 'chefe@empresa.com.br'
+export const TEACHER = 'ana.cypress@empresa.com.br'
 
 declare global {
   namespace Cypress {

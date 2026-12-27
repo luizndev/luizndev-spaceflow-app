@@ -3,7 +3,7 @@ import { E2E_SERVICES } from './test-services.ts'
 export const E2E_PORT = 3200
 export const E2E_URL = `http://localhost:${E2E_PORT}`
 export const FAKE_MICROSOFT_URL = 'http://localhost:3201'
-export const ADMIN_EMAIL = 'chefe@kroton.com.br'
+export const ADMIN_EMAIL = 'chefe@empresa.com.br'
 
 export const E2E_ENV = {
   NEXT_DIST_DIR: '.next-test',
@@ -13,8 +13,9 @@ export const E2E_ENV = {
   SESSION_SECRET: 'segredo-usado-apenas-nos-testes-e2e',
   MICROSOFT_CLIENT_ID: 'portal-teste',
   MICROSOFT_CLIENT_SECRET: 'segredo-de-teste',
+  LOGIN_DOMAINS: 'empresa.com.br',
   MICROSOFT_TENANT_ID: '11111111-1111-1111-1111-111111111111',
-  CALENDAR_ORGANIZER_EMAIL: 'agenda@kroton.com.br',
+  CALENDAR_ORGANIZER_EMAIL: 'agenda@empresa.com.br',
   MICROSOFT_LOGIN_URL: FAKE_MICROSOFT_URL,
   MICROSOFT_GRAPH_URL: FAKE_MICROSOFT_URL,
   GOOGLE_ANALYTICS_ID: '',

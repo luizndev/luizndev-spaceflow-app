@@ -19,7 +19,7 @@ const reservations = partial<Reservation[]>([
     token: 'EQP-xyz789',
     room: 'Sala 12',
     form: { id: 'equipamento', name: 'Equipamento' },
-    requester: { name: 'Ana Souza', email: 'ana@kroton.com.br' },
+    requester: { name: 'Ana Souza', email: 'ana@empresa.com.br' },
     status: 'Negado',
     date: '2026-04-01',
     answers: [{ id: 'equipamento', label: 'Equipamento', value: 'Notebook' }],

@@ -42,7 +42,7 @@ vi.mock(
 
 const user = partial<SessionUser>({
   name: 'Ana Souza',
-  email: 'ana@kroton.com.br',
+  email: 'ana@empresa.com.br',
 })
 const next = () =>
   userEvent.click(screen.getByRole('button', { name: 'Próximo' }))
@@ -101,7 +101,7 @@ it('Próximo abre o resumo, que só envia com o termo aceito', async () => {
   )
   for (const text of [
     'Ana Souza',
-    'ana@kroton.com.br',
+    'ana@empresa.com.br',
     '10/03/2026',
     'Laboratório de Informática 1',
     'Office',

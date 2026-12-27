@@ -25,21 +25,21 @@ import { getShiftSlot } from '../../support/shifts'
 const user = partial<SessionUser>({
   id: 'ana',
   name: 'Ana Souza',
-  email: 'ana@kroton.com.br',
+  email: 'ana@empresa.com.br',
   role: 'PROFESSOR',
   formIds: [],
 })
 const editor = partial<SessionUser>({
   id: 'edu',
   name: 'Edu',
-  email: 'edu@kroton.com.br',
+  email: 'edu@empresa.com.br',
   role: 'EDITOR',
   formIds: ['laboratorio'],
 })
 const admin = partial<SessionUser>({
   id: 'adm',
   name: 'Adm',
-  email: 'adm@kroton.com.br',
+  email: 'adm@empresa.com.br',
   role: 'ADMIN',
   formIds: [],
 })
@@ -76,7 +76,7 @@ beforeEach(() => {
     reservations,
     transaction,
     notifyByEmail: notifier.notifyByEmail,
-    copyEmails: ['ti@kroton.com.br'],
+    copyEmails: ['ti@empresa.com.br'],
     today: () => TODAY,
   })
   review = createReviewUseCases({
@@ -128,7 +128,7 @@ describe('fazer um pedido', () => {
       expect.objectContaining({
         trigger: 'reservation.created',
         to: user,
-        cc: ['ti@kroton.com.br'],
+        cc: ['ti@empresa.com.br'],
         formId: 'equipamento',
         values: expect.objectContaining({
           code: 'EQP-1',
@@ -385,7 +385,7 @@ describe('administrar pedidos', () => {
       'reservation.reopened',
     ])
     expect(notifier.events[1]).toMatchObject({
-      to: { email: 'ana@kroton.com.br' },
+      to: { email: 'ana@empresa.com.br' },
       formId: 'laboratorio',
       values: {
         status: 'Negado',

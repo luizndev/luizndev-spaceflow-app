@@ -176,7 +176,7 @@ export function createFakeReservations(
           user: {
             id: item.userId,
             name: 'Ana Souza',
-            email: 'ana@kroton.com.br',
+            email: 'ana@empresa.com.br',
           },
         }
       },
