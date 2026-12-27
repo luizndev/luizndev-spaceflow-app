@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <title>Prism Glass</title>
+  <desc>Original three-part orbital glass symbol with silver, cool blue and subtle warm highlights.</desc>
+  <defs>
+    <linearGradient id="silver" x1="180" y1="61" x2="340" y2="224" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F9FCFF"/>
+      <stop offset=".29" stop-color="#D9E2F2"/>
+      <stop offset=".62" stop-color="#8494B6"/>
+      <stop offset="1" stop-color="#BBD9FA"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="155" y1="54" x2="326" y2="232" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#CADCFA"/>
+      <stop offset=".32" stop-color="#8DA7CF"/>
+      <stop offset=".68" stop-color="#415779"/>
+      <stop offset="1" stop-color="#93C9F5"/>
+    </linearGradient>
+    <linearGradient id="slate" x1="211" y1="50" x2="285" y2="250" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#BACDEA"/>
+      <stop offset=".37" stop-color="#788BAF"/>
+      <stop offset=".75" stop-color="#364561"/>
+      <stop offset="1" stop-color="#AAC7EC"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="145" y1="79" x2="396" y2="209" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".94"/>
+      <stop offset=".47" stop-color="#E8F6FF" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#7DCFFF" stop-opacity=".9"/>
+    </linearGradient>
+    <linearGradient id="facet" x1="150" y1="111" x2="270" y2="230" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".48"/>
+      <stop offset=".46" stop-color="#E1F1FF" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#223451" stop-opacity=".28"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="192" y1="71" x2="396" y2="177" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFE2CD" stop-opacity=".85"/>
+      <stop offset=".38" stop-color="#FFFFFF" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#D4ECFF" stop-opacity=".12"/>
+    </linearGradient>
+    <path id="blade" d="M111 201 190 94Q215 62 251 62C325 62 390 104 432 175L387 200C356 152 316 130 270 128L217 216Q205 237 185 231Z"/>
+    <path id="bevel" d="M111 201 190 94Q215 62 251 62C325 62 390 104 432 175L387 200C354 155 317 128 270 128L217 216Q205 237 185 231L166 223 213 144Q229 115 267 108C313 110 352 130 384 159C349 106 304 82 251 81Q219 81 202 103L126 208Z"/>
+    <path id="glint" d="M115 199 191 95Q215 62 251 62C325 62 390 104 430 175"/>
+  </defs>
+  <g transform="rotate(120 256 256)">
+    <use href="#blade" fill="url(#blue)" stroke="url(#edge)" stroke-width="1.7" stroke-linejoin="round"/>
+    <use href="#bevel" fill="url(#facet)"/>
+    <use href="#glint" stroke="url(#shine)" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+  <g transform="rotate(240 256 256)">
+    <use href="#blade" fill="url(#slate)" stroke="url(#edge)" stroke-width="1.7" stroke-linejoin="round"/>
+    <use href="#bevel" fill="url(#facet)"/>
+    <use href="#glint" stroke="url(#edge)" stroke-width="1.9" stroke-linecap="round"/>
+  </g>
+  <g>
+    <use href="#blade" fill="url(#silver)" stroke="url(#edge)" stroke-width="1.7" stroke-linejoin="round"/>
+    <use href="#bevel" fill="url(#facet)"/>
+    <use href="#glint" stroke="url(#shine)" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+</svg>

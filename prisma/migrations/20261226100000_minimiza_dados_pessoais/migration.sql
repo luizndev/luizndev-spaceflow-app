@@ -1,0 +1,12 @@
+ALTER TABLE "User"
+  DROP COLUMN "surname",
+  DROP COLUMN "department",
+  DROP COLUMN "companyName",
+  DROP COLUMN "officeLocation",
+  DROP COLUMN "employeeId",
+  DROP COLUMN "mobilePhone",
+  DROP COLUMN "businessPhones",
+  DROP COLUMN "preferredLanguage",
+  DROP COLUMN "city",
+  DROP COLUMN "state",
+  DROP COLUMN "country";

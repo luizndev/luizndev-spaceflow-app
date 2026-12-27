@@ -1,0 +1,266 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  PROFESSOR
+  EDITOR
+  ADMIN
+}
+
+enum Audience {
+  TODOS
+  PROFESSORES
+  EDITORES
+}
+
+enum NoticeCategory {
+  AVISO
+  MANUTENCAO
+  EVENTO
+}
+
+enum ReservationStatus {
+  AGUARDANDO_CONFIRMACAO
+  CONFIRMADO
+  NEGADO
+}
+
+model User {
+  id                String             @id @default(cuid())
+  microsoftId       String?            @unique
+  name              String
+  email             String             @unique
+  givenName         String?
+  jobTitle          String?
+  role              Role               @default(PROFESSOR)
+  createdAt         DateTime           @default(now())
+  lastLoginAt       DateTime?
+  photo             UserPhoto?
+  reservations      Reservation[]
+  editableForms     FormEditor[]
+  seenAnnouncements AnnouncementView[]
+  auditLogs         AuditLog[]
+  webhooks          Webhook[]
+}
+
+model UserPhoto {
+  userId      String   @id
+  content     Bytes
+  contentType String
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Form {
+  id           String        @id
+  name         String
+  description  String
+  definition   Json
+  position     Int           @default(0)
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @default(now()) @updatedAt
+  reservations Reservation[]
+  editors      FormEditor[]
+}
+
+model FormEditor {
+  userId String
+  formId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  form   Form   @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  @@id([userId, formId])
+}
+
+model Reservation {
+  id             String            @id @default(cuid())
+  token          String            @unique
+  status         ReservationStatus @default(AGUARDANDO_CONFIRMACAO)
+  date           DateTime          @db.Date
+  room           String
+  answers        Json              @default("[]")
+  labSlot        String?           @unique
+  createdAt      DateTime          @default(now())
+  userId         String
+  formId         String
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  form           Form              @relation(fields: [formId], references: [id])
+  attachment     Attachment?
+  calendarEvent  CalendarEvent?
+  idempotencyKey String?
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, date])
+  @@index([formId, date])
+}
+
+model ReservationCounter {
+  prefix     String @id
+  lastNumber Int
+}
+
+model Notice {
+  id          String         @id @default(cuid())
+  category    NoticeCategory @default(AVISO)
+  title       String
+  description String
+  author      String
+  isUrgent    Boolean        @default(false)
+  isActive    Boolean        @default(true)
+  publishedAt DateTime       @default(now())
+  expiresAt   DateTime?
+
+  @@index([publishedAt])
+}
+
+model Attachment {
+  reservationId String      @id
+  fileName      String
+  contentType   String
+  content       Bytes
+  reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+}
+
+model Shift {
+  id       String  @id @default(cuid())
+  name     String
+  startsAt String
+  endsAt   String
+  isActive Boolean @default(true)
+}
+
+model PortalSettings {
+  id                Int     @id @default(1)
+  isBoardActive     Boolean @default(true)
+  isInviteActive    Boolean @default(true)
+  inviteTitle       String?
+  inviteDescription String?
+}
+
+enum CalendarEventStatus {
+  PENDENTE
+  CRIADO
+  FALHOU
+}
+
+model CalendarEvent {
+  id            String              @id @default(cuid())
+  reservationId String              @unique
+  externalId    String?
+  status        CalendarEventStatus @default(PENDENTE)
+  error         String              @default("")
+  updatedAt     DateTime            @updatedAt
+  reservation   Reservation         @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+}
+
+model Announcement {
+  id          String             @id @default(cuid())
+  title       String
+  description String
+  audience    Audience           @default(TODOS)
+  isActive    Boolean            @default(true)
+  startsOn    String             @default("")
+  endsOn      String             @default("")
+  createdAt   DateTime           @default(now())
+  media       AnnouncementMedia?
+  views       AnnouncementView[]
+}
+
+model EmailTemplate {
+  id         String    @id @default(cuid())
+  name       String
+  trigger    String
+  formIds    String[]
+  subject    String
+  preheader  String    @default("")
+  design     Json
+  html       String?
+  isActive   Boolean   @default(true)
+  sentCount  Int       @default(0)
+  lastSentAt DateTime?
+  lastError  String    @default("")
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([trigger, isActive])
+}
+
+model Photo {
+  id          String   @id @default(cuid())
+  content     Bytes
+  contentType String
+  createdAt   DateTime @default(now())
+}
+
+model AnnouncementMedia {
+  announcementId String       @id
+  content        Bytes
+  contentType    String
+  updatedAt      DateTime     @updatedAt
+  announcement   Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+}
+
+model AnnouncementView {
+  announcementId String
+  userId         String
+  seenAt         DateTime     @default(now())
+  announcement   Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([announcementId, userId])
+}
+
+model Webhook {
+  id         String            @id @default(cuid())
+  name       String
+  url        String
+  secret     String
+  actions    String[]
+  personId   String?
+  isActive   Boolean           @default(true)
+  createdAt  DateTime          @default(now())
+  person     User?             @relation(fields: [personId], references: [id], onDelete: Cascade)
+  deliveries WebhookDelivery[]
+}
+
+enum DeliveryStatus {
+  PENDENTE
+  ENTREGUE
+  FALHOU
+}
+
+model WebhookDelivery {
+  id         String         @id @default(cuid())
+  webhookId  String
+  event      String
+  payload    Json
+  status     DeliveryStatus @default(PENDENTE)
+  attempts   Int            @default(0)
+  statusCode Int?
+  error      String         @default("")
+  createdAt  DateTime       @default(now())
+  sentAt     DateTime?
+  webhook    Webhook        @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+
+  @@index([webhookId, createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  createdAt  DateTime @default(now())
+  action     String
+  target     String
+  details    String   @default("")
+  actorId    String?
+  actorName  String
+  actorEmail String
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+}

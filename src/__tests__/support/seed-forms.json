@@ -1,0 +1,717 @@
+[
+  {
+    "id": "laboratorio",
+    "name": "Salas com computadores",
+    "description": "Espaços equipados com computadores e os programas de que você precisa.",
+    "definition": {
+      "prefix": "IT",
+      "color": "primaria",
+      "image": "informatica-1",
+      "leadDays": 7,
+      "lock": "turno",
+      "emailForum": false,
+      "terms": "Aceito o termo de uso do espaço. Ao solicitar a reserva, não será possível adicionar softwares ou itens posteriormente.",
+      "steps": [
+        {
+          "title": "Sobre a reserva",
+          "description": "Quando vai ser e para quantas pessoas.",
+          "fields": [
+            {
+              "id": "date",
+              "type": "data",
+              "label": "Data da reserva",
+              "required": true
+            },
+            {
+              "id": "shift",
+              "type": "turno",
+              "role": "periodo",
+              "label": "Turno",
+              "required": true
+            },
+            {
+              "id": "modalidade",
+              "type": "texto",
+              "label": "Modalidade",
+              "required": true,
+              "placeholder": "Digite a modalidade"
+            },
+            {
+              "id": "alunos",
+              "type": "numero",
+              "label": "Participantes",
+              "required": true,
+              "placeholder": "Digite a quantidade de pessoas",
+              "max": 1000,
+              "role": "detalhe"
+            }
+          ]
+        },
+        {
+          "title": "Recursos",
+          "description": "O que precisa estar pronto no espaço.",
+          "fields": [
+            {
+              "id": "software",
+              "type": "multiselecao",
+              "label": "Software",
+              "required": true,
+              "placeholder": "Selecione um ou mais softwares",
+              "options": [
+                {
+                  "group": "Saúde",
+                  "items": [
+                    {
+                      "value": "ImageScope",
+                      "label": "Laminário Digital"
+                    },
+                    {
+                      "value": "Algetec",
+                      "label": "Algetec"
+                    }
+                  ]
+                },
+                {
+                  "group": "Tecnologia",
+                  "items": [
+                    {
+                      "value": "Visual Studio Code",
+                      "label": "Visual Studio Code"
+                    },
+                    {
+                      "value": "Apenas Internet",
+                      "label": "Apenas Internet"
+                    },
+                    {
+                      "value": "XAMPP",
+                      "label": "XAMPP"
+                    },
+                    {
+                      "value": "Office",
+                      "label": "Office"
+                    },
+                    {
+                      "value": "MySQL",
+                      "label": "MySQL"
+                    }
+                  ]
+                },
+                {
+                  "group": "Engenharias, Agronomia & Arquitetura",
+                  "items": [
+                    {
+                      "value": "AutoCAD",
+                      "label": "AutoCAD"
+                    },
+                    {
+                      "value": "Revit",
+                      "label": "Revit"
+                    },
+                    {
+                      "value": "SketchUp",
+                      "label": "SketchUp"
+                    },
+                    {
+                      "value": "MD Solids",
+                      "label": "MD Solids"
+                    }
+                  ]
+                },
+                {
+                  "group": "Caso não encontre o software desejado",
+                  "items": [
+                    {
+                      "value": "Outros",
+                      "label": "Outros",
+                      "leadDays": 10
+                    }
+                  ]
+                }
+              ],
+              "width": "inteira"
+            },
+            {
+              "id": "equipamento",
+              "type": "selecao",
+              "label": "Item",
+              "required": true,
+              "placeholder": "Selecione um item",
+              "options": [
+                {
+                  "group": "Informática",
+                  "items": [
+                    {
+                      "value": "Datashow (Projetor, Cabo de Força e cabo VGA)",
+                      "label": "Datashow (Projetor, Cabo de Força e cabo VGA)"
+                    },
+                    {
+                      "value": "Caixa de Som",
+                      "label": "Caixa de Som"
+                    },
+                    {
+                      "value": "Notebook",
+                      "label": "Notebook"
+                    },
+                    {
+                      "value": "Nenhum",
+                      "label": "Nenhum"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "avisoInstalacao",
+              "type": "aviso",
+              "label": "Esse software ainda não está nos espaços e precisa ser instalado antes da reserva. Por isso, o prazo mínimo passa a ser de 10 dias de antecedência.",
+              "width": "inteira",
+              "showWhen": {
+                "field": "software",
+                "value": "Outros"
+              }
+            },
+            {
+              "id": "outrosSoftwares",
+              "type": "itens",
+              "label": "Quais softwares precisam ser instalados?",
+              "width": "inteira",
+              "columns": [
+                {
+                  "id": "name",
+                  "type": "texto",
+                  "label": "Nome do software",
+                  "placeholder": "Digite o nome do software"
+                },
+                {
+                  "id": "license",
+                  "type": "selecao",
+                  "label": "Pago ou gratuito",
+                  "choices": ["Gratuito", "Pago"]
+                },
+                {
+                  "id": "link",
+                  "type": "link",
+                  "label": "Link de download",
+                  "placeholder": "https://"
+                }
+              ],
+              "itemName": "software",
+              "required": true,
+              "showWhen": {
+                "field": "software",
+                "value": "Outros"
+              }
+            },
+            {
+              "id": "observacao",
+              "type": "paragrafo",
+              "label": "Observação",
+              "required": false,
+              "placeholder": "Digite suas observações",
+              "width": "inteira"
+            }
+          ]
+        },
+        {
+          "title": "Escolha o espaço",
+          "description": "Só aparecem os que funcionam no dia escolhido.",
+          "fields": [
+            {
+              "id": "room",
+              "type": "laboratorio",
+              "label": "Espaço",
+              "required": true,
+              "width": "inteira",
+              "options": [
+                {
+                  "group": "Informática Básica",
+                  "items": [
+                    {
+                      "value": "Laboratório de Informática 1",
+                      "label": "Laboratório de Informática 1",
+                      "image": "informatica-1"
+                    },
+                    {
+                      "value": "Laboratório de Informática 2",
+                      "label": "Laboratório de Informática 2",
+                      "image": "informatica-2"
+                    },
+                    {
+                      "value": "Laboratório de Informática 5",
+                      "label": "Laboratório de Informática 5",
+                      "image": "informatica-5",
+                      "unavailableDays": [1, 2, 3, 4, 5]
+                    }
+                  ]
+                },
+                {
+                  "group": "Informática Avançada",
+                  "items": [
+                    {
+                      "value": "Laboratório de Informática 8",
+                      "label": "Laboratório de Informática 8",
+                      "image": "informatica-8",
+                      "unavailableDays": [3, 5]
+                    },
+                    {
+                      "value": "Laboratório de Informática 9",
+                      "label": "Laboratório de Informática 9",
+                      "image": "informatica-9",
+                      "unavailableDays": [1, 3, 4, 5]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "multidisciplinar",
+    "name": "Espaços especializados",
+    "description": "Ambientes de saúde, engenharia, arquitetura, esporte e outros usos, com envio do roteiro em PDF.",
+    "definition": {
+      "prefix": "LAB",
+      "color": "ambar",
+      "image": "microscopia",
+      "leadDays": 7,
+      "lock": "turno",
+      "emailForum": false,
+      "terms": "Declaro estar ciente da obrigatoriedade do uso de Equipamentos de Proteção Individual (EPI), tanto por mim quanto pelos participantes, durante todas as atividades que assim o exigirem.",
+      "steps": [
+        {
+          "title": "Sobre a reserva",
+          "description": "Quando vai ser e quem vai participar.",
+          "fields": [
+            {
+              "id": "date",
+              "type": "data",
+              "label": "Data da reserva",
+              "required": true
+            },
+            {
+              "id": "shift",
+              "type": "turno",
+              "label": "Turno",
+              "required": true,
+              "role": "periodo"
+            },
+            {
+              "id": "modalidade",
+              "type": "texto",
+              "label": "Modalidade",
+              "required": true,
+              "placeholder": "Digite a modalidade"
+            },
+            {
+              "id": "alunos",
+              "type": "numero",
+              "label": "Participantes",
+              "required": true,
+              "placeholder": "Digite a quantidade de pessoas",
+              "max": 1000,
+              "role": "detalhe"
+            },
+            {
+              "id": "curso",
+              "type": "texto",
+              "label": "Curso",
+              "required": true,
+              "placeholder": "Digite o curso"
+            },
+            {
+              "id": "semestre",
+              "type": "texto",
+              "label": "Semestre",
+              "required": true,
+              "placeholder": "Digite o semestre"
+            },
+            {
+              "id": "disciplina",
+              "type": "texto",
+              "label": "Disciplina",
+              "required": true,
+              "placeholder": "Digite a disciplina"
+            },
+            {
+              "id": "tema",
+              "type": "texto",
+              "label": "Tema",
+              "required": true,
+              "placeholder": "Digite o tema",
+              "role": "titulo"
+            }
+          ]
+        },
+        {
+          "title": "Escolha o espaço",
+          "description": "Os que já têm pedido no dia aparecem marcados.",
+          "fields": [
+            {
+              "id": "room",
+              "type": "laboratorio",
+              "label": "Espaço",
+              "required": true,
+              "width": "inteira",
+              "options": [
+                {
+                  "group": "Saúde",
+                  "items": [
+                    {
+                      "value": "Analises Clinicas e Parasitologia e Líquidos Corporais",
+                      "label": "Analises Clinicas e Parasitologia e Líquidos Corporais",
+                      "image": "microscopia"
+                    },
+                    {
+                      "value": "Anatomia I",
+                      "label": "Anatomia I",
+                      "image": "anatomia"
+                    },
+                    {
+                      "value": "Anatomia II",
+                      "label": "Anatomia II",
+                      "image": "anatomia"
+                    },
+                    {
+                      "value": "Bioquímica / Microbiologia",
+                      "label": "Bioquímica / Microbiologia",
+                      "image": "microscopia"
+                    },
+                    {
+                      "value": "Clinica de Estética",
+                      "label": "Clinica de Estética",
+                      "image": "clinica"
+                    },
+                    {
+                      "value": "Clinica de Farmacia",
+                      "label": "Clinica de Farmacia",
+                      "image": "farmacia"
+                    },
+                    {
+                      "value": "Clinica de Nutrição",
+                      "label": "Clinica de Nutrição",
+                      "image": "clinica"
+                    },
+                    {
+                      "value": "Clinica de Odontologia",
+                      "label": "Clinica de Odontologia",
+                      "image": "odontologia"
+                    },
+                    {
+                      "value": "Clinica de Piscologia",
+                      "label": "Clinica de Piscologia",
+                      "image": "clinica"
+                    },
+                    {
+                      "value": "Enfermagem",
+                      "label": "Enfermagem",
+                      "image": "enfermagem"
+                    },
+                    {
+                      "value": "Estética Facial e Corporal",
+                      "label": "Estética Facial e Corporal",
+                      "image": "clinica"
+                    },
+                    {
+                      "value": "Fisioterapia I",
+                      "label": "Fisioterapia I",
+                      "image": "enfermagem"
+                    },
+                    {
+                      "value": "Fisioterapia  II",
+                      "label": "Fisioterapia  II",
+                      "image": "enfermagem"
+                    },
+                    {
+                      "value": "Microscopia I",
+                      "label": "Microscopia I",
+                      "image": "microscopia"
+                    },
+                    {
+                      "value": "Microscopia II",
+                      "label": "Microscopia II",
+                      "image": "microscopia"
+                    },
+                    {
+                      "value": "Pré-clínico de Odontologia",
+                      "label": "Pré-clínico de Odontologia",
+                      "image": "odontologia"
+                    },
+                    {
+                      "value": "Tecnologia Farmacêutica / Cosmetologia",
+                      "label": "Tecnologia Farmacêutica / Cosmetologia",
+                      "image": "farmacia"
+                    }
+                  ]
+                },
+                {
+                  "group": "Arquitetura e Engenharias",
+                  "items": [
+                    {
+                      "value": "Construção Civil",
+                      "label": "Construção Civil",
+                      "image": "engenharia"
+                    },
+                    {
+                      "value": "Desenho Técnico I",
+                      "label": "Desenho Técnico I",
+                      "image": "desenho"
+                    },
+                    {
+                      "value": "Desenho Técnico II",
+                      "label": "Desenho Técnico II",
+                      "image": "desenho"
+                    },
+                    {
+                      "value": "Elétrica e Eletrônica",
+                      "label": "Elétrica e Eletrônica",
+                      "image": "eletronica"
+                    },
+                    {
+                      "value": "Física e Resistencia de Materiais I",
+                      "label": "Física e Resistencia de Materiais I",
+                      "image": "engenharia"
+                    },
+                    {
+                      "value": "Física e Resistencia de Materiais II",
+                      "label": "Física e Resistencia de Materiais II",
+                      "image": "engenharia"
+                    },
+                    {
+                      "value": "Hardware e Telecomunicações",
+                      "label": "Hardware e Telecomunicações",
+                      "image": "eletronica"
+                    },
+                    {
+                      "value": "Hidráulica",
+                      "label": "Hidráulica",
+                      "image": "engenharia"
+                    },
+                    {
+                      "value": "Maquetaria",
+                      "label": "Maquetaria",
+                      "image": "desenho"
+                    },
+                    {
+                      "value": "Motores e Tecnologia de Soldagem",
+                      "label": "Motores e Tecnologia de Soldagem",
+                      "image": "engenharia"
+                    },
+                    {
+                      "value": "Processos Químicos",
+                      "label": "Processos Químicos",
+                      "image": "quimica"
+                    },
+                    {
+                      "value": "Química I",
+                      "label": "Química I",
+                      "image": "quimica"
+                    },
+                    {
+                      "value": "Química II",
+                      "label": "Química II",
+                      "image": "quimica"
+                    },
+                    {
+                      "value": "Química III",
+                      "label": "Química III",
+                      "image": "quimica"
+                    },
+                    {
+                      "value": "Sementes",
+                      "label": "Sementes",
+                      "image": "viveiro"
+                    },
+                    {
+                      "value": "Sistemas Térmicos",
+                      "label": "Sistemas Térmicos",
+                      "image": "engenharia"
+                    },
+                    {
+                      "value": "Solos e Topografia",
+                      "label": "Solos e Topografia",
+                      "image": "viveiro"
+                    }
+                  ]
+                },
+                {
+                  "group": "Diversos",
+                  "items": [
+                    {
+                      "value": "Auditorio",
+                      "label": "Auditorio",
+                      "image": "auditorio"
+                    },
+                    {
+                      "value": "Biodiversidade e Biotecnologia",
+                      "label": "Biodiversidade e Biotecnologia",
+                      "image": "microscopia"
+                    },
+                    {
+                      "value": "Cozinha Pedagógica / Tecnologia de alimentos",
+                      "label": "Cozinha Pedagógica / Tecnologia de alimentos",
+                      "image": "cozinha"
+                    },
+                    {
+                      "value": "Ciências Morfofuncionais",
+                      "label": "Ciências Morfofuncionais",
+                      "image": "anatomia"
+                    },
+                    {
+                      "value": "Imagem Pessoal",
+                      "label": "Imagem Pessoal",
+                      "image": "clinica"
+                    },
+                    {
+                      "value": "NPJ",
+                      "label": "NPJ",
+                      "image": "sala"
+                    },
+                    {
+                      "value": "Pista de Atletismo",
+                      "label": "Pista de Atletismo",
+                      "image": "quadra"
+                    },
+                    {
+                      "value": "Quadra Poliesportiva",
+                      "label": "Quadra Poliesportiva",
+                      "image": "quadra"
+                    },
+                    {
+                      "value": "Sala de Dança",
+                      "label": "Sala de Dança",
+                      "image": "quadra"
+                    },
+                    {
+                      "value": "Viveiro",
+                      "label": "Viveiro",
+                      "image": "viveiro"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Roteiro",
+          "description": "O PDF com o passo a passo da atividade, de até 4 MB.",
+          "fields": [
+            {
+              "id": "roteiro",
+              "type": "arquivo",
+              "label": "Roteiro da atividade",
+              "required": true,
+              "width": "inteira"
+            },
+            {
+              "id": "observacao",
+              "type": "paragrafo",
+              "label": "Observação",
+              "required": false,
+              "placeholder": "Digite suas observações",
+              "width": "inteira"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "equipamento",
+    "name": "Itens",
+    "description": "Projetor, caixa de som, notebook e outros itens para usar onde você precisar.",
+    "definition": {
+      "prefix": "EQP",
+      "color": "azul",
+      "image": "equipamento",
+      "leadDays": 7,
+      "lock": "nenhum",
+      "emailForum": true,
+      "terms": "Declaro que li e aceito os termos de uso para reserva de itens. Ao solicitar a reserva, será iniciado um fórum por e-mail para discutir a viabilidade do empréstimo.",
+      "steps": [
+        {
+          "title": "Sobre o uso",
+          "description": "Quando e onde você vai precisar.",
+          "fields": [
+            {
+              "id": "date",
+              "type": "data",
+              "label": "Data da reserva",
+              "required": true
+            },
+            {
+              "id": "shift",
+              "type": "turno",
+              "role": "periodo",
+              "label": "Turno",
+              "required": true
+            },
+            {
+              "id": "modalidade",
+              "type": "texto",
+              "label": "Modalidade",
+              "required": false,
+              "placeholder": "Digite a modalidade"
+            },
+            {
+              "id": "room",
+              "type": "texto",
+              "label": "Ambiente",
+              "required": true,
+              "placeholder": "Digite o ambiente que irá utilizar"
+            }
+          ]
+        },
+        {
+          "title": "Item",
+          "description": "O que deve ser separado para você.",
+          "fields": [
+            {
+              "id": "equipamento",
+              "type": "selecao",
+              "label": "Item",
+              "required": true,
+              "placeholder": "Selecione um item",
+              "options": [
+                {
+                  "group": "Informática",
+                  "items": [
+                    {
+                      "value": "Datashow (Projetor, Cabo de Força e cabo VGA)",
+                      "label": "Datashow (Projetor, Cabo de Força e cabo VGA)"
+                    },
+                    {
+                      "value": "Caixa de Som",
+                      "label": "Caixa de Som"
+                    },
+                    {
+                      "value": "Notebook",
+                      "label": "Notebook"
+                    },
+                    {
+                      "value": "Nenhum",
+                      "label": "Nenhum"
+                    }
+                  ]
+                }
+              ],
+              "width": "inteira",
+              "role": "titulo"
+            },
+            {
+              "id": "observacao",
+              "type": "paragrafo",
+              "label": "Observação",
+              "required": false,
+              "placeholder": "Digite suas observações",
+              "width": "inteira"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
