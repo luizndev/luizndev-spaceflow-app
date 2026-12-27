@@ -1,5 +1,7 @@
 # SpaceFlow
 
+https://github.com/user-attachments/assets/e2670eb0-0a78-48aa-82b5-facb55e98db3
+
 Gerenciamento de espaços.
 Next.js 15, Prisma 7, PostgreSQL, Tailwind e shadcn/ui.
 
