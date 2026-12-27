@@ -13,7 +13,7 @@ services:
       - '${BIND_ADDRESS:-127.0.0.1}:${HTTP_PORT:-3000}:3000'
     environment:
       APP_URL: ${APP_URL:-http://localhost:3000}
-      DATABASE_URL: postgresql://spaceflow:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}@db:5432/spaceflow
+      DATABASE_URL: postgresql://spaceflow:${POSTGRES_PASSWORD:-spaceflow}@db:5432/spaceflow
       REDIS_URL: redis://redis:6379
       SESSION_SECRET: ${SESSION_SECRET:?defina SESSION_SECRET}
       MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:?defina MICROSOFT_CLIENT_ID}
@@ -36,7 +36,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: spaceflow
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-spaceflow}
       POSTGRES_DB: spaceflow
     volumes:
       - db-data:/var/lib/postgresql/data

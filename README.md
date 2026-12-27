@@ -41,7 +41,7 @@ A imagem fica em `ghcr.io/luizndev/portal-reservas`. Na VPS ou na sua máquina, 
 `docker-compose.production.yml` e um `.env` ao lado dele:
 
 ```bash
-POSTGRES_PASSWORD=      # só letras e números
+POSTGRES_PASSWORD=      # opcional (padrão: spaceflow); só letras e números, defina antes da primeira subida
 SESSION_SECRET=
 APP_URL=https://espacos.exemplo.com
 DOMAIN=espacos.exemplo.com
